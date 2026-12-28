@@ -1,7 +1,9 @@
 import Clutter from 'gi://Clutter';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 import Soup from 'gi://Soup?version=3.0';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -26,6 +28,16 @@ async function shot(name, height) {
     try { await new Shell.Screenshot().screenshot_area(full ? 0 : wide ? 160 : 380,0,
         full ? 1280 : wide ? 960 : 520,height,stream); }
     finally { stream.close(null); }
+}
+
+// Compare an empty pixel just inside the repainted rectangle with its neighbour outside.
+function checkGlass(name,actor) {
+    const [x,y] = actor.get_transformed_position().map(Math.round);
+    const pic = GdkPixbuf.Pixbuf.new_from_file(GLib.getenv('CALIO_OUTPUT')+'/'+name+'.png');
+    const data = pic.get_pixels();
+    const pixel = dx => (y+2)*pic.rowstride+(x+dx-380)*pic.n_channels;
+    for (let channel=0;channel<3;channel++)
+        check(Math.abs(data[pixel(2)+channel]-data[pixel(-8)+channel]) <= 3,'Warna latar '+name);
 }
 
 // Hanya pada bus sesi uji, tanpa pemutaran audio.
@@ -110,6 +122,70 @@ async function interactions(app) {
     island.buttons[1].grab_key_focus();
     await press(Clutter.KEY_Right);
     check(island.tab === 'system','Panah kanan');
+    island.select('calendar');
+    await pause(450);
+    const day = findActor(island.body,a => a.has_style_class_name?.('calio-day') && a.child?.text === '16');
+    const [x,y] = day.get_transformed_position().map(Math.round);
+    const wall = new St.Widget({width:1280,height:800,style:'background-color:#0066bc;'});
+    island.popup.get_parent().insert_child_below(wall,island.popup);
+    try {
+        await pause(150);
+        for (let i=0;i<3;i++) {
+            aim(x+14,y+14);
+            await pause(170);
+            check(day.hover,'Sorot tanggal');
+            aim(x+40,y+14);
+            await pause(170);
+        }
+        check(!day.hover,'Lepas sorotan tanggal');
+        await shot('calendar-hover',Math.round(island.popup.height)+18);
+        checkGlass('calendar-hover',day);
+        aim(x+14,y+14);
+        await pause(100);
+        await click();
+        check(findActor(island.body,a => a.text?.includes?.('16') && a.has_style_class_name?.('calio-heading')),
+            'Agenda mengikuti tanggal yang diklik');
+        aim(640,760);
+        await pause(170);
+        await shot('calendar-click',Math.round(island.popup.height)+18);
+        checkGlass('calendar-click',findActor(island.body,a => a.has_style_class_name?.('calio-day') && a.child?.text === '16'));
+        island.select('system');
+        await pause(2550);
+        const charts = findActor(island.body,a => a.has_style_class_name?.('calio-charts'));
+        const cores = findActor(island.body,a => a.has_style_class_name?.('calio-cores'));
+        check(cores?.get_first_child().width >= 80 && app.monitor.cores.some(c => Number.isFinite(c.usage)),
+            'Lebar dan sampel CPU logis');
+        await shot('system',Math.round(island.popup.height)+18);
+        for (const group of charts.get_children()) {
+            const chart = group.get_last_child();
+            check(chart.width >= 180,'Lebar grafik Sistem');
+            checkGlass('system',chart);
+        }
+        const readings = app.monitor.cores;
+        try {
+            app.monitor.cores = Array.from({length:32},(_,id) => ({id,usage:id}));
+            island.update('system');
+            check(findActor(island.body,a => a.text === 'CPU 31') && !findActor(island.body,a => a.text === 'CPU 19'),
+                'Membatasi daftar ke 12 CPU logis tersibuk');
+        } finally {
+            app.monitor.cores = readings;
+        }
+        island.select('focus');
+        await pause(400);
+        const start = island.body.get_child_at_index(2).get_child_at_index(1);
+        start.emit('clicked',1);
+        await pause(1200);
+        const deadline = app.timer.deadline;
+        island.body.get_first_child().get_first_child().emit('clicked',1);
+        check(deadline && deadline === app.timer.deadline,'Mode aktif tidak mereset timer');
+        await shot('focus-running',Math.round(island.popup.height)+18);
+        checkGlass('focus-running',island.body.get_child_at_index(1).get_first_child());
+        app.timer.reset();
+        app.tick();
+        console.log('CALIO BACKDROP PASS');
+    } finally {
+        wall.destroy();
+    }
     await press(Clutter.KEY_Escape);
     check(!island.opened,'Escape');
     await pause(300);
@@ -261,11 +337,11 @@ async function smoke(app,enable) {
     await interactions(app);
     for (const key of app.island.tabs) {
         open(key);
-        await pause(key === 'system' || key === 'network' ? 2450 : 550);
+        await pause(key === 'network' ? 2450 : 550);
         const {width,height} = app.island.popup;
         console.log('CALIO SIZE',key,width,height);
         check(width <= 520 && height <= 790,'Batas layar');
-        if (key !== 'network') await shot(key, Math.round(height)+18);
+        if (!['network','system'].includes(key)) await shot(key, Math.round(height)+18);
     }
     open('focus');
     const focusChoices = app.island.body.get_first_child().get_children();
@@ -287,11 +363,12 @@ async function smoke(app,enable) {
     dnd.emit('clicked',1);
     check(conf.get_boolean('show-banners') !== banners,'Jangan Ganggu');
     dnd.emit('clicked',1);
-    Main.notify('Calio QA','Sesi uji');
+    Main.notify('Calio QA','Pesan percobaan yang panjang untuk memeriksa baris kedua notifikasi di dalam panel Calio.');
     await pause(300);
     const rows = app.island.body.get_last_child();
     const row = rows.get_children().find(r => r.get_child_at_index(1)?.get_first_child()?.text === 'Calio QA');
     check(row,'Notifikasi baru');
+    check(row.get_child_at_index(1).get_last_child().height > 20,'Pesan panjang membungkus ke baris berikutnya');
     row.get_last_child().emit('clicked',1);
     await pause(250);
     check(!Main.messageTray.getSources().flatMap(s => s.notifications).some(n => n.title === 'Calio QA'),'Tutup notifikasi');
@@ -341,6 +418,18 @@ async function smoke(app,enable) {
     await pause(350);
     open('home');
     check(!app.motion && app.lang.en && app.island.overflow && !Main.panel.get_effect('calio-blur'),'Preferensi');
+    for (const key of app.island.tabs) {
+        app.island.select(key);
+        await pause(230);
+        check(app.island.popup.width <= 350 && app.island.popup.height <= 790,'Ukuran kecil '+key);
+        if (['calendar','system','settings'].includes(key))
+            await shot('small-'+key,Math.round(app.island.popup.height)+18);
+        if (key === 'system') {
+            findActor(app.island.content,a => a.accessible_name === 'More tabs').emit('clicked',1);
+            await pause(150);
+            check(app.island.more.visible && app.island.popup.height <= 790,'Menu tambahan muat di layar');
+        }
+    }
     app.island.close(true);
     for (const k of ['width','language','low','reduce-motion']) app.settings.reset(k);
     await pause(350);

@@ -60,7 +60,7 @@ Jika sukses, hasil unit menyebut jumlah uji lulus. Berikutnya jalankan pengujian
 make smoke
 ```
 
-Cari `CALIO INPUT PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS`. Untuk melihat hasilnya, buka folder dist lewat panel berkas di kiri. Gambar di bawah diambil dari GNOME uji, bukan desain perkiraan.
+Cari `CALIO INPUT PASS`, `CALIO BACKDROP PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS`. Buka folder `dist/` untuk melihat hasil dari GNOME uji. Pemeriksaan latar menggunakan bidang biru polos agar perbedaan warna kecil dapat diukur.
 
 ![Calio saat tertutup](screens/idle.png)
 
@@ -112,8 +112,8 @@ Untuk X11, gunakan mesin virtual atau akun uji terpisah dengan sesi GNOME 50 Way
 - [ ] **Beranda** · Cocokkan waktu. Klik ringkasan Sistem, Fokus dan lagu aktif bila ada.
 - [ ] **Musik** · Buka pemutar yang mendukung MPRIS di dalam sesi uji. Periksa Spotify, Firefox, Chromium atau VLC secara terpisah, lalu dua sekaligus. Jeda, lanjut, ganti lagu, uji seek, pilih pemutar dan tutup. Tanpa sampul akan muncul ikon. Tanpa sumber posisi, kontrol seek tidak boleh menawarkan angka palsu.
 - [ ] **Lirik dan Karaoke** · Di tab Musik, tekan **Karaoke**. Periksa sampul dan informasi di kiri, lirik di kanan serta batas layar pada monitor sempit. Aktifkan Lirik setelah membaca informasi pengiriman metadata ke LRCLIB. Periksa baris aktif, jeda, lanjut, seek dan pergantian lagu. Coba **Versi lain**, gulir teks tanpa waktu, lagu instrumental, koneksi terputus dan lagu tanpa hasil. Gulir pada lirik panjang tidak boleh mengganti tab. Tekan **Kembali** atau pindah tab; lebar harus kembali semula. Matikan Lirik dan pastikan panel lirik menghilang. Katalog penyedia dan metadata menentukan ketersediaan.
-- [ ] **Artefak kaca** · Dengan jendela lain di belakang Calio, ganti tab dan tekan Fokus, Singkat, Panjang, Mulai dan Jeda berulang. Permukaan kaca boleh memperlihatkan latar buram; tulisan dan tombol Calio tidak boleh berbayang atau tertinggal di belakang tampilan baru. Ulangi pada Glass, Crystal dan Solid.
-- [ ] **Sistem** · Tunggu dua sampel. Bandingkan RAM dengan `free -h` serta penyimpanan dengan `df -h /`. Bandingkan tren CPU dengan Monitor Sistem. Tidak perlu menghabiskan RAM. Pastikan suhu hilang tidak dibaca sebagai nol.
+- [ ] **Artefak kaca** · Geser penunjuk melintasi beberapa tanggal, klik tanggal dan pindahkan penunjuk keluar dari kotak tanggal. Lihat latar di sekitar grafik saat nilainya berubah. Nyalakan timer dan perhatikan keempat sudut cincin. Pastikan tidak ada bekas persegi. Ulangi dengan jendela terang dan gelap di belakang Calio pada Glass, Crystal dan Solid.
+- [ ] **Sistem** · Tunggu dua sampel. Bandingkan RAM dengan `free -h` serta penyimpanan dengan `df -h /`. Cocokkan ID CPU logis dengan `/proc/stat` dan tren CPU dengan Monitor Sistem. Jika ada lebih dari 16 CPU logis, panel menampilkan 12 yang tersibuk. Periksa tanda pisah saat belum ada hasil, serta menu tab tambahan pada lebar 320 px.
 - [ ] **Jaringan** · Amati laju saat perangkat dipakai normal. Periksa Wi-Fi, kabel, VPN atau kondisi putus saat tersedia. Nama jaringan bersifat pribadi.
 - [ ] **Baterai** · Cocokkan persentase dan kondisi saat mencolokkan atau melepas pengisi daya secara normal. Periksa ekspresi, profil daya dan peringatan. Coba juga perangkat tanpa baterai bila tersedia.
 - [ ] **Kalender** · Pindah Desember ke Januari, coba Februari 2024 dan tombol hari ini. Lihat agenda bila ada, lalu buka kalender GNOME.
@@ -125,6 +125,8 @@ Untuk X11, gunakan mesin virtual atau akun uji terpisah dengan sesi GNOME 50 Way
 - [ ] **Ketahanan** · Buka-tutup cepat, ganti tab berulang, nonaktifkan di sesi uji dan pastikan jam lama kembali. Uji otomatis mencakup 50 siklus dan tiga kali pemulihan panel.
 
 ![Tab Sistem](screens/system.png)
+
+![Kalender setelah tanggal 16 dipilih](screens/calendar.png)
 
 ![Timer Fokus](screens/focus.png)
 

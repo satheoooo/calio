@@ -46,8 +46,8 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 | --- | --- |
 | **Beranda** | Sapaan, waktu lokal dan pintasan ke sistem, musik, fokus serta agenda |
 | **Musik** | Kontrol MPRIS, pilihan pemutar, sampul, posisi, seek dan opsi lirik sinkron atau teks |
-| **Sistem** | CPU, RAM, swap, penyimpanan root, suhu, GPU AMD dan grafik riwayat |
-| **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju unggah/unduh dan total sejak pemantauan |
+| **Sistem** | Model prosesor, penggunaan per CPU logis, grafik CPU dan RAM, swap, penyimpanan root, suhu, GPU AMD dan waktu aktif |
+| **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju dan total data per arah sejak pemantauan |
 | **Baterai** | Persentase, pengisian, estimasi waktu, kesehatan dan profil daya bila tersedia |
 | **Kalender** | Navigasi bulan, agenda dalam rentang yang dimuat GNOME dan akses kalender asli |
 | **Fokus** | Sesi 25/5/15 menit, durasi khusus, jeda, lanjut, reset dan lewati |
@@ -177,9 +177,9 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 ### Verifikasi dan performa
 
-Pemeriksaan saat ini mencakup **24 uji unit**, pembukaan sembilan tab, input virtual, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Pengujian lirik menggunakan teks buatan dan server lokal.
+Pemeriksaan mencakup **26 uji unit**, sembilan tab pada lebar 456 dan 320 px, input virtual, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Pengujian lirik menggunakan teks buatan dan server lokal. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
 
-Pengukuran pada 28 Desember 2026 mencatat perubahan RSS terhadap baseline sebesar **+1,75 MiB saat diam** dan **+5,28 MiB pada tab Sistem dengan blur**. Angka berasal dari sampel singkat di Shell virtual sebelum perubahan notch terbaru. Ukuran ZIP saat pengukuran tercatat di [benchmark](docs/BENCHMARK.md); jalankan `make package` untuk ukuran build saat ini. Pembacaan tersebut mencakup alokasi Shell, driver dan cache, sehingga belum menetapkan biaya memori Calio secara terpisah atau kestabilan jangka panjang.
+Pada 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **3,21 MiB di atas kondisi awal saat Sistem terbuka dengan blur**. RSS turun tajam selama tahap berikutnya. Sampel singkat ini mencakup Shell, driver dan cache sehingga belum cukup untuk menentukan pemakaian memori Calio secara terpisah. Lihat [hasil pengukuran](docs/BENCHMARK.md) dan [cara membaca angka](docs/PERFORMANCE.md).
 
 Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa](docs/PERFORMANCE.md) dan [catatan QA](docs/QA.md).
 

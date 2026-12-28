@@ -53,7 +53,7 @@ export class Monitor extends Scope {
     ramLine = [];
     downLine = [];
     upLine = [];
-    transferred = 0;
+    cores = [];
     net = null;
     constructor(app) {
         super();
@@ -124,8 +124,7 @@ export class Monitor extends Scope {
             this.previous = this.rate = null;
             this.downLine = [];
             this.upLine = [];
-            this.origin = null;
-            this.transferred = 0;
+            this.origin = this.totals = null;
         }
         const ap = dev?.get_active_access_point?.();
         if (dev instanceof NM.DeviceWifi) scope.on(dev, 'notify::active-access-point', () => this.network());
@@ -188,18 +187,27 @@ export class Monitor extends Scope {
             if (list.length > (app.low ? 20 : 60)) list.shift();
         };
         const load = path => read(path, job.cancel);
+        if (tab === 'system' && this.processor === undefined) {
+            load('/proc/cpuinfo').then(text => {
+                if (job.dead) return;
+                this.processor = text?.match(/^(?:model name|Hardware)\s*:[ \t]*(.+)$/m)?.[1].trim() ?? null;
+                app.update('system');
+            });
+        }
         if (visible || background) {
             this.sensors ??= this.findSensors();
             poll('system', visible ? app.int('refresh') : app.int('background'), async () => {
                 const [cpu, mem, uptime, gpu] = await Promise.all([load('/proc/stat'), load('/proc/meminfo'),
                     tab === 'system' && load('/proc/uptime'), tab === 'system' && this.gpuPath && load(this.gpuPath)]);
                 if (job.dead) return;
-                const sample = cpuSample(cpu);
-                this.cpu = cpuUsage(this.sample, sample) ?? this.cpu;
+                const sample = cpuSample(cpu,tab === 'system');
+                this.cpu = cpuUsage(this.sample, sample);
+                this.cores = Array.from(sample?.cores ?? [],([id,times]) =>
+                    ({id,usage:cpuUsage(this.sample?.cores?.get(id),times)}));
                 this.sample = sample;
                 Object.assign(this, memory(mem));
                 this.uptime = uptime ? parseFloat(uptime) : null;
-                this.gpu = gpu && /^\d+$/.test(gpu.trim()) ? Number(gpu) : null;
+                this.gpu = gpu && /^\d+$/.test(gpu.trim()) && Number(gpu) <= 100 ? Number(gpu) : null;
                 if (visible) {
                     add(this.cpuLine, this.cpu);
                     add(this.ramLine, this.ram?.pct);
@@ -224,10 +232,8 @@ export class Monitor extends Scope {
                 const now = traffic(data, this.net.iface, monotonic());
                 this.rate = speed(this.previous, now);
                 this.previous = now;
-                if (now) {
-                    if (!speed(this.origin, now)) this.origin = now;
-                    this.transferred = speed(this.origin, now)?.delta ?? 0;
-                }
+                if (now && !speed(this.origin, now)) this.origin = now;
+                this.totals = now ? {down:now.down-this.origin.down,up:now.up-this.origin.up} : null;
                 add(this.downLine, this.rate?.down);
                 add(this.upLine, this.rate?.up);
             });

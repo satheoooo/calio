@@ -109,7 +109,10 @@ export default class Calio extends Extension {
         if (left === 0) {
             this.timer.next();
             this.celebrate = true;
-            this.scope.after('celebrate',3000,() => { this.celebrate = false; });
+            this.scope.after('celebrate',3000,() => {
+                this.celebrate = false;
+                this.island.update('clock');
+            });
             this.island.notice('focus',this.lang.t('Sesi selesai!','Session complete!'),4);
         }
         const period = this.bool('seconds') || this.timer.deadline !== null ? 1000 : 60000;

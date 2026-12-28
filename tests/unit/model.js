@@ -14,6 +14,12 @@ const a = cpuSample('cpu  10 0 10 50 10 0 0 0 0 0');
 const b = cpuSample('cpu  15 0 15 75 15 0 0 0 8 0');
 test('CPU delta tanpa menghitung guest dua kali',cpuUsage(a,b) === 25);
 test('CPU awal dan reset',cpuUsage(null,a) === null && cpuUsage(b,a) === null);
+const cores = cpuSample('cpu 10 0 10 80\ncpu0 4 0 5 40\ncpu2 6 0 5 40\nintr 99',true);
+const newCores = cpuSample('cpu 14 0 10 86\ncpu2 7 0 5 43\ncpu3 7 0 5 43',true);
+test('CPU logis mengikuti ID saat ada CPU yang hilang atau baru',
+    !a.cores && newCores.cores.size === 2 && cpuUsage(cores.cores.get(2),newCores.cores.get(2)) === 25 &&
+    cpuUsage(cores.cores.get(3),newCores.cores.get(3)) === null);
+test('Sampel CPU rusak tidak menghasilkan persentase',!cpuSample('cpu 2 x 3 4') && !cpuSample(null,true));
 const mem = memory('MemTotal: 100 kB\nMemAvailable:  40 kB\nSwapTotal: 20 kB\nSwapFree: 10 kB');
 test('RAM dan swap',mem.ram.used === 61440 && mem.swap.pct === 50 && memory('').ram === null);
 test('Kapasitas penyimpanan',capacity(100,30).used === 70 && !capacity(0,0) && !capacity(50,60));

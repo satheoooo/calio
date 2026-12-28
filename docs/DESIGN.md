@@ -30,6 +30,14 @@ Animasi Clutter menggunakan ease-out cubic. Hover 175 ms, buka 320 ms dari titik
 
 Glass memakai dasar gelap 68% untuk menjaga kontras, Crystal lebih tembus, Dark Glass lebih gelap, Solid buram, Performance meniadakan efek mahal. Shell.BlurEffect mode BACKGROUND aktif pada panel dan island jika didukung. Layar penuh di belakang island hanya dikaburkan jika dipilih. CSS St memberi sorotan, garis halus dan radius. Bahu digambar Cairo. Aktor blur GNOME 50 berbentuk kotak sehingga bagian luar lengkung dapat berbeda tipis. Tidak ada gambar latar palsu. Gaya lama dan status jam disimpan. Hanya efek bernama calio-blur yang dilepas.
 
-Pada island, efek blur berada di aktor permukaan tersendiri di belakang konten. Tombol, label dan animasi tab tidak menjadi anak aktor berefek, sehingga perubahan konten tidak masuk kembali ke hasil blur. Tab Musik menyediakan opsi lirik dengan baris sebelumnya, aktif dan berikutnya; baris aktif berwarna mint. Lirik tanpa waktu tampil sebagai teks yang dapat digulir di kolom lirik.
+Efek blur memakai aktor tersendiri di belakang konten. Saat GNOME hanya menggambar ulang area tombol atau grafik, warna latar pada area itu dapat berbeda. Calio meminta penggambaran ulang seluruh permukaan island saat gaya tombol, data, ekspresi atau indikator musik berubah. Permintaan ini mengikuti pembaruan yang sudah ada dan hanya berlaku saat blur island aktif.
+
+## Sistem
+
+Grafik CPU dan RAM berbagi lebar yang sama. Beban tiap CPU logis dihitung dari dua pembacaan `/proc/stat` dengan nomor CPU yang sama. Nomor yang baru muncul menampilkan tanda pisah sampai sampel kedua. Hingga 16 CPU logis ditampilkan sesuai urutan sistem. Pada mesin yang lebih besar, Calio menampilkan 12 yang tersibuk dan jumlah keseluruhan. Model prosesor dibaca saat tab pertama kali dibuka. Bagian RAM, swap dan penyimpanan memakai satu baris untuk persentase dan satu baris untuk kapasitas terpakai, total serta yang masih tersedia. Swap yang tidak aktif disembunyikan.
+
+## Musik
+
+Baris lirik sebelumnya dan berikutnya berwarna redup, sementara baris aktif berwarna mint. Lirik tanpa waktu tampil sebagai teks yang dapat digulir di kolom lirik.
 
 Pemutar Musik menyusun sampul dan informasi lagu berdampingan, dengan progres dan kontrol di bawahnya. Tombol Karaoke membuka dua kolom selebar maksimum 900 px, dibatasi ruang monitor: pemutar di kiri dan lirik di kanan. Kolom lirik memiliki gulir tersendiri untuk teks panjang. Tombol Kembali, perpindahan tab dan penutupan island mengembalikan lebar preferensi. Mode Karaoke tidak mengubah persetujuan lirik daring.

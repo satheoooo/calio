@@ -19,7 +19,17 @@ export function button(title, fn, child = null, style = 'calio-button') {
     const b = new St.Button({style_class: style, can_focus: true, accessible_name: title,
         child: child ?? label(title), y_align: center});
     b.connect('clicked', fn);
+    b.connect('style-changed',() => redrawGlass(b));
     return b;
+}
+// A partial redraw can feed already tinted pixels back into BACKGROUND blur.
+export function redrawGlass(actor) {
+    for (let a = actor; a?.mapped; a = a.get_parent()) {
+        if (a._calioGlass) {
+            a._calioGlass.queue_redraw();
+            break;
+        }
+    }
 }
 export function icon(app, name, size = 18) {
     return new St.Icon({gicon: new Gio.FileIcon({file: app.dir.resolve_relative_path('assets/icons/' + name + '.svg')}),

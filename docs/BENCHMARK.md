@@ -1,19 +1,19 @@
 # Pengukuran GNOME Shell
 
-2026-12-28 16:07
+2026-12-29 06:17
 
-Ukuran runtime 117932 byte. ZIP 43331 byte. Cache sampul pada disk 0 byte.
+Ukuran runtime 142902 byte. ZIP 50980 byte. Cache sampul pada disk 0 byte.
 
 Rerata 6 sampel per tahap, interval sekitar 1 detik. CPU dihitung terhadap satu inti. Selisih terhadap baseline.
 
 |Tahap|RSS Shell (MiB)|Δ MiB|CPU (%)|Δ poin %|
 |---|---:|---:|---:|---:|
-|baseline|238.43|+0.00|0.67|+0.00|
-|idle|240.18|+1.75|0.17|-0.50|
-|system-blur|243.71|+5.28|1.50|+0.83|
-|system-clear|245.96|+7.53|2.83|+2.16|
-|mpris-fixture|247.15|+8.72|4.00|+3.33|
-|after-50|246.80|+8.37|1.33|+0.66|
-|disabled|245.96|+7.53|0.00|-0.67|
+|baseline|232.62|+0.00|1.00|+0.00|
+|idle|232.41|-0.21|1.33|+0.33|
+|system-blur|235.83|+3.21|3.00|+2.00|
+|system-clear|210.35|-22.27|3.83|+2.83|
+|mpris-fixture|150.26|-82.36|7.99|+6.99|
+|after-50|131.71|-100.91|1.16|+0.17|
+|disabled|113.38|-119.24|0.33|-0.67|
 
 Monitor virtual 1280 × 800, satu proses GNOME Shell. Tahap MPRIS menggunakan layanan uji tanpa audio. Modul uji telah dimuat saat baseline. RSS mencakup alokasi Shell, driver dan cache. Baca [metode dan batasan](PERFORMANCE.md).

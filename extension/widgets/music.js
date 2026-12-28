@@ -4,7 +4,7 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 import {clamp, duration} from '../core/model.js';
-import {box, button, centered, icon, label, move, stack, center} from '../components/ui.js';
+import {box, button, centered, icon, label, move, stack, center, redrawGlass} from '../components/ui.js';
 import {mascot, picture} from '../components/drawing.js';
 import {lyricIndex} from '../core/lyrics.js';
 
@@ -15,6 +15,9 @@ export function music(app,body,scope) {
     const cover = new St.Icon({icon_size:88,style_class:'calio-cover',y_align:center,x_align:center});
     const album = centered(stack(vinyl,cover));
     const title = label('','calio-title'), artist = label('','calio-sub'), release = label('','calio-sub');
+    title.clutter_text.line_wrap = true;
+    title.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+    title.style = 'max-height:44px;';
     const empty = centered(box(true,'calio-row',centered(box(false,'calio-row',
         mascot(app,scope,50,'music'),picture('vinyl',56))),label(t('Belum ada musik yang diputar.','No music playing yet.'))));
     const text = box(true,'calio-tight',title,artist,release);
@@ -154,12 +157,14 @@ export function music(app,body,scope) {
         scope.stop('time');
         if (media.info?.playing && current !== null) scope.after('time',1000,updatePosition);
         lyricPosition();
+        redrawGlass(body);
     }
     function spin() {
         if (scope.dead || !app.decor || !media.info?.playing || !body.mapped) return;
-        vinyl.rotation_angle_z = (monotonic() * 45) % 360;
+        if (vinyl.visible) vinyl.rotation_angle_z = (monotonic() * 45) % 360;
         phase = monotonic()*4;
         bars.queue_repaint();
+        redrawGlass(body);
         scope.after('spin',80,spin);
     }
     const art = () => {
@@ -176,12 +181,12 @@ export function music(app,body,scope) {
         const p = media.current, data = p?.info;
         empty.visible = !data;
         controls.visible = !!data;
-        columns.visible = !!data;
+        columns.visible = !!data || media.list.length > 1;
         karaokeButton.visible = !!data;
         player.visible = !!p;
         player.child.text = (p?.name.split('.').slice(3).join('.') ?? '')+(media.list.length > 1 ? '  ›' : '');
         player.accessible_name = t('Pemutar ','Player ')+player.child.text;
-        player.reactive = media.list.length > 1;
+        player.can_focus = player.reactive = media.list.length > 1;
         lyrics.load(data);
         showLyrics();
         vinyl.remove_all_transitions();

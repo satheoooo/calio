@@ -123,12 +123,19 @@ export class Island extends Scope {
         header.add_child(this.pin);
         this.body = box(true,'calio-body');
         this.scroll = new St.ScrollView({overlay_scrollbars:true,track_hover:true, child:this.body,
-            hscrollbar_policy:St.PolicyType.NEVER, vscrollbar_policy:St.PolicyType.AUTOMATIC,
-            style:'max-height:'+Math.max(100,Math.floor(monitor.height/size)-90)+'px;'});
+            hscrollbar_policy:St.PolicyType.NEVER, vscrollbar_policy:St.PolicyType.AUTOMATIC});
+        const fit = () => {
+            const menu = this.more.visible ? this.more.get_preferred_height(width*size)[1] : 0;
+            this.scroll.style = 'max-height:'+Math.max(100,Math.floor((monitor.height-menu)/size)-90)+'px;';
+        };
+        this.more.connect('notify::visible',fit);
+        fit();
         this.content = box(true,'calio-island',header,this.more,this.scroll);
         this.content.style = 'width:'+width+'px;';
         this.surface = new St.Widget({x_expand:true,y_expand:true});
         const alpha = glass(app,this.surface,'island');
+        if (this.surface.get_effect('calio-blur'))
+            this.content._calioGlass = this.surface;
         const left = shoulder(false,alpha), right = shoulder(true,alpha);
         left.y_align = right.y_align = start;
         this.popup = box(false,'',left,stack(this.surface,this.content),right);
@@ -370,7 +377,10 @@ export class Island extends Scope {
             this.trigger.accessible_name = media.info ? 'Calio · '+this.trackTitle.text : 'Calio';
             this.animateBars();
         }
-        if (this.opened && !this.page?.dead) this.render?.(key);
+        if (this.opened && !this.page?.dead) {
+            this.render?.(key);
+            this.content._calioGlass?.queue_redraw();
+        }
     }
     notice(iconKey,text,priority,reason = iconKey) {
         if (this.dead || !this.app.bool('alerts') || Main.sessionMode.isLocked || Main.overview.visible) return;

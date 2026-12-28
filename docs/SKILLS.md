@@ -9,6 +9,7 @@ Lokasi relatif pengguna mengikuti direktori home. Sumber diperiksa melalui metad
 |find-skills|[vercel-labs/skills](https://github.com/vercel-labs/skills)|~/.agents/skills/find-skills|Sudah tersedia, CLI lokal 1.12.2 dijalankan|Penemuan awal|
 |skill-creator|[openai/skills](https://github.com/openai/skills), bawaan Codex|~/.codex/skills/.system/skill-creator|Tersedia, validator dijalankan|Skill lokal|
 |calio-gnome-development|Proyek ini|.agents/skills/calio-gnome-development|Dibuat dan lolos quick_validate.py|API Shell 50, siklus hidup dan uji|
+|systematic-debugging|[obra/superpowers](https://github.com/obra/superpowers)|~/.agents/skills/systematic-debugging|Tersedia, panduan ditinjau|Reproduksi kotak hitam dan perbandingan piksel di GNOME terisolasi|
 |agent-browser|[vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)|~/.agents/skills/agent-browser|Tersedia, demo diuji dengan Brave terpisah|Riset dan panduan|
 |frontend-design|[anthropics/skills](https://github.com/anthropics/skills)|~/.agents/skills/frontend-design|Tersedia, panduan ditinjau|Identitas visual|
 |animate|[emilkowalski/skills](https://github.com/emilkowalski/skills)|~/.agents/skills/animate|Tersedia, panduan ditinjau|Gerak dan interupsi|
@@ -25,7 +26,6 @@ Panduan berikut terdeteksi di inventaris dan metadata sumber. Tidak dipasang ula
 |---|---|---|---|
 |ui-ux-pro-max|nextlevelbuilder/ui-ux-pro-max-skill|~/.agents/skills/ui-ux-pro-max|Sudah ada, hanya metadata · Desain dan aksesibilitas|
 |apple-design|dickwu/apple-design-skill|~/.agents/skills/apple-design|Sudah ada, hanya metadata · Material dan interaksi|
-|systematic-debugging|obra/superpowers|~/.agents/skills/systematic-debugging|Sudah ada, hanya metadata · Diagnosis|
 |writing-plans|obra/superpowers|~/.agents/skills/writing-plans|Sudah ada, hanya metadata · Perencanaan teknis|
 |code-review|phuryn/pm-skills|~/.agents/skills/code-review|Sudah ada, hanya metadata · Peninjauan|
 |writing-design-docs|riekelt/technical-writer|~/.agents/skills/writing-design-docs|Sudah ada, hanya metadata · Dokumentasi|

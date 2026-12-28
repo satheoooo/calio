@@ -1,7 +1,7 @@
 import Cairo from 'cairo';
 import St from 'gi://St';
 import {clamp} from '../core/model.js';
-import {center, move} from './ui.js';
+import {center, move, redrawGlass} from './ui.js';
 
 const TAU = Math.PI * 2;
 export function ink(c, hex, alpha = 1) {
@@ -49,7 +49,7 @@ export function graph(series, colors, fixed = 0) {
         }
         lines.forEach((values,n) => {
             if (!values.length) return;
-            const step = w / Math.max(12, values.length - 1);
+            const step = w / Math.max(4, values.length - 1);
             const pos = v => h-3-clamp(v/max)*(h-6);
             let x = w - (values.length-1)*step, y = pos(values[0]);
             c.moveTo(x,y);
@@ -265,16 +265,20 @@ export function mascot(app, scope, size, role = 'idle') {
             scope.after(key+'pulse',time,() => {});
             repaint = true;
         }
-        if (repaint) head.queue_repaint();
+        if (repaint) refresh();
         scope.after(key, sleeping ? 3000 : tracking ? (app.low ? 220 : distance < 220 ? 46 : 120) : 850, react);
+    };
+    const refresh = () => {
+        head.queue_repaint();
+        if (role !== 'idle') redrawGlass(head);
     };
     const blink = () => {
         if (!head.mapped || !app.motion || !app.int('blink')) return;
         scope.after(key+'blink',(app.int('blink') * (0.6+Math.random()*.8))*1000,() => {
             const once = () => {
                 closed = true;
-                head.queue_repaint();
-                scope.after(key+'open',face === 'sleepy' ? 240 : 110,() => { closed = false; head.queue_repaint(); });
+                refresh();
+                scope.after(key+'open',face === 'sleepy' ? 240 : 110,() => { closed = false; refresh(); });
             };
             if (face !== 'sleeping' && !(role === 'idle' && app.island.opened)) {
                 once();

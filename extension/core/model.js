@@ -20,12 +20,25 @@ export function ordered(order, hidden = []) {
         Object.hasOwn(tabs, k) && (k === 'settings' || !hidden.includes(k)));
 }
 
-export function cpuSample(text) {
-    const fields = text?.split('\n', 1)[0].trim().split(/\s+/);
-    if (fields?.[0] !== 'cpu' || fields.length < 5) return null;
+function cpuTimes(row) {
+    const fields = row.trim().split(/\s+/);
+    if (fields.length < 5) return null;
     // Waktu guest sudah termasuk dalam user dan nice.
     const v = fields.slice(1, 9).map(Number);
+    if (!v.every(Number.isFinite)) return null;
     return {total: v.reduce((a,b) => a + b, 0), idle: v[3] + (v[4] ?? 0)};
+}
+export function cpuSample(text, detail = false) {
+    if (!/^cpu[ \t]/.test(text)) return null;
+    const sample = cpuTimes(text.split('\n',1)[0]);
+    if (sample && detail) {
+        sample.cores = new Map();
+        for (const [row,id] of text.matchAll(/^cpu(\d+)[ \t]+.*$/gm)) {
+            const times = cpuTimes(row);
+            if (times) sample.cores.set(Number(id),times);
+        }
+    }
+    return sample;
 }
 export function cpuUsage(a, b) {
     if (!a || !b || !(b.total > a.total) || b.idle < a.idle) return null;
@@ -56,7 +69,7 @@ export function speed(a,b) {
     if (!a || !b || a.iface !== b.iface || b.time <= a.time || b.down < a.down || b.up < a.up)
         return null;
     const dt = b.time - a.time;
-    return {down: (b.down - a.down) / dt, up: (b.up - a.up) / dt, delta: b.down - a.down + b.up - a.up};
+    return {down: (b.down - a.down) / dt, up: (b.up - a.up) / dt};
 }
 export function temperature(raw) {
     const n = Number(raw) / 1000;

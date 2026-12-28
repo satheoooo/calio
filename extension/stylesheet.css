@@ -13,7 +13,10 @@
 .calio-nav:focus, .calio-button:focus, .calio-link:focus, .calio-trigger:focus { box-shadow: inset 0 0 0 2px #93C5FD; }
 .calio-tip { font-size: 12px; background-color: #252633; border-radius: 10px; padding: 5px 9px; }
 .calio-toast { background-color: rgba(17,18,24,0.96); width: 288px; spacing: 12px; border-radius: 0 0 20px 20px; padding: 12px 16px; }
-.calio-body { spacing: 12px; padding: 8px 20px 20px; }
+.calio-body { spacing: 16px; padding: 12px 20px 22px; }
+.calio-cores { spacing: 14px; }
+.calio-charts { spacing: 20px; }
+.calio-heading { font-size: 14px; font-weight: 600; }
 .calio-row { spacing: 8px; }
 .calio-tight { spacing: 4px; }
 .calio-title { font-size: 17px; font-weight: 700; }
@@ -21,6 +24,7 @@
 .calio-sub { font-size: 12px; color: #D4D4E1; }
 .calio-button { color: white; font-size: 13px; background-color: rgba(255,255,255,0.09); border-radius: 12px; padding: 8px 12px; }
 .calio-button:active, .calio-link:active { background-color: rgba(167,243,208,0.22); }
+.calio-button:checked { background-color: #A7F3D0; color: #111218; }
 .calio-link { padding: 6px 8px; border-radius: 10px; }
 .calio-timer { font-size: 39px; font-weight: bold; }
 .calio-cover { background-color: #373447; border-radius: 14px; padding: 4px; }

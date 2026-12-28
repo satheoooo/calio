@@ -2,6 +2,9 @@
 
 ## Belum dirilis
 
+- Memperbaiki kotak gelap yang tertinggal saat menyorot tanggal, menekan tombol, atau memperbarui grafik dan timer. Uji GNOME memeriksa warna latar saat blur aktif.
+- Tab Sistem menampilkan model prosesor, beban per CPU logis, serta persentase dan ruang tersedia pada RAM, swap dan penyimpanan.
+- Menambah rincian transfer dan daya, tanggal agenda, pintasan Beranda, penanda mode Fokus dan status pengaturan. Judul lagu panjang dan isi notifikasi dapat memakai beberapa baris.
 - Tombol Karaoke membuka tampilan Musik dua kolom yang melebar: sampul dan informasi lagu di kiri, lirik di kanan, dengan gulir lirik tersendiri dan tombol Kembali.
 - Opsi lirik LRCLIB pada tab Musik: baris sinkron, teks biasa, pilihan versi lain dan pembatalan permintaan saat dinonaktifkan. Metadata hanya dikirim setelah pengguna mengaktifkannya.
 - Memisahkan permukaan blur island dari tombol dan konten untuk mengatasi bayangan tampilan lama saat berinteraksi.

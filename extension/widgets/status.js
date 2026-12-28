@@ -1,3 +1,6 @@
+import St from 'gi://St';
+import Clutter from 'gi://Clutter';
+import Pango from 'gi://Pango';
 import {bytes, percent, duration} from '../core/model.js';
 import {box, button, label, centered, icon, move} from '../components/ui.js';
 import {graph, mascot, picture, paint, ink, round} from '../components/drawing.js';
@@ -19,6 +22,7 @@ export function home(app, body, scope) {
         const l = label('','',true);
         const b = button(app.island.names(key),() => app.island.select(key),
             box(false,'calio-row',icon(app,key,16),l,label('›','calio-sub')),'calio-link');
+        b.child.x_expand = true;
         b.hide();
         links[key] = (text = '') => {
             b.visible = !!text;
@@ -34,63 +38,148 @@ export function home(app, body, scope) {
                 t('Yuk, istirahat sebentar.', 'Time for a little break.');
         date.text = d.toLocaleString(locale,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
         links.system?.('CPU  '+percent(m.cpu)+'     RAM  '+percent(m.ram?.pct)+(m.temp != null ? '     '+Math.round(m.temp)+' °C' : ''));
-        links.music?.(app.media.info?.playing ? app.media.info.title : '');
-        links.focus?.(app.timer.deadline !== null ? t('Sisa waktu  ','Remaining  ')+duration(Math.ceil(app.timer.remaining(Date.now())/1000)) : '');
+        const song = app.media.info;
+        links.music?.(song ? [song.title,song.artist].filter(Boolean).join(' · ') : '');
+        links.focus?.(app.timer.deadline !== null ? t('Sisa waktu  ','Remaining  ')+duration(Math.ceil(app.timer.remaining(Date.now())/1000)) :
+            (app.timer.left < app.timer.total ? t('Lanjutkan timer','Resume timer') : t('Timer fokus','Focus timer'))+'  '+duration(Math.ceil(app.timer.left/1000)));
         const event = events(app,d,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))?.[0];
-        links.calendar?.(event?.summary);
+        links.calendar?.(event?.summary || t('Lihat kalender','View calendar'));
     };
     scope.on(app.island.dateMenu._eventSource,'changed',render);
     return render;
 }
 
+function elapsed(seconds,t) {
+    const days = Math.floor(seconds/86400);
+    return (days ? days+t(' hari ','d ') : '') + Math.floor(seconds/3600%24)+t(' j ','h ')+Math.floor(seconds/60%60)+t(' mnt','m');
+}
+
+function coreGrid(app,body) {
+    const {t} = app.lang;
+    const heading = label('','calio-sub');
+    const grid = box(true,'calio-row',heading);
+    body.add_child(grid);
+    const columns = app.int('width') < 400 ? 3 : 4;
+    const cells = [];
+    return cores => {
+        grid.visible = !!cores.length;
+        const busiest = cores.length > 16;
+        heading.text = cores.length+t(' CPU logis',' logical CPUs')+
+            (!cores.some(c => c.usage != null) ? t(' · Mengukur…',' · Sampling…') :
+                busiest ? t(' · 12 tersibuk',' · 12 busiest') : '');
+        const shown = busiest ? [...cores].sort((a,b) => (b.usage ?? -1)-(a.usage ?? -1)).slice(0,12) : cores;
+        if (cells.length !== shown.length) {
+            while (grid.get_n_children() > 1) grid.get_last_child().destroy();
+            cells.length = 0;
+            for (let i=0;i<shown.length;i+=columns) {
+                const row = box(false,'calio-cores');
+                row.layout_manager.homogeneous = true;
+                grid.add_child(row);
+                for (let j=0;j<columns;j++) {
+                    if (i+j >= shown.length) { row.add_child(new St.Widget()); continue; }
+                    const name = label('','calio-sub',true), value = label();
+                    const cell = {name,value};
+                    const meter = paint(0,4,(c,w,h) => {
+                        const pct = cell.usage;
+                        ink(c,'FFFFFF',.12);
+                        round(c,0,0,w,h,2); c.fill();
+                        if (!(pct > 0)) return;
+                        ink(c,pct >= app.int('cpu-limit') ? 'FBBF24' : 'A7F3D0');
+                        round(c,0,0,w*pct/100,h,2); c.fill();
+                    });
+                    cell.meter = meter;
+                    cells.push(cell);
+                    const group = box(true,'calio-tight',box(false,'calio-tight',name,value),meter);
+                    group.x_expand = true;
+                    row.add_child(group);
+                }
+            }
+        }
+        shown.forEach(({id,usage},i) => {
+            const cell = cells[i];
+            cell.name.text = 'CPU '+id;
+            cell.value.text = percent(usage);
+            if (cell.usage === usage) return;
+            cell.usage = usage;
+            cell.meter.queue_repaint();
+        });
+    };
+}
+
 export function system(app,body) {
     const {t} = app.lang, m = app.monitor;
-    const make = (kind,name,color) => {
-        const value = label('','calio-metric');
-        value.style = 'color:#'+color+';';
+    const processor = label('','calio-heading');
+    processor.clutter_text.line_wrap = true;
+    processor.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+    body.add_child(processor);
+    const charts = box(false,'calio-charts');
+    charts.layout_manager.homogeneous = true;
+    body.add_child(charts);
+    const metrics = ['cpu','ram'].map((kind,i) => {
+        const value = label('','calio-metric'), color = i ? 'C4B5FD' : 'A7F3D0';
+        const chart = graph(() => [m[kind+'Line']],[color],100);
         const group = box(true,'calio-tight',box(false,'calio-row',picture(kind,32),
-            box(true,'',label(name,'calio-sub'),value)),graph(() => [m[kind+'Line']],[color],100));
+            box(true,'',label(kind.toUpperCase(),'calio-sub'),value)),chart);
         group.x_expand = true;
-        return {value,group};
-    };
-    const cpu = make('cpu','CPU','A7F3D0'), ram = make('ram','RAM','C4B5FD');
-    body.add_child(box(false,'calio-hero',cpu.group,ram.group));
-    const mem = label('','calio-sub'), swap = label('','calio-sub');
-    body.add_child(box(false,'calio-row',mem,swap));
-    const storage = label('','',true), available = label('','calio-sub');
-    const bar = paint(0,10,(c,w,h) => {
-        for (let i=0;i<32;i++) {
-            const filled = i < Math.round((m.disk?.pct ?? 0)*.32);
-            ink(c,m.disk?.pct > 90 ? 'FBBF24' : '93C5FD',filled ? 1 : .16);
-            round(c,i*w/32,1,w/32-2,h-2,2); c.fill();
-        }
+        charts.add_child(group);
+        return pct => {
+            value.text = percent(pct);
+            value.style = 'color:#'+(app.flags[kind] ? 'FBBF24' : color)+';';
+            chart.queue_repaint();
+        };
     });
-    const disk = box(true,'calio-tight',storage,bar,available);
-    disk.x_expand = true;
-    body.add_child(box(false,'calio-row',picture('disk',44),disk));
-    const temp = label('','',true), gpu = label('','calio-sub'), uptime = label('','calio-sub');
-    const thermo = picture('temp',32,() => m.temp);
-    body.add_child(box(false,'calio-row',thermo,temp,gpu,uptime));
+    const cores = coreGrid(app,body);
+    const temp = label('','',true), gpu = label(), uptime = label('','calio-sub');
+    const thermo = picture('temp',26,() => m.temp);
+    body.add_child(box(false,'calio-tight',thermo,temp,gpu));
+    body.add_child(new St.Widget({style_class:'calio-rule'}));
+    const capacity = (name,kind,color) => {
+        const amount = label('','calio-sub',true), available = label('','calio-sub',true), value = label();
+        available.x_align = Clutter.ActorAlign.END;
+        const bar = paint(0,9,(c,w,h) => {
+            const pct = m[kind]?.pct;
+            for (let i=0;i<32;i++) {
+                ink(c,pct >= 90 ? 'FBBF24' : color,i < Math.round(pct*.32) ? 1 : .16);
+                round(c,i*w/32,0,w/32-2,h,2); c.fill();
+            }
+        });
+        const title = box(false,'calio-row',kind === 'disk' ? picture('disk',24) : null,
+            label(name,'calio-heading',true),value);
+        const section = box(true,'calio-tight',title,bar,box(false,'calio-row',amount,available));
+        body.add_child(section);
+        return () => {
+            const data = m[kind];
+            section.visible = kind !== 'swap' || !!data;
+            value.text = percent(data?.pct);
+            bar.visible = available.visible = !!data;
+            amount.text = data ? bytes(data.used)+' / '+bytes(data.total) : t('Data belum tersedia','Data unavailable');
+            available.text = bytes(data?.free)+t(' tersedia',' available');
+        };
+    };
+    const ram = capacity('RAM','ram','C4B5FD'), swap = capacity('Swap','swap','FDBA9A');
+    const storage = capacity(t('Penyimpanan  /','Storage  /'),'disk','93C5FD');
+    body.add_child(uptime);
     return key => {
-        if (!['system','disk','heat','init'].includes(key)) return;
-        cpu.value.text = percent(m.cpu);
-        ram.value.text = percent(m.ram?.pct);
-        for (const [metric,flag,color] of [[cpu,'cpu','A7F3D0'],[ram,'ram','C4B5FD']]) {
-            metric.value.style = 'color:#'+(app.flags[flag] ? 'FBBF24' : color)+';';
-            metric.group.get_last_child().queue_repaint();
+        if (key === 'disk' || key === 'init') storage();
+        if (key === 'heat' || key === 'init') {
+            thermo.visible = m.temp != null;
+            thermo.queue_repaint();
+            temp.text = m.temp != null ? t('Suhu CPU  ','CPU temperature  ')+Math.round(m.temp)+' °C' :
+                t('Suhu CPU tidak tersedia','CPU temperature unavailable');
+            temp.style = app.flags.hot ? 'color:#FCA5A5;' : '';
         }
-        mem.text = 'RAM  '+bytes(m.ram?.used)+' / '+bytes(m.ram?.total);
-        swap.text = 'Swap  '+bytes(m.swap?.used)+' / '+bytes(m.swap?.total);
-        storage.text = t('Penyimpanan','Storage')+'   '+bytes(m.disk?.used)+' / '+bytes(m.disk?.total);
-        available.text = bytes(m.disk?.free)+t(' tersedia',' available');
-        bar.queue_repaint();
-        thermo.visible = m.temp != null;
-        thermo.queue_repaint();
-        temp.text = 'CPU  '+(m.temp != null ? Math.round(m.temp)+' °C' : t('Tanpa sensor','No sensor'));
-        temp.style = app.flags.hot ? 'color:#FCA5A5;' : '';
+        if (key !== 'system' && key !== 'init') return;
+        processor.visible = !!m.processor;
+        processor.text = m.processor ?? '';
+        metrics[0](m.cpu);
+        metrics[1](m.ram?.pct);
+        cores(m.cores);
+        ram();
+        swap();
         gpu.visible = m.gpu != null;
         gpu.text = 'GPU  '+percent(m.gpu);
-        uptime.text = m.uptime ? t('Aktif ','Up ')+Math.floor(m.uptime/3600)+'h '+Math.floor(m.uptime/60%60)+'m' : '';
+        uptime.visible = Number.isFinite(m.uptime);
+        if (uptime.visible) uptime.text = t('Sistem aktif selama ','Uptime  ')+elapsed(m.uptime,t);
     };
 }
 
@@ -99,19 +188,22 @@ export function network(app,body) {
     const name = label('','calio-title',true), signal = label('','calio-sub');
     const offline = centered(box(true,'calio-row',centered(picture('cloud',78)),label(t('Tidak ada koneksi.','No connection.'))));
     const rates = box(false,'calio-hero');
+    rates.layout_manager.homogeneous = true;
     const values = {};
     for (const key of ['down','up']) {
         const arrow = picture(key,34);
-        const speed = label('','calio-title');
+        const speed = label('','calio-heading');
+        const total = label('','calio-sub');
         const b = box(false,'calio-tight',arrow,box(true,'calio-tight',label(key === 'down' ?
-            t('Unduh','Download') : t('Unggah','Upload'),'calio-sub'),speed));
+            t('Unduh','Download') : t('Unggah','Upload'),'calio-sub'),speed,total));
         b.x_expand = true;
         rates.add_child(b);
-        values[key] = {arrow,speed};
+        values[key] = {arrow,speed,total};
     }
     const chart = graph(() => [m.downLine,m.upLine],['A7F3D0','93C5FD']);
     const session = label('','calio-sub');
-    const online = box(true,'calio-row',box(false,'calio-row',name,signal),rates,chart,session);
+    const vpn = label('','calio-sub');
+    const online = box(true,'calio-row',box(false,'calio-row',name,signal),vpn,rates,chart,session);
     body.add_child(offline);
     body.add_child(online);
     return key => {
@@ -121,15 +213,19 @@ export function network(app,body) {
         if (!m.net) return;
         name.text = (m.net.wired ? 'Ethernet · ' : '') + m.net.name;
         signal.text = m.net.iface + (m.net.strength != null ? '  '+percent(m.net.strength) : '');
-        for (const [direction,{arrow,speed}] of Object.entries(values)) {
+        for (const [direction,{arrow,speed,total}] of Object.entries(values)) {
             const rate = m.rate?.[direction];
             speed.text = rate == null ? '—' : bytes(rate)+'/s';
+            total.text = bytes(m.totals?.[direction]);
             if (app.decor && rate) {
                 arrow.translation_y = (direction === 'down' ? -1 : 1) * Math.min(8,Math.log10(1+rate));
                 move(app,arrow,450,{translation_y:0});
             }
         }
-        session.text = t('Sejak dipantau  ','Since monitoring began  ')+bytes(m.transferred)+(m.net.vpn ? '   VPN · '+m.net.vpn : '');
+        session.text = t('Total sejak dipantau  ','Total since monitoring began  ')+
+            bytes(m.totals ? m.totals.down+m.totals.up : null);
+        vpn.visible = !!m.net.vpn;
+        vpn.text = 'VPN  '+(m.net.vpn ?? '');
         chart.queue_repaint();
     };
 }
@@ -141,16 +237,22 @@ export function battery(app,body,scope) {
     const info = box(true,'calio-tight',charge,status);
     info.x_expand = true;
     body.add_child(box(false,'calio-hero',pic,info,mascot(app,scope,48,'battery')));
-    const time = label(), health = label('','calio-sub'), profile = label('','calio-sub');
+    const time = label();
     body.add_child(time);
-    body.add_child(health);
-    body.add_child(profile);
+    const detail = title => {
+        const text = label();
+        body.add_child(box(false,'calio-row',label(title,'calio-sub',true),text));
+        return text;
+    };
+    const health = detail(t('Kesehatan baterai','Battery health')), power = detail(t('Daya','Power'));
+    const profile = detail(t('Profil daya','Power profile'));
     return key => {
         if (key !== 'battery' && key !== 'init') return;
         const b = m.battery;
-        pic.visible = charge.visible = health.visible = !!b;
+        pic.visible = charge.visible = health.get_parent().visible = power.get_parent().visible = !!b;
         time.visible = !!b?.time && b.time > 0;
-        profile.text = t('Profil daya  ','Power profile  ')+(m.profile ?? '—');
+        profile.text = ({'power-saver':t('Hemat daya','Power saver'),balanced:t('Seimbang','Balanced'),
+            performance:t('Performa','Performance')})[m.profile] ?? m.profile ?? '—';
         if (!b) { status.text = t('Baterai tidak terdeteksi','No battery detected'); return; }
         pic.queue_repaint();
         if (app.decor && b.charging) { pic.opacity = 180; move(app,pic,750,{opacity:255}); }
@@ -158,7 +260,8 @@ export function battery(app,body,scope) {
         status.text = b.charging ? t('Mengisi daya','Charging') : b.full ? t('Penuh','Full') :
             b.state === 2 ? t('Memakai baterai','On battery') : t('Siaga','Standby');
         time.text = (b.charging ? t('Penuh dalam ','Full in ') : t('Tersisa ','Remaining '))+
-            Math.floor(b.time/3600)+'h '+Math.floor(b.time/60%60)+'m';
-        health.text = t('Kesehatan  ','Health  ')+percent(b.health)+'      '+t('Daya  ','Power  ')+(b.watts ? b.watts.toFixed(1)+' W' : '—');
+            elapsed(b.time,t);
+        health.text = percent(b.health);
+        power.text = b.watts ? b.watts.toFixed(1)+' W' : '—';
     };
 }
