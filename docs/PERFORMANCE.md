@@ -1,6 +1,6 @@
 # Performa
 
-[Hasil pengukuran terakhir](BENCHMARK.md) dihasilkan oleh `make benchmark`. Perintah ini membuat ZIP terlebih dahulu, membuka sesi virtual terpisah dan menulis sampel mentah ke dist/benchmark.log.
+[Hasil pengukuran terakhir](BENCHMARK.md) dihasilkan oleh `make benchmark`. Perintah ini membuat ZIP terlebih dahulu, membuka sesi virtual terpisah dan menulis sampel mentah ke dist/benchmark.log. Angka pada tabel berasal dari [versi Clipboard](https://github.com/satheoooo/calio/tree/checkpoint-2026-12-29-clipboard), sebelum revisi lirik bergulir. Tahap musik mengukur pemutar biasa dengan lirik daring mati.
 
 |Sasaran|Temuan pada 29 Desember 2026|
 |---|---|

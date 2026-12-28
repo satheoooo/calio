@@ -27,14 +27,32 @@
 .calio-button:checked { background-color: #A7F3D0; color: #111218; }
 .calio-link { padding: 6px 8px; border-radius: 10px; }
 .calio-timer { font-size: 39px; font-weight: bold; }
-.calio-cover { background-color: #373447; border-radius: 14px; padding: 4px; }
+.calio-cover { background-color: rgba(255,255,255,0.10); border-radius: 14px; padding: 4px; }
 .calio-day { width: 30px; height: 30px; border-radius: 15px; font-size: 13px; }
 .calio-day:focus, .calio-day:hover { background-color: rgba(255,255,255,0.2); }
 .calio-hero { spacing: 16px; padding: 8px 4px; }
 .calio-rule { height: 1px; background-color: rgba(255,255,255,0.12); }
-.calio-lyrics { spacing: 12px; padding: 14px; border-radius: 16px; background-color: rgba(0,0,0,0.18); }
-.calio-lyric-muted { color: #D4DCE6; font-size: 14px; }
-.calio-lyric-current { font-size: 18px; font-weight: 700; color: white; }
+.calio-lyrics {
+    spacing: 8px; padding: 10px 16px 16px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(255,255,255,0.10);
+    background-gradient-end: rgba(0,0,0,0.25);
+}
+.calio-karaoke-scroll { height: 220px; -st-vfade-offset: 30px; }
+.calio-karaoke-scroll StScrollBar { min-width: 5px; }
+.calio-karaoke-scroll StScrollBar > .vhandle { border-width: 0; background-color: rgba(255,255,255,0.22); }
+.calio-karaoke-scroll StScrollBar > .vhandle:hover { background-color: rgba(255,255,255,0.6); }
+.calio-verses { spacing: 6px; }
+.calio-lyric-message { font-size: 16px; padding: 12px 6px; }
+.calio-lyric-line, .calio-lyric-plain { padding: 5px 8px; font-size: 23px; font-weight: 700; color: rgba(255,255,255,0.59); }
+.calio-lyric-plain { color: #fff; font-size: 20px; }
+.calio-lyric-current .calio-lyric-line, .calio-lyric-line.calio-lyric-current { color: white; }
+.calio-lyric-seek { border-radius: 10px; }
+.calio-lyric-seek:hover { background-color: rgba(255,255,255,0.09); }
+.calio-lyric-seek:hover .calio-lyric-line { color: white; }
+.calio-lyric-seek:focus { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.7); }
+.calio-lyric-seek:active { background-color: rgba(255,255,255,0.16); }
 .calio-music-columns { spacing: 32px; }
 .calio-music-side { spacing: 18px; }
 .calio-music-controls { spacing: 12px; }

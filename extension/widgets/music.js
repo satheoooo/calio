@@ -8,7 +8,7 @@ import {clamp, duration} from '../core/model.js';
 import {action, box, button, centered, icon, label, move, stack, center, redrawGlass, symbol} from '../components/ui.js';
 import {musicGlass} from '../components/glass.js';
 import {mascot, picture} from '../components/drawing.js';
-import {lyricIndex} from '../core/lyrics.js';
+import {lyricView} from './lyrics.js';
 
 export function music(app,body,scope) {
     const {t} = app.lang, media = app.media, island = app.island;
@@ -60,30 +60,8 @@ export function music(app,body,scope) {
     musicSide.x_expand = true;
     body.add_child(empty);
     const lyrics = media.lyrics;
-    const lyricToggle = button('',() => app.settings.set_boolean('lyrics-online',!app.bool('lyrics-online')));
-    const alternatives = button(t('Versi lain','Other versions'),() => lyrics.search());
-    const lyricStatus = label('','calio-sub',true);
-    const lyricRows = box(true,'calio-row');
-    const lyricPrevious = label('','calio-lyric-muted');
-    const lyricCurrent = label('','calio-lyric-current');
-    const lyricNext = label('','calio-lyric-muted');
-    const verses = box(true,'calio-row',lyricPrevious,lyricCurrent,lyricNext);
-    const plain = label('','calio-sub');
-    for (const line of [lyricPrevious,lyricCurrent,lyricNext,plain]) {
-        line.clutter_text.line_wrap = true;
-        line.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
-        line.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-    }
-    const lyricPanel = box(true,'calio-lyrics',box(false,'calio-row',lyricStatus,alternatives),verses,plain,lyricRows);
-    const privacy = label(t('Lirik daring mengirim judul, artis, album dan durasi ke LRCLIB.',
-        'Online lyrics send title, artist, album and duration to LRCLIB.'),'calio-sub');
-    privacy.clutter_text.line_wrap = true;
-    privacy.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-    const lyricSide = box(true,'calio-row',lyricPanel,privacy,lyricToggle);
-    const lyricScroll = new St.ScrollView({child:lyricSide,overlay_scrollbars:true,reactive:true,track_hover:true,
-        hscrollbar_policy:St.PolicyType.NEVER,vscrollbar_policy:St.PolicyType.AUTOMATIC,
-        style_class:'calio-karaoke-scroll',style:'max-height:320px;',x_expand:true});
-    const columns = box(false,'calio-music-columns',musicSide,lyricScroll);
+    const verse = lyricView(app,scope,{available:canSeek,to:seekTo});
+    const columns = box(false,'calio-music-columns',musicSide,verse.panel);
     body.add_child(columns);
     scope.cleanup.push(() => {
         musicGlass(island,null);
@@ -91,69 +69,34 @@ export function music(app,body,scope) {
     });
     function layout() {
         const width = island.resize(karaoke ? Math.max(960,island.width) : island.width);
+        const stacked = karaoke && width < 700;
         const sideBySide = island.wide && !karaoke;
+        columns.orientation = stacked ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
         musicSide.orientation = sideBySide ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL;
         musicSide.layout_manager.homogeneous = sideBySide;
-        musicSide.style = karaoke ? 'width:'+Math.min(352,Math.floor((width-72)*.42))+'px;' : '';
-        musicSide.x_expand = !karaoke;
-        lyricScroll.visible = karaoke;
+        musicSide.style = karaoke && !stacked ? 'width:'+Math.min(352,Math.floor((width-72)*.42))+'px;' : '';
+        musicSide.x_expand = !karaoke || stacked;
+        musicSide.y_align = center;
+        verse.panel.visible = karaoke;
+        musicGlass(island,media.tint,karaoke);
         karaokeName.text = karaoke ? t('Kembali','Back') : 'Karaoke';
         karaokeIcon.icon_name = karaoke ? 'go-previous-symbolic' : 'audio-input-microphone-symbolic';
         karaokeButton.accessible_name = karaoke ? t('Kembali ke pemutar','Back to player') : 'Karaoke';
-        lyricPanel.style = 'background-color:transparent;padding:0;';
-        lyricCurrent.style = karaoke ? 'font-size:22px;' : '';
-        showLyrics();
-    }
-    function lyricPosition() {
-        const timed = lyrics.status === 'ready' && lyrics.lines.length > 0 && media.position !== null;
-        verses.visible = timed;
-        plain.visible = lyrics.status === 'ready' && !timed;
-        if (lyrics.status === 'ready') lyricStatus.text = timed ? t('Lirik sinkron · LRCLIB','Synced lyrics · LRCLIB') :
-            t('Lirik teks · LRCLIB','Plain lyrics · LRCLIB');
-        if (!timed) return;
-        const index = lyricIndex(lyrics.lines,media.position/1e6);
-        lyricPrevious.text = lyrics.lines[index-1]?.text.slice(0,800) ?? '';
-        lyricCurrent.text = lyrics.lines[index]?.text.slice(0,800) || '♪';
-        lyricNext.text = lyrics.lines[index+1]?.text.slice(0,800) ?? '';
-    }
-    function showLyrics() {
-        const enabled = app.bool('lyrics-online');
-        lyricToggle.child.text = t('Lirik','Lyrics')+' · '+(enabled ? t('Aktif','On') : t('Mati','Off'));
-        lyricToggle.accessible_name = lyricToggle.child.text;
-        lyricToggle.visible = !!media.info;
-        privacy.visible = !enabled && !!media.info;
-        lyricPanel.visible = enabled && !!media.info;
-        const status = {
-            metadata:t('Judul atau artis tidak tersedia.','Track title or artist unavailable.'),
-            loading:t('Mencari lirik…','Finding lyrics…'),
-            missing:t('Lirik belum ditemukan. Coba versi lain.','Lyrics not found. Try other versions.'),
-            instrumental:t('Instrumental · tanpa lirik.','Instrumental · no lyrics.'),
-            error:t('Lirik tidak dapat dimuat. Periksa koneksi.','Unable to load lyrics. Check your connection.'),
-            rate:t('Penyedia sedang membatasi permintaan. Coba lagi nanti.','Provider is limiting requests. Try again later.'),
-            matches:t('Pilih versi lirik · LRCLIB','Choose lyrics version · LRCLIB'),
-            ready:lyrics.lines.length && media.position !== null ? t('Lirik sinkron · LRCLIB','Synced lyrics · LRCLIB') :
-                t('Lirik teks · LRCLIB','Plain lyrics · LRCLIB'),
-        };
-        lyricStatus.text = status[lyrics.status] ?? '';
-        lyricStatus.clutter_text.line_wrap = true;
-        alternatives.reactive = alternatives.can_focus = !!lyrics.info && lyrics.status !== 'loading';
-        alternatives.opacity = alternatives.reactive ? 255 : 100;
-        plain.text = lyrics.text.slice(0,32000);
-        lyricRows.destroy_all_children();
-        for (const match of lyrics.matches) {
-            const name = [match.trackName,match.artistName,match.albumName].filter(v => typeof v === 'string').join(' · ');
-            lyricRows.add_child(button(name,() => lyrics.use(match),
-                label((match.syncedLyrics ? '◷ ' : '')+name.slice(0,200),'calio-sub',true)));
-        }
-        lyricPosition();
+        verse.render();
     }
     let seeking = false, setting = false;
     const fallback = icon(app,'music').gicon;
-    function seek() {
+    function canSeek() {
         const info = media.info;
-        if (!slider.reactive || !info?.length || !info.id || !GLib.Variant.is_object_path(info.id)) return;
-        media.call('SetPosition',new GLib.Variant('(ox)',[info.id,Math.round(slider.value*info.length)]));
+        const props = media.current?.props;
+        return !!(props?.CanControl && props.CanSeek && info?.length > 0 && info.id && GLib.Variant.is_object_path(info.id));
     }
+    function seekTo(position) {
+        if (!canSeek()) return;
+        const {id,length} = media.info;
+        media.call('SetPosition',new GLib.Variant('(ox)',[id,Math.round(clamp(position,0,length))]));
+    }
+    function seek() { if (media.info) seekTo(slider.value*media.info.length); }
     slider.connect('drag-begin',() => { seeking = true; });
     slider.connect('drag-end',() => { seeking = false; seek(); });
     slider.connect('notify::value',() => {
@@ -171,7 +114,7 @@ export function music(app,body,scope) {
         }
         scope.stop('time');
         if (media.info?.playing && current !== null) scope.after('time',1000,updatePosition);
-        lyricPosition();
+        verse.sync();
         redrawGlass(body);
     }
     function spin() {
@@ -184,13 +127,13 @@ export function music(app,body,scope) {
     }
     const art = () => {
         cover.gicon = media.art ?? fallback;
-        musicGlass(island,media.info ? media.tint : null);
+        musicGlass(island,media.info ? media.tint : null,karaoke);
         cover.visible = !!media.art;
         vinyl.visible = !media.art;
     };
     layout();
     return key => {
-        if (key === 'lyrics') { showLyrics(); return; }
+        if (key === 'lyrics') { verse.render(); return; }
         if (key === 'position') { updatePosition(); return; }
         if (key === 'art') { art(); return; }
         if (!['init','media'].includes(key)) return;
@@ -204,7 +147,7 @@ export function music(app,body,scope) {
         player.accessible_name = t('Pemutar ','Player ')+player.child.text;
         player.can_focus = player.reactive = media.list.length > 1;
         lyrics.load(data);
-        showLyrics();
+        verse.render();
         vinyl.remove_all_transitions();
         scope.stop('spin');
         scope.stop('time');
@@ -221,8 +164,8 @@ export function music(app,body,scope) {
         release.visible = !!release.text;
         media.loadArt(data.art);
         art();
-        const {CanControl,CanSeek,CanGoNext,CanGoPrevious,CanPause,CanPlay} = p.props;
-        for (const [b,can] of [[slider,CanSeek && data.id && data.length],[prev,CanGoPrevious],[next,CanGoNext],
+        const {CanControl,CanGoNext,CanGoPrevious,CanPause,CanPlay} = p.props;
+        for (const [b,can] of [[slider,canSeek()],[prev,CanGoPrevious],[next,CanGoNext],
             [play,data.playing ? CanPause : CanPlay]]) {
             b.reactive = b.can_focus = !!(CanControl && can);
             b.opacity = b.reactive ? 255 : 120;

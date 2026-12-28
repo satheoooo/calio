@@ -91,7 +91,11 @@ function fixture(title = 'Uji MPRIS') {
     service.export(Gio.DBus.session,path);
     const owner = Gio.bus_own_name_on_connection(Gio.DBus.session,name,Gio.BusNameOwnerFlags.NONE,null,null);
     const stop = () => { Gio.bus_unown_name(owner); service.unexport(); };
-    stop.change = (name,file) => {
+    stop.change = (name,file,canSeek = true) => {
+        if (state.CanSeek !== canSeek) {
+            state.CanSeek = canSeek;
+            service.emit_property_changed('CanSeek',new GLib.Variant('b',canSeek));
+        }
         state.Metadata['xesam:title'] = new GLib.Variant('s',name);
         state.Metadata['mpris:artUrl'] = new GLib.Variant('s',file?.get_uri() ?? '');
         service.emit_property_changed('Metadata',new GLib.Variant('a{sv}',state.Metadata));
@@ -326,11 +330,15 @@ async function clipboardChecks(app) {
     console.log('CALIO CLIPBOARD PASS');
 }
 
-async function lyricChecks(app,title) {
+async function lyricChecks(app,title,player) {
     const lyrics = app.media.lyrics;
     let requests = 0, mode = 'synced';
-    const record = {trackName:'Uji lirik',artistName:'Calio',albumName:'Fixture',
-        syncedLyrics:'[00:00.00]Baris uji satu\n[00:08.00]Baris uji dua\n[00:20.00]Baris uji tiga'};
+    const song = ['Kita berangkat sebelum terang','Meniti pasir yang masih dingin','Ombak pagi memanggil kita',
+        'Kau titipkan lagu pada angin','Lalu kita ikut bernyanyi','Di tepi laut yang mulai biru',
+        'Sampai perahu kecil itu pulang','Kita melukis nama di buih yang sebentar lagi hilang','Di ujung dermaga','Kita tertawa'];
+    const seconds = [0,4,8,16,20,24,32,36,40,44];
+    const record = {trackName:title,artistName:'Calio',albumName:'Pasang Surut',
+        syncedLyrics:song.map((text,i) => '[00:'+String(seconds[i]).padStart(2,'0')+'.00]'+text).join('\n')};
     const server = new Soup.Server();
     server.add_handler(null,(_server,message,path,query) => {
         requests++;
@@ -365,33 +373,60 @@ async function lyricChecks(app,title) {
         check(app.island.popup.width > 850 && app.island.popup.x >= 0 &&
             app.island.popup.x+app.island.popup.width <= 1280,'Karaoke melebar dalam batas monitor');
         check(!requests && !app.bool('lyrics-online'),'Karaoke tidak mengaktifkan jaringan tanpa opsi lirik');
-        app.settings.set_boolean('lyrics-online',true);
+        const control = name => findActor(app.island.body,a => a.accessible_name === name);
+        control('Aktifkan lirik').emit('clicked',1);
         await pause(1000);
         const panel = findActor(app.island.body,a => a.has_style_class_name?.('calio-lyrics'));
         const lyricScroll = findActor(app.island.body,a => a.has_style_class_name?.('calio-karaoke-scroll'));
-        const verses = panel.get_child_at_index(1);
-        check(lyrics.status === 'ready' && requests === 1 && lyrics.lines.length === 3,
+        const verses = lyricScroll.child;
+        const current = () => findActor(verses,a => a.has_style_class_name?.('calio-lyric-current'));
+        check(lyrics.status === 'ready' && requests === 1 && lyrics.lines.length === song.length,
             'Permintaan lirik sinkron: '+lyrics.status+', '+requests+' requests, '+lyrics.lines.length+' lines');
-        check(verses.visible && verses.get_child_at_index(1).text === 'Baris uji dua','Baris lirik mengikuti posisi');
+        check(lyricScroll.mapped && current()?.child?.text === song[2],'Baris lirik mengikuti posisi');
         check(lyricScroll.get_transformed_position()[0] > track.get_transformed_position()[0]+track.width,
             'Lirik di kanan kontrol');
+        const pointer = Clutter.get_default_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const wheel = async direction => {
+            const [x,y] = lyricScroll.get_transformed_position();
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(),x+lyricScroll.width/2,y+lyricScroll.height/2);
+            await pause(120);
+            pointer.notify_discrete_scroll(GLib.get_monotonic_time(),direction,Clutter.ScrollSource.WHEEL);
+            await pause(250);
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(),640,720);
+        };
+        const centered = () => Math.abs(current().y+current().height/2-lyricScroll.vadjustment.value-lyricScroll.height/2)<4;
         await shot('karaoke',Math.round(app.island.popup.height)+18);
         app.media.call('SetPosition',new GLib.Variant('(ox)',['/test/1',23000000]));
+        await pause(500);
+        check(current()?.child?.text === song[4],'Baris aktif setelah seek');
+        check(lyricScroll.vadjustment.value > 0,'Gulir setelah seek '+JSON.stringify(lyricScroll.vadjustment.get_values()));
+        check(centered(),'Baris aktif berada di tengah');
+        await wheel(Clutter.ScrollDirection.UP);
+        await pause(800);
+        check(current()?.child?.text === song[5] && !centered(),'Gulir manual memberi waktu membaca');
+        await pause(3450);
+        check(centered(),'Kembali mengikuti lagu setelah gulir manual '+[app.media.position,current()?.y,lyricScroll.vadjustment.value]);
+        verses.get_child_at_index(6).emit('clicked',1);
+        await pause(500);
+        check(current()?.child?.text === song[6] && app.media.position >= seconds[6]*1e6,'Lompat ke lirik yang dipilih');
+        await shot('karaoke-seek',Math.round(app.island.popup.height)+18);
+        const cool = app.island.surface.style;
+        player.change(title,cover(true),false);
+        await pause(600);
+        check(app.island.surface.style !== cool && app.media.tint[0] > app.media.tint[1] && requests === 1,
+            'Kaca Karaoke mengikuti sampul baru tanpa permintaan lirik tambahan');
+        await shot('karaoke-warm',Math.round(app.island.popup.height)+18);
+        check(current() instanceof St.Label && current().text === song[6] && centered(),'Pemutar tanpa seek tetap mengikuti lirik');
+        player.change(title,cover(false));
         await pause(350);
-        check(verses.get_child_at_index(1).text === 'Baris uji tiga','Lirik setelah seek');
-        panel.get_first_child().get_last_child().emit('clicked',1);
+        control('Versi lain').emit('clicked',1);
         await pause(850);
         check(lyrics.status === 'matches' && lyrics.matches.length === 1,'Pilihan versi lirik');
-        panel.get_last_child().get_first_child().emit('clicked',1);
-        check(lyrics.status === 'ready' && !verses.visible && panel.get_child_at_index(2).text.startsWith('Teks uji biasa'),
+        verses.get_first_child().emit('clicked',1);
+        check(lyrics.status === 'ready' && !current() && verses.get_first_child().text.startsWith('Teks uji biasa'),
             'Lirik teks tanpa waktu');
         await pause(250);
-        const pointer = Clutter.get_default_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-        const [sx,sy] = lyricScroll.get_transformed_position();
-        pointer.notify_absolute_motion(GLib.get_monotonic_time(),sx+lyricScroll.width/2,sy+lyricScroll.height/2);
-        await pause(120);
-        pointer.notify_discrete_scroll(GLib.get_monotonic_time(),Clutter.ScrollDirection.DOWN,Clutter.ScrollSource.WHEEL);
-        await pause(250);
+        await wheel(Clutter.ScrollDirection.DOWN);
         check(app.island.tab === 'music' && lyricScroll.vadjustment.value > 0,'Gulir lirik tanpa berpindah tab');
         for (const [next,status] of [['missing','missing'],['instrumental','instrumental'],['invalid','error'],
             ['oversized','error'],['rate','rate']]) {
@@ -408,13 +443,14 @@ async function lyricChecks(app,title) {
         lyrics.retryAt = 0;
         lyrics.clear();
         lyrics.load(app.media.info);
-        app.settings.set_boolean('lyrics-online',false);
+        control('Matikan lirik daring').emit('clicked',1);
         app.media.choose();
         await pause(400);
-        check(lyrics.status === 'off' && !panel.visible && requests === before,'Mematikan lirik menghentikan akses daring');
+        check(lyrics.status === 'off' && !lyricScroll.visible && control('Aktifkan lirik').mapped && requests === before,
+            'Mematikan lirik menghentikan akses daring');
         findActor(app.island.body,a => a.accessible_name === 'Kembali ke pemutar').emit('clicked',1);
         await pause(250);
-        check(app.island.popup.width === 868 && !lyricScroll.visible,'Kembali ke ukuran pemutar biasa');
+        check(app.island.popup.width === 868 && !panel.visible,'Kembali ke ukuran pemutar biasa');
         findActor(app.island.body,a => a.accessible_name === 'Karaoke').emit('clicked',1);
         app.island.select('system');
         await pause(250);
@@ -522,7 +558,7 @@ async function smoke(app,enable) {
     stop.change('Ombak Pagi',cover(false));
     await pause(450);
     check(app.media.tint[1] > app.media.tint[0] && app.island.surface.style !== warm,'Perubahan warna kaca');
-    await lyricChecks(app,'Ombak Pagi');
+    await lyricChecks(app,'Ombak Pagi',stop);
     app.media.call('PlayPause');
     await pause(300);
     check(!app.media.info.playing,'MPRIS jeda');

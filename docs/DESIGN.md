@@ -48,4 +48,6 @@ Grafik CPU dan RAM berbagi lebar yang sama. Beban tiap CPU logis dihitung dari d
 
 Sampel 16 × 16 dari sampul yang sudah dimuat menentukan warna gradasi kaca gelap. Warna jenuh diberi bobot lebih besar. Lagu tanpa sampul dan tab lain memakai material dasar. Pada pemutar lebar, sampul dan informasi lagu berada di kiri, progres dan kontrol di kanan.
 
-Karaoke menempatkan pemutar di kiri dan lirik di kanan. Lebarnya 960 px atau mengikuti pilihan pengguna jika lebih lebar, dibatasi ruang monitor. Baris aktif berwarna putih tebal 22 px. Lirik tanpa waktu dapat digulir. Tombol Kembali, perpindahan tab dan penutupan panel memulihkan lebar pilihan. Mode Karaoke tidak mengubah persetujuan lirik daring.
+Karaoke menempatkan pemutar di kiri dan lirik di kanan. Lebarnya 960 px atau mengikuti pilihan pengguna jika lebih lebar, dibatasi ruang monitor. Pada lebar kurang dari 700 px, lirik berada di bawah pemutar. Warna sampul menguat di bagian bawah panel dan terlihat melalui permukaan lirik. Teks tebal 23 px mempertahankan tinggi baris selama perpindahan sorotan. Baris aktif berwarna putih, sementara baris di sekitarnya lebih redup. Teks tanpa waktu dapat digulir secara manual.
+
+Gulir otomatis menempatkan baris aktif di tengah jika ruang memungkinkan. Gulir manual memberi jeda empat detik untuk membaca. Perpindahan berlangsung seketika saat gerak dikurangi atau mode hemat aktif. Tombol Kembali, perpindahan tab dan penutupan panel memulihkan lebar pilihan. Mode Karaoke tidak mengubah persetujuan lirik daring.

@@ -14,6 +14,7 @@ Buka folder hasil clone di editor pilihan Anda dan jalankan perintah dari termin
 |services/media.js|Penemuan nama MPRIS, properti, Seeked, kontrol dan sampul|
 |services/clipboard.js, core/clips.js|Sinyal perubahan clipboard, transfer terbatas, filter format, pratinjau dan riwayat dalam memori|
 |services/lyrics.js, core/lyrics.js|Permintaan LRCLIB opsional, pembatalan, versi alternatif, parser LRC dan pencarian baris aktif|
+|widgets/lyrics.js|Tampilan Karaoke, penyorotan baris, gulir otomatis dan navigasi lirik bertanda waktu. Daftar memuat hingga 180 baris sekaligus dan bergeser mengikuti posisi lagu.|
 |components/island.js|Notch tengah, penempatan menu tanggal, navigasi, fokus, sematan, area gulir dan peringatan|
 |components/ui.js, glass.js, drawing.js|Kontrol St, efek Shell, maskot dan grafik Cairo|
 |widgets/status.js, tools.js, music.js, clipboard.js|Sepuluh fungsi untuk membuat tab dan memperbarui aktor|

@@ -163,13 +163,15 @@ Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada ses
 
 Tekan **Karaoke** untuk melihat pemutar di kiri dan lirik di kanan. Lebarnya 960 px atau mengikuti pilihan yang lebih lebar, dibatasi ruang monitor. Tekan **Kembali** atau pindah tab untuk memulihkan lebar semula.
 
-Di tampilan Karaoke, aktifkan **Lirik · Mati** untuk mengubahnya menjadi **Lirik · Aktif**. Opsi yang sama tersedia pada preferensi **Widget → Musik**. Saat aktif, Calio mengirim judul, artis, album dan durasi ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Fitur ini mati secara bawaan; membuka Karaoke saja tidak mengaktifkan pengiriman metadata.
+Di tampilan Karaoke, pilih **Aktifkan lirik** atau buka **Preferensi → Widget → Musik**. Saat aktif, Calio mengirim judul, artis, album dan durasi ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Fitur ini mati secara bawaan. Membuka Karaoke saja tidak mengaktifkan pengiriman metadata. Tekan ikon mata dicoret untuk mematikan lirik daring.
 
-Lirik bertanda waktu menyorot baris aktif mengikuti posisi pemutar, termasuk setelah seek. Bila waktu lirik atau posisi pemutar tidak tersedia, Calio menampilkan teks biasa. Tekan **Versi lain** untuk memilih hasil lain, termasuk hasil dengan ikon ◷ untuk lirik bertanda waktu. Katalog tidak mencakup setiap lagu atau rekaman; metadata yang kurang lengkap, lagu instrumental, versi live dan gangguan koneksi dapat membuat lirik tidak tersedia. Calio tidak membaca langsung lirik dari akun Spotify.
+Baris yang sedang dinyanyikan tampil putih tebal. Lirik bergulir otomatis mengikuti posisi lagu. Klik baris untuk melompat ke bagian itu jika pemutar mendukung perpindahan posisi. Gulir manual untuk membaca bagian lain. Bila waktu lirik atau posisi pemutar tidak tersedia, Calio menampilkan teks biasa.
+
+Tekan ikon daftar **Versi lain** untuk memilih rekaman lain. Ikon mikrofon menandai versi dengan waktu. Ketersediaan lirik bergantung pada katalog dan metadata rekaman. Calio tidak membaca langsung lirik dari akun Spotify.
 
 <img src="docs/screens/lyrics.png" width="960" alt="Karaoke Calio dengan sampul dan kontrol di kiri serta baris lirik uji tersinkron di kanan">
 
-Gambar lirik memakai teks buatan dari pengujian lokal.
+Sampul dan lirik di atas dibuat untuk pengujian lokal. Lihat juga [contoh gradasi dengan sampul jingga](docs/screens/lyrics-warm.png).
 
 ## Pengembangan
 
@@ -196,7 +198,7 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 Pemeriksaan mencakup **31 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
 
-Pada 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **1,68 MiB di atas kondisi awal saat diam** dan **8,25 MiB lebih tinggi saat Sistem terbuka dengan blur**. Sampel singkat ini mencakup Shell, driver dan cache, dengan riwayat Clipboard kosong. Biaya Calio secara terpisah belum dapat ditentukan.
+Pada pengukuran [versi Clipboard](https://github.com/satheoooo/calio/tree/checkpoint-2026-12-29-clipboard) tanggal 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **1,68 MiB di atas kondisi awal saat diam** dan **8,25 MiB lebih tinggi saat Sistem terbuka dengan blur**. Sampel singkat ini mencakup Shell, driver dan cache, dengan riwayat Clipboard kosong. Biaya Calio secara terpisah belum dapat ditentukan.
 
 Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa](docs/PERFORMANCE.md) dan [catatan QA](docs/QA.md).
 

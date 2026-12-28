@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- Karaoke menampilkan lirik bergulir pada kaca bergradasi sesuai sampul. Baris aktif disorot dan bisa dipilih untuk melompat ke bagian lagu jika didukung pemutar.
+
 - Clipboard mencatat salinan baru di RAM secara otomatis. Tab ini memiliki pencarian, filter, sematan, salin ulang dan pilihan untuk menghapus serta mematikan riwayat.
 - Panel selebar 840 px memakai dua kolom saat ruang cukup. Tombol ikon dilengkapi petunjuk dan nama aksesibel. Kalender menampilkan agenda di samping tanggal dan Fokus menampilkan sesi berikutnya.
 - Kaca Musik mengikuti warna sampul. Album dan tahun tampil saat tersedia. Karaoke menyediakan kolom lirik di sebelah pemutar.
