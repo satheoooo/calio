@@ -29,7 +29,7 @@
 
 ## Tentang Calio
 
-Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, notch hitam menampilkan maskot vektor putih, sampul dan indikator musik. Tanggal dan jam berada di kanan bersama indikator GNOME. Arahkan penunjuk ke maskot untuk membuka sembilan tampilan dengan navigasi ikon di bagian atas.
+Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, notch hitam menampilkan maskot vektor putih, sampul dan judul lagu di kiri, serta indikator musik memanjang di kanan. Tanggal dan jam berada di kanan bersama indikator GNOME. Arahkan penunjuk ke maskot untuk membuka sembilan tampilan berukuran penuh dengan navigasi ikon di bagian atas.
 
 Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integrasi desktop melalui D-Bus. Bahasa Indonesia menjadi pilihan awal, dengan dukungan bahasa Inggris dan format tanggal sistem.
 

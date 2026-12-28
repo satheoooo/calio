@@ -1,9 +1,9 @@
 .calio-panel .panel-button { color: white; }
 .calio-panel #panelLeft, .calio-panel #panelRight { background-color: transparent; }
 .calio-trigger { padding: 0; color: white; }
-.calio-strip { padding: 0 16px; height: 36px; color: white; background-color: #000; border-radius: 0 0 18px 18px; }
-.calio-notch-content { spacing: 12px; }
-.calio-notch-cover { border-radius: 7px; }
+.calio-strip { padding: 0 10px; height: 28px; color: white; background-color: #000; border-radius: 0 0 14px 14px; }
+.calio-notch-cover { border-radius: 5px; }
+.calio-notch-title { font-size: 10px; min-width: 0; }
 .calio-panel-clock { spacing: 8px; padding: 0 8px; }
 .calio-date, .calio-time { font-size: 12px; font-weight: 600; }
 .calio-island, .calio-tip, .calio-toast { color: #fff; font-size: 13px; }

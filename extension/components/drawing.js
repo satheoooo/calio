@@ -150,11 +150,16 @@ export function picture(kind, size, value = () => 0) {
         case 'down': case 'up':
             if (kind === 'up') { c.translate(100,100); c.rotate(Math.PI); ink(c,'93C5FD'); }
             c.setLineWidth(10); line(c,50,15,50,82); line(c,19,52,50,83,81,52); break;
-        case 'equalizer':
-            for (let i=0;i<5;i++) {
+        case 'equalizer': {
+            const count = Math.max(5,Math.round(w/h*5));
+            const spacing = 100/count;
+            for (let i=0;i<count;i++) {
                 const level = v ? 30 + 45 * Math.abs(Math.sin(i*7+v)) : 12;
-                c.setLineWidth(10); line(c,12+i*19,85,12+i*19,85-level);
+                c.setLineWidth(spacing*.45);
+                line(c,(i+.5)*spacing,50-level/2,(i+.5)*spacing,50+level/2);
             }
+            break;
+        }
         }
     });
 }

@@ -17,6 +17,12 @@
 |Agenda tidak tersedia|Calio hanya membaca rentang yang sudah dimuat jam GNOME. Buka kalender GNOME untuk melihat rentang lain.|
 |Peringatan PipeWire atau portal saat smoke|Sesi sementara tidak berbagi server audio utama. Periksa baris CALIO FAIL, JS ERROR, Calio/cleanup dan kode keluar. Peringatan layanan sesi dapat muncul saat jendela ditutup.|
 
+## Spotify web tidak bisa memutar lagu
+
+Jika halaman Spotify terbuka tetapi lagu tidak mulai, periksa dukungan konten terlindungi pada profil peramban yang dipakai. Pada Brave, buka `brave://settings/extensions`, aktifkan **Widevine**, lalu mulai ulang peramban dan muat ulang Spotify. Lihat [panduan Widevine Brave](https://support.brave.app/hc/en-us/articles/360023851591-How-do-I-view-DRM-protected-content) dan [bantuan web player Spotify](https://support.spotify.com/us/article/web-player-help/). Ini langkah diagnosis; penyebab pastinya memerlukan pesan galat dari peramban.
+
+Sesi `make dev` memakai HOME dan profil peramban sementara. Setelan dan komponen profil utama belum tentu tersedia di sana, dan perubahan profil sementara hilang saat sesi ditutup. Calio mengirim kontrol melalui MPRIS setelah peramban menyediakan pemutar; Calio tidak mengaktifkan DRM atau login Spotify. Jika lagu bisa diputar tetapi Calio kosong, ikuti langkah **Musik kosong** di tabel di atas.
+
 ### Peringatan saat `make smoke`
 
 `make smoke` menjalankan GNOME Shell di bus D-Bus dan direktori runtime sementara. Sebagian layanan desktop tidak tersedia di sesi itu, lalu koneksi sengaja ditutup setelah pengujian.

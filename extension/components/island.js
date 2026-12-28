@@ -1,7 +1,7 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {Scope} from '../core/scope.js';
+import {Scope, monotonic} from '../core/scope.js';
 import {Alerts, tabs, ordered, duration} from '../core/model.js';
 import {box, label, button, icon, stack, move, center} from './ui.js';
 import {mascot, picture} from './drawing.js';
@@ -47,18 +47,26 @@ export class Island extends Scope {
         native.hide();
         dateParent.remove_child(dateContainer);
         Main.panel._rightBox.add_child(dateContainer);
-        this.cover = new St.Icon({gicon:icon(app,'music').gicon,icon_size:24,y_align:center,
+        const notchWidth = Math.min(256,Math.max(120,Math.floor(monitor.width/size)-640));
+        const sideWidth = Math.floor((notchWidth-36)/2);
+        this.cover = new St.Icon({gicon:icon(app,'music').gicon,icon_size:18,y_align:center,
             style_class:'calio-notch-cover'});
-        this.equalizer = picture('equalizer',24);
-        this.equalizer.y_align = center;
-        const spacer = new St.Widget({x_expand:true});
-        const railContent = box(false,'calio-notch-content',this.cover,spacer,this.equalizer);
-        railContent.x_expand = true;
-        const face = mascot(app,this,32);
+        this.trackTitle = label('','calio-notch-title',true);
+        const track = box(false,'calio-tight',this.cover,this.trackTitle);
+        track.style = 'width:'+sideWidth+'px;';
+        track.clip_to_allocation = true;
+        this.equalizer = picture('equalizer',18,() => app.media.info?.playing ? (app.decor ? monotonic()*4 : 1) : 0);
+        this.equalizer.style = 'width:'+Math.min(80,sideWidth)+'px;height:18px;';
+        this.equalizer.x_align = Clutter.ActorAlign.END;
+        const meter = box(false,'',this.equalizer);
+        meter.style = 'width:'+sideWidth+'px;';
+        this.equalizer.x_expand = true;
+        const railContent = box(false,'',track,new St.Widget({width:36}),meter);
+        const face = mascot(app,this,24);
         face.x_align = face.y_align = center;
         const strip = stack(railContent,face);
         strip.style_class = 'calio-strip';
-        strip.style = 'width:'+Math.min(304,Math.max(120,Math.floor(monitor.width/size)-640))+'px;';
+        strip.style = 'width:'+notchWidth+'px;';
         const wings = [shoulder(false,1,'000000'),shoulder(true,1,'000000')];
         wings.forEach(w => { w.y_align = start; });
         this.trigger = button('Calio',() => {
@@ -75,6 +83,7 @@ export class Island extends Scope {
             native.visible = wasVisible;
             this.trigger.destroy();
         });
+        this.on(this.equalizer,'notify::mapped',() => this.animateBars());
         this.update('media');
         this.pin = button(t('Sematkan','Pin'),() => this.togglePin(),icon(app,'pin',17),'calio-nav');
         const mini = button('Calio',() => this.togglePin(),mascot(app,this,26,'header'),'calio-nav');
@@ -327,6 +336,12 @@ export class Island extends Scope {
         this.body.translation_y = -4;
         move(this.app,this.body,190,{opacity:255,translation_y:0});
     }
+    animateBars() {
+        this.stop('notch-bars');
+        this.equalizer.queue_repaint();
+        if (this.app.decor && this.app.media.info?.playing && this.equalizer.mapped)
+            this.after('notch-bars',120,() => this.animateBars());
+    }
     update(key) {
         if (key === 'media' || key === 'art') {
             const media = this.app.media;
@@ -334,6 +349,9 @@ export class Island extends Scope {
             this.cover.gicon = media.art ?? icon(this.app,'music').gicon;
             this.cover.opacity = media.info ? 255 : 110;
             this.equalizer.opacity = media.info?.playing ? 255 : 75;
+            this.trackTitle.text = media.info ? media.info.title || this.app.lang.t('Tanpa judul','Untitled') : '';
+            this.trigger.accessible_name = media.info ? 'Calio · '+this.trackTitle.text : 'Calio';
+            this.animateBars();
         }
         if (this.opened && !this.page?.dead) this.render?.(key);
     }

@@ -13,12 +13,13 @@ function check(ok, text) {
 async function shot(name, height) {
     const file = Gio.File.new_for_path(GLib.getenv('CALIO_OUTPUT')+'/'+name+'.png');
     const stream = file.replace(null,false,Gio.FileCreateFlags.REPLACE_DESTINATION,null);
-    try { await new Shell.Screenshot().screenshot_area(name === 'idle' ? 0 : 380,0,name === 'idle' ? 1280 : 520,height,stream); }
+    try { await new Shell.Screenshot().screenshot_area(name === 'idle' || name === 'notch-music' ? 0 : 380,0,
+        name === 'idle' || name === 'notch-music' ? 1280 : 520,height,stream); }
     finally { stream.close(null); }
 }
 
 // Hanya pada bus sesi uji, tanpa pemutaran audio.
-function fixture() {
+function fixture(title = 'Uji MPRIS') {
     const iface = 'org.mpris.MediaPlayer2.Player';
     const name = 'org.mpris.MediaPlayer2.CalioTest';
     const path = '/org/mpris/MediaPlayer2';
@@ -30,7 +31,7 @@ function fixture() {
     const file = Gio.File.new_for_path(GLib.getenv('CALIO_OUTPUT')+'/idle.png');
     const state = {CanControl:true,CanPlay:true,CanPause:true,CanSeek:true,CanGoNext:false,CanGoPrevious:true,
         Position:9000000,PlaybackStatus:'Playing',Metadata:{
-            'xesam:title':new GLib.Variant('s','Uji MPRIS'),
+            'xesam:title':new GLib.Variant('s',title),
             ...(GLib.getenv('CALIO_TEST') === 'smoke' ? {'mpris:artUrl':new GLib.Variant('s',file.get_uri())} : {}),
             'xesam:artist':new GLib.Variant('as',['Calio']),
             'mpris:trackid':new GLib.Variant('o','/test/1'),
@@ -139,6 +140,7 @@ async function smoke(app,enable) {
     await pause(3600);
     check(!app.island.toast.visible,'Toast menutupi jam');
     await shot('idle',66);
+    check(app.island.trigger.width < 340 && app.island.trigger.height <= 32,'Notch ringkas');
     await interactions(app);
     for (const key of app.island.tabs) {
         open(key);
@@ -170,20 +172,31 @@ async function smoke(app,enable) {
     await pause(250);
     check(!Main.messageTray.getSources().flatMap(s => s.notifications).some(n => n.title === 'Calio QA'),'Tutup notifikasi');
     console.log('CALIO NOTIFICATIONS PASS');
-    const stop = fixture();
+    app.island.close(true);
+    const title = 'Uji MPRIS — '+ 'judul panjang '.repeat(15);
+    const stop = fixture(title);
+    await pause(800);
+    check(app.island.trackTitle.text === title && !app.island.opened,'Judul diperbarui saat notch tertutup');
+    check(app.island.trackTitle.width < 110 && app.island.equalizer.width >= 64 &&
+        app.island.equalizer.width <= 80 && app.island.trigger.width < 340,'Judul dibatasi dan indikator memanjang');
+    check(app.island.sources.has('notch-bars'),'Indikator bergerak saat bermain');
+    await shot('notch-music',66);
     open('music');
     await pause(800);
-    check(app.media.info?.title === 'Uji MPRIS' && app.media.position >= 9000000,'MPRIS posisi');
+    check(app.media.info?.title === title && app.media.position >= 9000000,'MPRIS posisi');
     check(app.media.art instanceof Gio.BytesIcon,'Dekode sampul lokal');
     app.media.call('PlayPause');
     await pause(300);
     check(!app.media.info.playing,'MPRIS jeda');
+    check(!app.island.sources.has('notch-bars'),'Indikator berhenti saat jeda');
     app.media.call('SetPosition',new GLib.Variant('(ox)',['/test/1',23000000]));
     await pause(300);
     check(app.media.position === 23000000,'MPRIS seek');
     stop();
     await pause(300);
     check(!app.media.info,'MPRIS keluar');
+    check(app.island.trackTitle.text === '' && app.island.trigger.accessible_name === 'Calio','Judul dibersihkan saat pemutar ditutup');
+    console.log('CALIO NOTCH MEDIA PASS');
     app.island.close(true);
     await cycles(app);
     app.island.open(true,'focus');

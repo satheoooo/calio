@@ -2,6 +2,7 @@
 
 ## Belum dirilis
 
+- Notch ringkas 28 px dengan judul lagu di kiri, maskot lebih kecil dan indikator pemutaran memanjang di kanan; ukuran island terbuka mengikuti preferensi.
 - Notch hitam dengan maskot dan indikator musik di tengah; menu tanggal dan jam berada di kanan, lalu pulih ke posisi semula saat Calio dimatikan.
 - Sesi interaktif menunggu monitor siap, meneruskan socket PipeWire untuk devkit dan membuka terminal uji otomatis bila xterm tersedia.
 - Panduan pengujian dan pengembangan berlaku untuk terminal serta editor pilihan pengguna, dengan langkah clone dan kebutuhan lingkungan.

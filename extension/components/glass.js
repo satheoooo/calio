@@ -45,7 +45,7 @@ export function panelGlass(app, scope) {
         const panel = Main.panel;
         const original = panel.style;
         glass(app,panel,'panel');
-        panel.style += 'background-color:rgba(0,0,0,0.28);border-width:0;box-shadow:none;height:36px;';
+        panel.style += 'background-color:rgba(0,0,0,0.28);border-width:0;box-shadow:none;height:28px;';
         const applied = panel.style;
         panel.add_style_class_name('calio-panel');
         scope.cleanup.push(() => {
