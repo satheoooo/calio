@@ -14,6 +14,17 @@
 |Agenda tidak tersedia|Calio hanya membaca rentang yang sudah dimuat jam GNOME. Buka kalender GNOME untuk melihat rentang lain.|
 |Peringatan PipeWire atau portal saat smoke|Sesi sementara tidak berbagi server audio utama. Periksa baris CALIO FAIL, JS ERROR, Calio/cleanup dan kode keluar. Peringatan layanan sesi dapat muncul saat jendela ditutup.|
 
+### Peringatan saat `make smoke`
+
+`make smoke` menjalankan GNOME Shell di bus D-Bus dan direktori runtime sementara. Sebagian layanan desktop tidak tersedia di sesi itu, lalu koneksi sengaja ditutup setelah pengujian.
+
+- `Failed to connect to PipeWire`: portal tidak menemukan server PipeWire di sesi virtual. Ini dapat memengaruhi fitur screencast portal, tetapi bukan tes render dan interaksi Calio.
+- `couldn't access control socket .../keyring/control`: socket keyring belum tersedia di direktori runtime sementara. Baris `Successfully activated service 'org.freedesktop.secrets'` menunjukkan D-Bus tetap mengaktifkan layanan rahasia.
+- `visible-page ... Falling back to slow path`: peringatan kompatibilitas introspeksi GJS/Adwaita saat membuka preferensi. GJS memakai jalur pemanggilan yang lebih lambat; ini bukan kegagalan tes.
+- `Lost connection to Wayland compositor`, `Broken pipe`, dan layanan kalender kehilangan bus: proses Shell uji sedang dihentikan dan bus privat ditutup. Pesan ini muncul saat teardown.
+
+Hasil smoke pada cuplikan tersebut lulus: sembilan tab dirender, `CALIO INPUT PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS` tercatat. Untuk memastikan hasil pada mesin Anda, periksa kode keluar `make smoke` dan `dist/smoke.log`. Exit code `0`, `CALIO PASS`, serta tidak adanya `CALIO FAIL`, `JS ERROR`, atau galat cleanup berarti uji smoke berhasil. Periksa versi GNOME, layanan dan kode keluar jika ada penanda gagal.
+
 ## Memulihkan panel
 
 Tutup jendela uji atau tekan Ctrl+C di terminal peluncur. Bila Calio dipasang dengan sengaja pada desktop utama, gunakan terminal utama dan jalankan `gnome-extensions disable calio@satheoooo`. Jika perlu, simpan pekerjaan dan masuk kembali secara normal. Kemudian jalankan `make uninstall` dari proyek untuk memindahkan salinan terverifikasi ke cadangan. Jangan menghentikan proses Shell. Bila desktop sulit diakses, masuk dari akun pemulihan atau konsol teks, verifikasi UUID di metadata.json dan pindahkan hanya folder calio@satheoooo keluar dari direktori ekstensi sebelum masuk kembali.

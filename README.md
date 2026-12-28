@@ -77,12 +77,16 @@ Tangkapan layar berasal dari GNOME Shell pada sesi pengujian virtual. Hasil dapa
 
 | Komponen | Dukungan |
 | --- | --- |
-| GNOME Shell | **50**, diverifikasi pada versi 50.1 |
-| Sesi pengembangan | Wayland |
-| Lingkungan pengujian | Ubuntu 26.04.1 LTS, GJS 1.88.0, GTK 4.22 dan Libadwaita 1.9 |
+| Sistem operasi | **Linux** dengan GNOME Shell **50** |
+| Distribusi terverifikasi | Ubuntu 26.04.1 LTS, GNOME Shell 50.1 |
+| Distribusi lain | Belum diverifikasi. Distro harus menyediakan GNOME Shell 50 dan dependensi integrasi yang dipakai Calio |
+| Sesi pengembangan dan pengujian | Wayland |
+| Lingkungan yang diuji | GJS 1.88.0, GTK 4.22 dan Libadwaita 1.9 |
 | Bahasa antarmuka | Indonesia, Inggris dan format lokal sistem |
 
 Integrasi jaringan memakai NetworkManager, informasi daya memakai UPower, dan musik memakai pemutar MPRIS pada bus sesi yang sama. Sensor suhu, GPU, agenda serta kemampuan seek mengikuti dukungan perangkat dan layanan yang tersedia.
+
+Calio adalah ekstensi GNOME Shell. Calio tidak berjalan langsung di Windows atau macOS, dan distro Linux selain Ubuntu 26.04.1 belum diverifikasi.
 
 Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda.
 
@@ -99,6 +103,8 @@ make smoke
 ```
 
 `make smoke` menjalankan GNOME Shell dengan monitor virtual, bus privat dan direktori sementara. Cari `CALIO INPUT PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS` pada hasilnya. Gambar dan log tersimpan di `dist/`.
+
+Peringatan PipeWire/portal, keyring sementara, introspeksi Adwaita, dan putusnya koneksi D-Bus/Wayland saat Shell dimatikan dapat muncul karena sesi ini terisolasi dan sengaja ditutup setelah tes. Itu tidak menunjukkan kegagalan Calio jika perintah berakhir dengan kode 0, `CALIO PASS` muncul, dan tidak ada `CALIO FAIL`, `JS ERROR`, atau galat cleanup. Contoh peringatan dan penjelasannya ada di [troubleshooting](docs/TROUBLESHOOTING.md#peringatan-saat-make-smoke).
 
 Untuk mencoba interaksi di jendela GNOME terpisah, gunakan sesi Wayland dengan helper `mutter-devkit` yang sesuai versi Shell.
 
