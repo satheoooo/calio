@@ -9,15 +9,15 @@ import {mascot, picture} from '../components/drawing.js';
 import {lyricIndex} from '../core/lyrics.js';
 
 export function music(app,body,scope) {
-    const {t} = app.lang, media = app.media;
+    const {t} = app.lang, media = app.media, island = app.island;
     const vinyl = picture('vinyl',88);
     vinyl.set_pivot_point(.5,.5);
     const cover = new St.Icon({icon_size:88,style_class:'calio-cover',y_align:center,x_align:center});
     const album = centered(stack(vinyl,cover));
-    const title = label('','calio-title'), artist = label('','calio-sub');
+    const title = label('','calio-title'), artist = label('','calio-sub'), release = label('','calio-sub');
     const empty = centered(box(true,'calio-row',centered(box(false,'calio-row',
         mascot(app,scope,50,'music'),picture('vinyl',56))),label(t('Belum ada musik yang diputar.','No music playing yet.'))));
-    const text = box(true,'calio-tight',title,artist);
+    const text = box(true,'calio-tight',title,artist,release);
     text.x_expand = true;
     let phase = 0;
     const bars = picture('equalizer',28,() => phase);
@@ -38,11 +38,16 @@ export function music(app,body,scope) {
     slider.accessible_name = t('Posisi lagu','Track position');
     const position = label('—','calio-sub'), end = label('—','calio-sub');
     const progress = box(false,'calio-row',position,slider,end);
-    const controls = box(true,'calio-row',album,box(false,'calio-row',text,bars),progress,
-        centered(box(false,'calio-row',prev,play,next)));
+    const controls = box(true,'calio-music-controls',box(false,'calio-music-track',album,text),progress,
+        box(false,'calio-music-transport',prev,play,next,bars));
+    let karaoke = false;
+    const karaokeButton = button('Karaoke',() => {
+        karaoke = !karaoke;
+        layout();
+    });
+    const musicSide = box(true,'calio-music-side',controls,box(false,'calio-row',karaokeButton,player));
+    musicSide.x_expand = true;
     body.add_child(empty);
-    body.add_child(controls);
-    body.add_child(centered(player));
     const lyrics = media.lyrics;
     const lyricToggle = button('',() => app.settings.set_boolean('lyrics-online',!app.bool('lyrics-online')));
     const alternatives = button(t('Versi lain','Other versions'),() => lyrics.search());
@@ -63,9 +68,24 @@ export function music(app,body,scope) {
         'Online lyrics send title, artist, album and duration to LRCLIB.'),'calio-sub');
     privacy.clutter_text.line_wrap = true;
     privacy.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-    body.add_child(lyricToggle);
-    body.add_child(privacy);
-    body.add_child(lyricPanel);
+    const lyricSide = box(true,'calio-row',lyricPanel,privacy,lyricToggle);
+    const lyricScroll = new St.ScrollView({child:lyricSide,overlay_scrollbars:true,reactive:true,track_hover:true,
+        hscrollbar_policy:St.PolicyType.NEVER,vscrollbar_policy:St.PolicyType.AUTOMATIC,
+        style_class:'calio-karaoke-scroll',style:'max-height:320px;',x_expand:true});
+    const columns = box(false,'calio-music-columns',musicSide,lyricScroll);
+    body.add_child(columns);
+    scope.cleanup.push(() => island.resize());
+    function layout() {
+        const width = island.resize(karaoke ? 900 : app.int('width'));
+        musicSide.style = karaoke ? 'width:'+Math.min(320,Math.floor((width-72)*.42))+'px;' : '';
+        musicSide.x_expand = !karaoke;
+        lyricScroll.visible = karaoke;
+        karaokeButton.child.text = karaoke ? t('Kembali','Back') : 'Karaoke';
+        karaokeButton.accessible_name = karaoke ? t('Kembali ke pemutar','Back to player') : 'Karaoke';
+        lyricPanel.style = 'background-color:transparent;padding:0;';
+        lyricCurrent.style = karaoke ? 'font-size:22px;' : '';
+        showLyrics();
+    }
     function lyricPosition() {
         const timed = lyrics.status === 'ready' && lyrics.lines.length > 0 && media.position !== null;
         verses.visible = timed;
@@ -82,7 +102,8 @@ export function music(app,body,scope) {
         const enabled = app.bool('lyrics-online');
         lyricToggle.child.text = t('Lirik','Lyrics')+' · '+(enabled ? t('Aktif','On') : t('Mati','Off'));
         lyricToggle.accessible_name = lyricToggle.child.text;
-        lyricToggle.visible = privacy.visible = !!media.info;
+        lyricToggle.visible = !!media.info;
+        privacy.visible = !enabled && !!media.info;
         lyricPanel.visible = enabled && !!media.info;
         const status = {
             metadata:t('Judul atau artis tidak tersedia.','Track title or artist unavailable.'),
@@ -144,7 +165,9 @@ export function music(app,body,scope) {
     const art = () => {
         cover.gicon = media.art ?? fallback;
         cover.style = media.tint ? 'background-color:'+media.tint+';' : '';
+        vinyl.visible = !media.art;
     };
+    layout();
     return key => {
         if (key === 'lyrics') { showLyrics(); return; }
         if (key === 'position') { updatePosition(); return; }
@@ -153,6 +176,8 @@ export function music(app,body,scope) {
         const p = media.current, data = p?.info;
         empty.visible = !data;
         controls.visible = !!data;
+        columns.visible = !!data;
+        karaokeButton.visible = !!data;
         player.visible = !!p;
         player.child.text = (p?.name.split('.').slice(3).join('.') ?? '')+(media.list.length > 1 ? '  ›' : '');
         player.accessible_name = t('Pemutar ','Player ')+player.child.text;
@@ -163,12 +188,15 @@ export function music(app,body,scope) {
         scope.stop('spin');
         scope.stop('time');
         if (!data) {
+            if (karaoke) { karaoke = false; layout(); }
             cover.gicon = fallback;
-            title.text = artist.text = '';
+            title.text = artist.text = release.text = '';
             return;
         }
         title.text = data.title || t('Tanpa judul','Untitled');
-        artist.text = [data.artist,data.album].filter(Boolean).join(' · ');
+        artist.text = data.artist || t('Artis tidak diketahui','Unknown artist');
+        release.text = data.album ?? '';
+        release.visible = !!data.album;
         media.loadArt(data.art);
         art();
         const {CanControl,CanSeek,CanGoNext,CanGoPrevious,CanPause,CanPlay} = p.props;
@@ -181,8 +209,7 @@ export function music(app,body,scope) {
         play.accessible_name = data.playing ? t('Jeda','Pause') : t('Putar','Play');
         if (key === 'init') media.sync();
         updatePosition();
-        move(app,vinyl,320,{translation_x:data.playing ? 43 : 18});
-        move(app,cover,320,{translation_x:data.playing ? -18 : -6});
+        vinyl.translation_x = cover.translation_x = 0;
         phase = 0;
         bars.queue_repaint();
         if (data.playing) scope.after('spin',80,spin);

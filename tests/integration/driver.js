@@ -11,11 +11,20 @@ const pause = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAUL
 function check(ok, text) {
     if (!ok) throw new Error(text);
 }
+function findActor(actor,test) {
+    if (test(actor)) return actor;
+    for (const child of actor.get_children()) {
+        const match = findActor(child,test);
+        if (match) return match;
+    }
+    return null;
+}
 async function shot(name, height) {
     const file = Gio.File.new_for_path(GLib.getenv('CALIO_OUTPUT')+'/'+name+'.png');
     const stream = file.replace(null,false,Gio.FileCreateFlags.REPLACE_DESTINATION,null);
-    try { await new Shell.Screenshot().screenshot_area(name === 'idle' || name === 'notch-music' ? 0 : 380,0,
-        name === 'idle' || name === 'notch-music' ? 1280 : 520,height,stream); }
+    const full = ['idle','notch-music'].includes(name), wide = name.startsWith('karaoke');
+    try { await new Shell.Screenshot().screenshot_area(full ? 0 : wide ? 160 : 380,0,
+        full ? 1280 : wide ? 960 : 520,height,stream); }
     finally { stream.close(null); }
 }
 
@@ -35,6 +44,7 @@ function fixture(title = 'Uji MPRIS') {
             'xesam:title':new GLib.Variant('s',title),
             ...(GLib.getenv('CALIO_TEST') === 'smoke' ? {'mpris:artUrl':new GLib.Variant('s',file.get_uri())} : {}),
             'xesam:artist':new GLib.Variant('as',['Calio']),
+            'xesam:album':new GLib.Variant('s','Album uji Calio'),
             'mpris:trackid':new GLib.Variant('o','/test/1'),
             'mpris:length':new GLib.Variant('x',180000000)},
         PlayPause() {
@@ -125,7 +135,7 @@ async function lyricChecks(app,title) {
         message.set_status(mode === 'missing' ? 404 : mode === 'rate' ? 429 : 200,null);
         if (mode === 'rate') message.get_response_headers().append('Retry-After','2');
         const value = path === '/api/search' ? [{trackName:'Kosong',plainLyrics:'',syncedLyrics:''},
-            {...record,syncedLyrics:null,plainLyrics:'Teks uji biasa'}] : mode === 'instrumental' ? {instrumental:true} : record;
+            {...record,syncedLyrics:null,plainLyrics:'Teks uji biasa\n'.repeat(40)}] : mode === 'instrumental' ? {instrumental:true} : record;
         message.set_response(mode === 'invalid' ? 'text/html' : 'application/json',Soup.MemoryUse.COPY,
             mode === 'invalid' ? '<html>fixture</html>' : mode === 'oversized' ? ' '.repeat(524289) : JSON.stringify(value));
     });
@@ -143,14 +153,26 @@ async function lyricChecks(app,title) {
     };
     try {
         check(!app.bool('lyrics-online') && !requests,'Lirik daring awalnya mati');
+        const track = findActor(app.island.body,a => a.has_style_class_name?.('calio-music-track'));
+        check(track.get_last_child().get_transformed_position()[0] > track.get_first_child().get_transformed_position()[0],
+            'Judul dan sampul berdampingan');
+        await shot('music-playing',Math.round(app.island.popup.height)+18);
+        findActor(app.island.body,a => a.accessible_name === 'Karaoke').emit('clicked',1);
+        await pause(300);
+        check(app.island.popup.width > 850 && app.island.popup.x >= 0 &&
+            app.island.popup.x+app.island.popup.width <= 1280,'Karaoke melebar dalam batas monitor');
+        check(!requests && !app.bool('lyrics-online'),'Karaoke tidak mengaktifkan jaringan tanpa opsi lirik');
         app.settings.set_boolean('lyrics-online',true);
         await pause(1000);
-        const panel = app.island.body.get_last_child();
+        const panel = findActor(app.island.body,a => a.has_style_class_name?.('calio-lyrics'));
+        const lyricScroll = findActor(app.island.body,a => a.has_style_class_name?.('calio-karaoke-scroll'));
         const verses = panel.get_child_at_index(1);
         check(lyrics.status === 'ready' && requests === 1 && lyrics.lines.length === 3,
             'Permintaan lirik sinkron: '+lyrics.status+', '+requests+' requests, '+lyrics.lines.length+' lines');
         check(verses.visible && verses.get_child_at_index(1).text === 'Baris uji dua','Baris lirik mengikuti posisi');
-        await shot('lyrics',Math.round(app.island.popup.height)+18);
+        check(lyricScroll.get_transformed_position()[0] > track.get_transformed_position()[0]+track.width,
+            'Lirik di kanan kontrol');
+        await shot('karaoke',Math.round(app.island.popup.height)+18);
         app.media.call('SetPosition',new GLib.Variant('(ox)',['/test/1',23000000]));
         await pause(350);
         check(verses.get_child_at_index(1).text === 'Baris uji tiga','Lirik setelah seek');
@@ -158,8 +180,16 @@ async function lyricChecks(app,title) {
         await pause(850);
         check(lyrics.status === 'matches' && lyrics.matches.length === 1,'Pilihan versi lirik');
         panel.get_last_child().get_first_child().emit('clicked',1);
-        check(lyrics.status === 'ready' && !verses.visible && panel.get_child_at_index(2).text === 'Teks uji biasa',
+        check(lyrics.status === 'ready' && !verses.visible && panel.get_child_at_index(2).text.startsWith('Teks uji biasa'),
             'Lirik teks tanpa waktu');
+        await pause(250);
+        const pointer = Clutter.get_default_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const [sx,sy] = lyricScroll.get_transformed_position();
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(),sx+lyricScroll.width/2,sy+lyricScroll.height/2);
+        await pause(120);
+        pointer.notify_discrete_scroll(GLib.get_monotonic_time(),Clutter.ScrollDirection.DOWN,Clutter.ScrollSource.WHEEL);
+        await pause(250);
+        check(app.island.tab === 'music' && lyricScroll.vadjustment.value > 0,'Gulir lirik tanpa berpindah tab');
         for (const [next,status] of [['missing','missing'],['instrumental','instrumental'],['invalid','error'],
             ['oversized','error'],['rate','rate']]) {
             mode = next;
@@ -179,6 +209,16 @@ async function lyricChecks(app,title) {
         app.media.choose();
         await pause(400);
         check(lyrics.status === 'off' && !panel.visible && requests === before,'Mematikan lirik menghentikan akses daring');
+        findActor(app.island.body,a => a.accessible_name === 'Kembali ke pemutar').emit('clicked',1);
+        await pause(250);
+        check(app.island.popup.width <= 520 && !lyricScroll.visible,'Kembali ke ukuran pemutar biasa');
+        findActor(app.island.body,a => a.accessible_name === 'Karaoke').emit('clicked',1);
+        app.island.select('system');
+        await pause(250);
+        check(app.island.popup.width <= 520,'Pergantian tab memulihkan lebar');
+        app.island.select('music');
+        await pause(250);
+        console.log('CALIO KARAOKE PASS');
         console.log('CALIO LYRICS PASS');
     } finally {
         app.settings.reset('lyrics-online');

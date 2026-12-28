@@ -133,7 +133,7 @@ export class Island extends Scope {
         left.y_align = right.y_align = start;
         this.popup = box(false,'',left,stack(this.surface,this.content),right);
         this.popup.set_pivot_point(.5,0);
-        this.popup.set_position(Math.round(centerX-(width+30)*size/2),monitor.y);
+        this.resize(width);
         this.popup.set({reactive:true,track_hover:true,visible:false,opacity:0,scale_x:.52,scale_y:.22});
         this.toast = box(false,'calio-toast');
         this.toast.set_position(Math.round(centerX-160*size),monitor.y);
@@ -161,6 +161,17 @@ export class Island extends Scope {
         this.on(global.display,'in-fullscreen-changed',() => {
             if (app.bool('fullscreen') && monitor.inFullscreen) this.close(true);
         });
+    }
+
+    resize(width = this.app.int('width')) {
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor) return;
+        width = Math.min(width,Math.floor(monitor.width/this.scale)-32);
+        this.content.style = 'width:'+width+'px;';
+        this.popup.set_position(Math.round(monitor.x+monitor.width/2-(width+28)*this.scale/2),monitor.y);
+        this.scroll.remove_transition('height');
+        this.scroll.height = -1;
+        return width;
     }
 
     tooltip(b,text) {
@@ -245,8 +256,13 @@ export class Island extends Scope {
     }
     event(e) {
         if (e.type() === Clutter.EventType.SCROLL && this.popup.hover) {
-            const v = this.scroll.vadjustment;
-            if (this.scroll.hover && v.upper > v.page_size + 1) return Clutter.EVENT_PROPAGATE;
+            const [x,y] = e.get_coords();
+            let actor = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE,x,y);
+            while (actor && this.popup.contains(actor)) {
+                if (actor instanceof St.ScrollView && actor.vadjustment.upper > actor.vadjustment.page_size+1)
+                    return Clutter.EVENT_PROPAGATE;
+                actor = actor.get_parent();
+            }
             return this.wheel(e);
         }
         if (e.type() === Clutter.EventType.BUTTON_PRESS || e.type() === Clutter.EventType.TOUCH_BEGIN) {

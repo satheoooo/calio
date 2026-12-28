@@ -144,11 +144,13 @@ Reset preferensi tersedia secara terpisah melalui `bash scripts/uninstall.sh --r
 
 ## Lirik musik
 
-Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada sesi yang sama. Buka tab **Musik**, lalu aktifkan **Lirik · Mati** untuk mengubahnya menjadi **Lirik · Aktif**. Opsi yang sama tersedia pada preferensi **Widget → Musik**. Saat aktif, Calio mengirim judul, artis, album dan durasi ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Fitur ini mati secara bawaan.
+Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada sesi yang sama. Buka tab **Musik**, lalu tekan **Karaoke** untuk membuka tampilan melebar: sampul, judul, artis, album dan kontrol di kiri, serta lirik di kanan. Tekan **Kembali** untuk kembali ke pemutar biasa; berpindah tab juga memulihkan lebar semula. Lebar Karaoke maksimum 900 px dan mengikuti ruang monitor yang tersedia.
+
+Di tampilan Karaoke, aktifkan **Lirik · Mati** untuk mengubahnya menjadi **Lirik · Aktif**. Opsi yang sama tersedia pada preferensi **Widget → Musik**. Saat aktif, Calio mengirim judul, artis, album dan durasi ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Fitur ini mati secara bawaan; membuka Karaoke saja tidak mengaktifkan pengiriman metadata.
 
 Lirik bertanda waktu menyorot baris aktif mengikuti posisi pemutar, termasuk setelah seek. Bila waktu lirik atau posisi pemutar tidak tersedia, Calio menampilkan teks biasa. Tekan **Versi lain** untuk memilih hasil lain, termasuk hasil dengan ikon ◷ untuk lirik bertanda waktu. Katalog tidak mencakup setiap lagu atau rekaman; metadata yang kurang lengkap, lagu instrumental, versi live dan gangguan koneksi dapat membuat lirik tidak tersedia. Calio tidak membaca langsung lirik dari akun Spotify.
 
-<img src="docs/screens/lyrics.png" width="520" alt="Tab Musik Calio dengan opsi lirik aktif dan baris uji tersinkron yang disorot">
+<img src="docs/screens/lyrics.png" width="960" alt="Karaoke Calio dengan sampul dan kontrol di kiri serta baris lirik uji tersinkron di kanan">
 
 Gambar lirik memakai teks buatan dari pengujian lokal.
 
