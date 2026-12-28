@@ -53,6 +53,7 @@ export default class CalioPreferences extends ExtensionPreferences {
         options(actions,t('Pengatur waktu','Timer'),'focus short long');
         const widgets = page(t('Widget','Widgets'),'view-grid-symbolic');
         options(widgets,t('Navigasi','Navigation'),'start');
+        options(widgets,t('Musik','Music'),'lyrics-online');
         const order = new Adw.PreferencesGroup({title:t('Urutan dan visibilitas','Order and visibility')});
         widgets.add(order);
         const rows = [];

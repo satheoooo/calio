@@ -1,10 +1,12 @@
 import {monotonic} from '../core/scope.js';
 import St from 'gi://St';
 import GLib from 'gi://GLib';
+import Pango from 'gi://Pango';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 import {clamp, duration} from '../core/model.js';
 import {box, button, centered, icon, label, move, stack, center} from '../components/ui.js';
 import {mascot, picture} from '../components/drawing.js';
+import {lyricIndex} from '../core/lyrics.js';
 
 export function music(app,body,scope) {
     const {t} = app.lang, media = app.media;
@@ -41,6 +43,71 @@ export function music(app,body,scope) {
     body.add_child(empty);
     body.add_child(controls);
     body.add_child(centered(player));
+    const lyrics = media.lyrics;
+    const lyricToggle = button('',() => app.settings.set_boolean('lyrics-online',!app.bool('lyrics-online')));
+    const alternatives = button(t('Versi lain','Other versions'),() => lyrics.search());
+    const lyricStatus = label('','calio-sub',true);
+    const lyricRows = box(true,'calio-row');
+    const lyricPrevious = label('','calio-lyric-muted');
+    const lyricCurrent = label('','calio-lyric-current');
+    const lyricNext = label('','calio-lyric-muted');
+    const verses = box(true,'calio-row',lyricPrevious,lyricCurrent,lyricNext);
+    const plain = label('','calio-sub');
+    for (const line of [lyricPrevious,lyricCurrent,lyricNext,plain]) {
+        line.clutter_text.line_wrap = true;
+        line.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+        line.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+    }
+    const lyricPanel = box(true,'calio-lyrics',box(false,'calio-row',lyricStatus,alternatives),verses,plain,lyricRows);
+    const privacy = label(t('Lirik daring mengirim judul, artis, album dan durasi ke LRCLIB.',
+        'Online lyrics send title, artist, album and duration to LRCLIB.'),'calio-sub');
+    privacy.clutter_text.line_wrap = true;
+    privacy.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+    body.add_child(lyricToggle);
+    body.add_child(privacy);
+    body.add_child(lyricPanel);
+    function lyricPosition() {
+        const timed = lyrics.status === 'ready' && lyrics.lines.length > 0 && media.position !== null;
+        verses.visible = timed;
+        plain.visible = lyrics.status === 'ready' && !timed;
+        if (lyrics.status === 'ready') lyricStatus.text = timed ? t('Lirik sinkron · LRCLIB','Synced lyrics · LRCLIB') :
+            t('Lirik teks · LRCLIB','Plain lyrics · LRCLIB');
+        if (!timed) return;
+        const index = lyricIndex(lyrics.lines,media.position/1e6);
+        lyricPrevious.text = lyrics.lines[index-1]?.text.slice(0,800) ?? '';
+        lyricCurrent.text = lyrics.lines[index]?.text.slice(0,800) || '♪';
+        lyricNext.text = lyrics.lines[index+1]?.text.slice(0,800) ?? '';
+    }
+    function showLyrics() {
+        const enabled = app.bool('lyrics-online');
+        lyricToggle.child.text = t('Lirik','Lyrics')+' · '+(enabled ? t('Aktif','On') : t('Mati','Off'));
+        lyricToggle.accessible_name = lyricToggle.child.text;
+        lyricToggle.visible = privacy.visible = !!media.info;
+        lyricPanel.visible = enabled && !!media.info;
+        const status = {
+            metadata:t('Judul atau artis tidak tersedia.','Track title or artist unavailable.'),
+            loading:t('Mencari lirik…','Finding lyrics…'),
+            missing:t('Lirik belum ditemukan. Coba versi lain.','Lyrics not found. Try other versions.'),
+            instrumental:t('Instrumental · tanpa lirik.','Instrumental · no lyrics.'),
+            error:t('Lirik tidak dapat dimuat. Periksa koneksi.','Unable to load lyrics. Check your connection.'),
+            rate:t('Penyedia sedang membatasi permintaan. Coba lagi nanti.','Provider is limiting requests. Try again later.'),
+            matches:t('Pilih versi lirik · LRCLIB','Choose lyrics version · LRCLIB'),
+            ready:lyrics.lines.length && media.position !== null ? t('Lirik sinkron · LRCLIB','Synced lyrics · LRCLIB') :
+                t('Lirik teks · LRCLIB','Plain lyrics · LRCLIB'),
+        };
+        lyricStatus.text = status[lyrics.status] ?? '';
+        lyricStatus.clutter_text.line_wrap = true;
+        alternatives.reactive = alternatives.can_focus = !!lyrics.info && lyrics.status !== 'loading';
+        alternatives.opacity = alternatives.reactive ? 255 : 100;
+        plain.text = lyrics.text.slice(0,32000);
+        lyricRows.destroy_all_children();
+        for (const match of lyrics.matches) {
+            const name = [match.trackName,match.artistName,match.albumName].filter(v => typeof v === 'string').join(' · ');
+            lyricRows.add_child(button(name,() => lyrics.use(match),
+                label((match.syncedLyrics ? '◷ ' : '')+name.slice(0,200),'calio-sub',true)));
+        }
+        lyricPosition();
+    }
     let seeking = false, setting = false;
     const fallback = icon(app,'music').gicon;
     function seek() {
@@ -65,6 +132,7 @@ export function music(app,body,scope) {
         }
         scope.stop('time');
         if (media.info?.playing && current !== null) scope.after('time',1000,updatePosition);
+        lyricPosition();
     }
     function spin() {
         if (scope.dead || !app.decor || !media.info?.playing || !body.mapped) return;
@@ -78,6 +146,7 @@ export function music(app,body,scope) {
         cover.style = media.tint ? 'background-color:'+media.tint+';' : '';
     };
     return key => {
+        if (key === 'lyrics') { showLyrics(); return; }
         if (key === 'position') { updatePosition(); return; }
         if (key === 'art') { art(); return; }
         if (!['init','media'].includes(key)) return;
@@ -88,6 +157,8 @@ export function music(app,body,scope) {
         player.child.text = (p?.name.split('.').slice(3).join('.') ?? '')+(media.list.length > 1 ? '  ›' : '');
         player.accessible_name = t('Pemutar ','Player ')+player.child.text;
         player.reactive = media.list.length > 1;
+        lyrics.load(data);
+        showLyrics();
         vinyl.remove_all_transitions();
         scope.stop('spin');
         scope.stop('time');

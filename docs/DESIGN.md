@@ -29,3 +29,5 @@ Animasi Clutter menggunakan ease-out cubic. Hover 175 ms, buka 320 ms dari titik
 ## Kaca
 
 Glass memakai dasar gelap 68% untuk menjaga kontras, Crystal lebih tembus, Dark Glass lebih gelap, Solid buram, Performance meniadakan efek mahal. Shell.BlurEffect mode BACKGROUND aktif pada panel dan island jika didukung. Layar penuh di belakang island hanya dikaburkan jika dipilih. CSS St memberi sorotan, garis halus dan radius. Bahu digambar Cairo. Aktor blur GNOME 50 berbentuk kotak sehingga bagian luar lengkung dapat berbeda tipis. Tidak ada gambar latar palsu. Gaya lama dan status jam disimpan. Hanya efek bernama calio-blur yang dilepas.
+
+Pada island, efek blur berada di aktor permukaan tersendiri di belakang konten. Tombol, label dan animasi tab tidak menjadi anak aktor berefek, sehingga perubahan konten tidak masuk kembali ke hasil blur. Tab Musik menyediakan opsi lirik dengan baris sebelumnya, aktif dan berikutnya; baris aktif berwarna mint. Lirik tanpa waktu tampil sebagai teks yang dapat digulir bersama isi tab.

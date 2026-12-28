@@ -12,6 +12,7 @@ Buka folder hasil clone di editor pilihan Anda dan jalankan perintah dari termin
 |core/language.js|Pemilihan bahasa Indonesia, Inggris dan format lokal|
 |services/monitor.js|Pembacaan asinkron proc, sys, kapasitas root, NetworkManager dan UPower|
 |services/media.js|Penemuan nama MPRIS, properti, Seeked, kontrol dan sampul|
+|services/lyrics.js, core/lyrics.js|Permintaan LRCLIB opsional, pembatalan, versi alternatif, parser LRC dan pencarian baris aktif|
 |components/island.js|Notch tengah, penempatan menu tanggal, navigasi, fokus, sematan, area gulir dan peringatan|
 |components/ui.js, glass.js, drawing.js|Kontrol St, efek Shell, maskot dan grafik Cairo|
 |widgets/status.js, tools.js, music.js|Sembilan fungsi untuk membuat tab dan memperbarui aktor|

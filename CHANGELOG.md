@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- Opsi lirik LRCLIB pada tab Musik: baris sinkron, teks biasa, pilihan versi lain dan pembatalan permintaan saat dinonaktifkan. Metadata hanya dikirim setelah pengguna mengaktifkannya.
+- Memisahkan permukaan blur island dari tombol dan konten untuk mengatasi bayangan tampilan lama saat berinteraksi.
 - Notch ringkas 28 px dengan judul lagu di kiri, maskot lebih kecil dan indikator pemutaran memanjang di kanan; ukuran island terbuka mengikuti preferensi.
 - Notch hitam dengan maskot dan indikator musik di tengah; menu tanggal dan jam berada di kanan, lalu pulih ke posisi semula saat Calio dimatikan.
 - Sesi interaktif menunggu monitor siap, meneruskan socket PipeWire untuk devkit dan membuka terminal uji otomatis bila xterm tersedia.

@@ -1,6 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import {Scope} from '../../extension/core/scope.js';
+import {lyricLines, lyricIndex} from '../../extension/core/lyrics.js';
 import {Alerts, Timer, batteryState, capacity, cpuSample, cpuUsage, expression, high, mediaInfo, memory,
     monthGrid, ordered, speed, temperature, traffic, duration} from '../../extension/core/model.js';
 let count = 0;
@@ -47,6 +48,13 @@ queue.push('focus','selesai',4,1);
 test('Antrean, duplikasi dan kedaluwarsa',queue.take(5).key === 'focus' && queue.items.length === 1 && !queue.take(13000));
 test('Urutan tab aman',ordered(['x','music','music'],['settings','home']).join(',') === 'music,system,network,battery,calendar,focus,notifications,settings');
 test('Metadata kosong dan pemutar berhenti',!mediaInfo({Metadata:{}}) && !mediaInfo({PlaybackStatus:'Stopped',Metadata:{x:true}}) && !mediaInfo(null));
+const lyrics = lyricLines('[ar:Calio]\n[00:03.50][00:08.500]Teks uji A\n[00:01.2]Teks uji B\n[00:06.00]\n[00:75]invalid');
+test('Parser lirik: urutan, stempel ganda, pecahan dan baris kosong',lyrics.length === 4 && lyrics[0].time === 1.2 &&
+    lyrics[1].text === 'Teks uji A' && lyrics[2].text === '' && lyrics[3].time === 8.5);
+test('Lirik mengikuti posisi, jeda awal dan seek mundur',lyricIndex(lyrics,0) === -1 && lyricIndex(lyrics,3.5) === 1 &&
+    lyricIndex(lyrics,9) === 3 && lyricIndex(lyrics,2) === 0 && lyricIndex(lyrics,null) === -1);
+test('Lirik kosong dan offset',!lyricLines(null).length && !lyricLines('teks biasa').length &&
+    lyricLines('[offset:-1500]\n[00:01.00]Uji')[0].time === 0);
 const settings = new Gio.Settings({schema_id:'org.gnome.shell.extensions.calio'});
 const width = settings.settings_schema.get_key('width');
 test('Batas skema',width.range_check(new GLib.Variant('i',456)) && !width.range_check(new GLib.Variant('i',0)));

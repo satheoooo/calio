@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
+import Soup from 'gi://Soup?version=3.0';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const pause = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT,ms,() => {
@@ -112,6 +113,80 @@ async function interactions(app) {
     console.log('CALIO INPUT PASS');
 }
 
+async function lyricChecks(app,title) {
+    const lyrics = app.media.lyrics;
+    let requests = 0, mode = 'synced';
+    const record = {trackName:'Uji lirik',artistName:'Calio',albumName:'Fixture',
+        syncedLyrics:'[00:00.00]Baris uji satu\n[00:08.00]Baris uji dua\n[00:20.00]Baris uji tiga'};
+    const server = new Soup.Server();
+    server.add_handler(null,(_server,message,path,query) => {
+        requests++;
+        check(query.track_name === title && query.artist_name === 'Calio','Metadata kueri lirik');
+        message.set_status(mode === 'missing' ? 404 : mode === 'rate' ? 429 : 200,null);
+        if (mode === 'rate') message.get_response_headers().append('Retry-After','2');
+        const value = path === '/api/search' ? [{trackName:'Kosong',plainLyrics:'',syncedLyrics:''},
+            {...record,syncedLyrics:null,plainLyrics:'Teks uji biasa'}] : mode === 'instrumental' ? {instrumental:true} : record;
+        message.set_response(mode === 'invalid' ? 'text/html' : 'application/json',Soup.MemoryUse.COPY,
+            mode === 'invalid' ? '<html>fixture</html>' : mode === 'oversized' ? ' '.repeat(524289) : JSON.stringify(value));
+    });
+    server.listen_local(0,Soup.ServerListenOptions.IPV4_ONLY);
+    const base = server.get_uris()[0].to_string().replace(/\/$/,'');
+    const session = lyrics.session;
+    session.proxy_resolver = new Gio.SimpleProxyResolver({default_proxy:null});
+    lyrics.session = {
+        send_async(message,...args) {
+            const uri = message.get_uri();
+            message.set_uri(GLib.Uri.parse(base+uri.get_path()+'?'+uri.get_query(),GLib.UriFlags.ENCODED));
+            session.send_async(message,...args);
+        },
+        abort() { session.abort(); },
+    };
+    try {
+        check(!app.bool('lyrics-online') && !requests,'Lirik daring awalnya mati');
+        app.settings.set_boolean('lyrics-online',true);
+        await pause(1000);
+        const panel = app.island.body.get_last_child();
+        const verses = panel.get_child_at_index(1);
+        check(lyrics.status === 'ready' && requests === 1 && lyrics.lines.length === 3,
+            'Permintaan lirik sinkron: '+lyrics.status+', '+requests+' requests, '+lyrics.lines.length+' lines');
+        check(verses.visible && verses.get_child_at_index(1).text === 'Baris uji dua','Baris lirik mengikuti posisi');
+        await shot('lyrics',Math.round(app.island.popup.height)+18);
+        app.media.call('SetPosition',new GLib.Variant('(ox)',['/test/1',23000000]));
+        await pause(350);
+        check(verses.get_child_at_index(1).text === 'Baris uji tiga','Lirik setelah seek');
+        panel.get_first_child().get_last_child().emit('clicked',1);
+        await pause(850);
+        check(lyrics.status === 'matches' && lyrics.matches.length === 1,'Pilihan versi lirik');
+        panel.get_last_child().get_first_child().emit('clicked',1);
+        check(lyrics.status === 'ready' && !verses.visible && panel.get_child_at_index(2).text === 'Teks uji biasa',
+            'Lirik teks tanpa waktu');
+        for (const [next,status] of [['missing','missing'],['instrumental','instrumental'],['invalid','error'],
+            ['oversized','error'],['rate','rate']]) {
+            mode = next;
+            lyrics.clear();
+            lyrics.load(app.media.info);
+            await pause(850);
+            check(lyrics.status === status,'Status penyedia lirik '+status);
+        }
+        const before = requests;
+        lyrics.search();
+        await pause(400);
+        check(requests === before,'Menghormati Retry-After');
+        lyrics.retryAt = 0;
+        lyrics.clear();
+        lyrics.load(app.media.info);
+        app.settings.set_boolean('lyrics-online',false);
+        app.media.choose();
+        await pause(400);
+        check(lyrics.status === 'off' && !panel.visible && requests === before,'Mematikan lirik menghentikan akses daring');
+        console.log('CALIO LYRICS PASS');
+    } finally {
+        app.settings.reset('lyrics-online');
+        lyrics.session = session;
+        server.disconnect();
+    }
+}
+
 async function smoke(app,enable) {
     const clock = Main.panel.statusArea.dateMenu._clockDisplay;
     const dateContainer = Main.panel.statusArea.dateMenu.container;
@@ -137,6 +212,8 @@ async function smoke(app,enable) {
     check(!clock.visible,'Jam ganda');
     check(dateContainer.get_parent() === Main.panel._rightBox &&
         app.island.trigger.get_parent() === Main.panel._centerBox,'Posisi notch dan jam');
+    check(!app.island.content.get_effect('calio-blur') && !!app.island.surface.get_effect('calio-blur'),
+        'Blur terpisah dari tombol dan isi');
     await pause(3600);
     check(!app.island.toast.visible,'Toast menutupi jam');
     await shot('idle',66);
@@ -150,6 +227,13 @@ async function smoke(app,enable) {
         check(width <= 520 && height <= 790,'Batas layar');
         if (key !== 'network') await shot(key, Math.round(height)+18);
     }
+    open('focus');
+    const focusChoices = app.island.body.get_first_child().get_children();
+    for (const i of [1,2,0,1,0]) focusChoices[i].emit('clicked',1);
+    await pause(350);
+    await shot('focus',Math.round(app.island.popup.height)+18);
+    check(app.island.body.get_n_children() === 4 && app.timer.mode === 'focus','Tombol fokus tidak menumpuk isi');
+    console.log('CALIO GLASS PASS');
     open('calendar');
     app.island.body.get_last_child().emit('clicked',1);
     await pause(350);
@@ -185,6 +269,7 @@ async function smoke(app,enable) {
     await pause(800);
     check(app.media.info?.title === title && app.media.position >= 9000000,'MPRIS posisi');
     check(app.media.art instanceof Gio.BytesIcon,'Dekode sampul lokal');
+    await lyricChecks(app,title);
     app.media.call('PlayPause');
     await pause(300);
     check(!app.media.info.playing,'MPRIS jeda');

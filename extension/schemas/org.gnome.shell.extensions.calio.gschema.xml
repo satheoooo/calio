@@ -75,6 +75,11 @@
 
       <summary>Tampilkan detik</summary><description>Show seconds</description>
     </key>
+    <key name="lyrics-online" type="b">
+      <default>false</default>
+      <summary>Lirik daring (kirim metadata lagu ke LRCLIB)</summary>
+      <description>Online lyrics (send track metadata to LRCLIB)</description>
+    </key>
     <key name="mascot" type="b">
       <default>true</default>
 

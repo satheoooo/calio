@@ -45,7 +45,7 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 | Tampilan | Fungsi |
 | --- | --- |
 | **Beranda** | Sapaan, waktu lokal dan pintasan ke sistem, musik, fokus serta agenda |
-| **Musik** | Kontrol MPRIS, pilihan pemutar, sampul, posisi dan seek bila didukung |
+| **Musik** | Kontrol MPRIS, pilihan pemutar, sampul, posisi, seek dan opsi lirik sinkron atau teks |
 | **Sistem** | CPU, RAM, swap, penyimpanan root, suhu, GPU AMD dan grafik riwayat |
 | **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju unggah/unduh dan total sejak pemantauan |
 | **Baterai** | Persentase, pengisian, estimasi waktu, kesehatan dan profil daya bila tersedia |
@@ -142,6 +142,16 @@ make uninstall
 
 Reset preferensi tersedia secara terpisah melalui `bash scripts/uninstall.sh --reset`.
 
+## Lirik musik
+
+Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada sesi yang sama. Buka tab **Musik**, lalu aktifkan **Lirik · Mati** untuk mengubahnya menjadi **Lirik · Aktif**. Opsi yang sama tersedia pada preferensi **Widget → Musik**. Saat aktif, Calio mengirim judul, artis, album dan durasi ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Fitur ini mati secara bawaan.
+
+Lirik bertanda waktu menyorot baris aktif mengikuti posisi pemutar, termasuk setelah seek. Bila waktu lirik atau posisi pemutar tidak tersedia, Calio menampilkan teks biasa. Tekan **Versi lain** untuk memilih hasil lain, termasuk hasil dengan ikon ◷ untuk lirik bertanda waktu. Katalog tidak mencakup setiap lagu atau rekaman; metadata yang kurang lengkap, lagu instrumental, versi live dan gangguan koneksi dapat membuat lirik tidak tersedia. Calio tidak membaca langsung lirik dari akun Spotify.
+
+<img src="docs/screens/lyrics.png" width="520" alt="Tab Musik Calio dengan opsi lirik aktif dan baris uji tersinkron yang disorot">
+
+Gambar lirik memakai teks buatan dari pengujian lokal.
+
 ## Pengembangan
 
 | Perintah | Kegunaan |
@@ -165,7 +175,7 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 ### Verifikasi dan performa
 
-Catatan pengujian v0.1.0 mencakup **21 uji unit**, pembukaan sembilan tab, input virtual, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel.
+Pemeriksaan saat ini mencakup **24 uji unit**, pembukaan sembilan tab, input virtual, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Pengujian lirik menggunakan teks buatan dan server lokal.
 
 Pengukuran pada 28 Desember 2026 mencatat perubahan RSS terhadap baseline sebesar **+1,75 MiB saat diam** dan **+5,28 MiB pada tab Sistem dengan blur**. Angka berasal dari sampel singkat di Shell virtual sebelum perubahan notch terbaru. Ukuran ZIP saat pengukuran tercatat di [benchmark](docs/BENCHMARK.md); jalankan `make package` untuk ukuran build saat ini. Pembacaan tersebut mencakup alokasi Shell, driver dan cache, sehingga belum menetapkan biaya memori Calio secara terpisah atau kestabilan jangka panjang.
 
@@ -177,6 +187,7 @@ Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa
 - Kalender membaca agenda pada rentang yang sudah dimuat GNOME. Timer bertahan saat berganti tab, tetapi berhenti saat ekstensi dinonaktifkan. Perubahan jam sistem dapat memengaruhi sisa waktu.
 - MPRIS memerlukan pemutar pada bus sesi yang sama. Sesi pengujian terpisah memiliki bus sendiri.
 - Sampul lokal mendukung PNG, JPEG dan WebP dengan batas sumber 2 MiB. Sampul untuk notch dan tab Musik dapat diminta melalui HTTPS dari `i.scdn.co`, `i.ytimg.com`, `i1.ytimg.com` atau `lh3.googleusercontent.com` sesuai metadata pemutar, termasuk saat island tertutup.
+- Lirik daring bersifat opsional dan dicari saat tab Musik digunakan. Metadata lagu dikirim ke `lrclib.net` setelah diaktifkan. Hasil lagu terakhir disimpan sementara di memori, tanpa cache lirik di disk; mematikan opsi membatalkan permintaan yang berjalan.
 - Calio tidak menyimpan isi notifikasi ke disk. Integrasi notifikasi mengikuti sesi Shell dan kondisi penguncian.
 - Instalasi pada desktop utama, pemutar nyata, multi-monitor, suspend dan penggunaan harian masih memerlukan verifikasi. Lihat rincian skenario pada [QA](docs/QA.md).
 

@@ -28,3 +28,6 @@
 .calio-day:focus, .calio-day:hover { background-color: rgba(255,255,255,0.2); }
 .calio-hero { spacing: 16px; padding: 8px 4px; }
 .calio-rule { height: 1px; background-color: rgba(255,255,255,0.12); }
+.calio-lyrics { spacing: 12px; padding: 14px; border-radius: 16px; background-color: rgba(0,0,0,0.18); }
+.calio-lyric-muted { color: #B0B0BD; font-size: 13px; }
+.calio-lyric-current { color: #A7F3D0; font-size: 18px; font-weight: 700; }

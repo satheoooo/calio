@@ -32,6 +32,11 @@ export default class Calio extends Extension {
             this.scope.on(this.settings, 'changed', (_s, key) => {
                 if (key === 'last') return;
                 if (key === 'cache-generation') { this.media.clearArt(); this.update('art'); return; }
+                if (key === 'lyrics-online') {
+                    this.media.lyrics.clear();
+                    this.update('media');
+                    return;
+                }
                 if (key === this.timer.mode && this.timer.deadline === null && this.timer.left === this.timer.total)
                     this.timer.reset();
                 this.scope.after('rebuild', 80, () => this.build());

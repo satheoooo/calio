@@ -5,6 +5,7 @@ import GdkPixbuf from 'gi://GdkPixbuf';
 import {Scope, monotonic} from '../core/scope.js';
 import {mediaInfo} from '../core/model.js';
 import {proxy, properties} from './monitor.js';
+import {Lyrics} from './lyrics.js';
 
 const PREFIX = 'org.mpris.MediaPlayer2.';
 const PLAYER = PREFIX + 'Player';
@@ -16,6 +17,8 @@ export class Media extends Scope {
     constructor(app) {
         super();
         this.app = app;
+        this.lyrics = new Lyrics(app);
+        this.cleanup.push(() => this.lyrics.destroy());
         const bus = Gio.DBus.session;
         const subscription = bus.signal_subscribe(BUS, BUS, 'NameOwnerChanged', '/org/freedesktop/DBus',
             null, Gio.DBusSignalFlags.NONE, (_c, _s, _p, _i, _n, args) => {

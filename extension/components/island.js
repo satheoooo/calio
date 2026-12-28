@@ -127,10 +127,11 @@ export class Island extends Scope {
             style:'max-height:'+Math.max(100,Math.floor(monitor.height/size)-90)+'px;'});
         this.content = box(true,'calio-island',header,this.more,this.scroll);
         this.content.style = 'width:'+width+'px;';
-        const alpha = glass(app,this.content,'island');
+        this.surface = new St.Widget({x_expand:true,y_expand:true});
+        const alpha = glass(app,this.surface,'island');
         const left = shoulder(false,alpha), right = shoulder(true,alpha);
         left.y_align = right.y_align = start;
-        this.popup = box(false,'',left,this.content,right);
+        this.popup = box(false,'',left,stack(this.surface,this.content),right);
         this.popup.set_pivot_point(.5,0);
         this.popup.set_position(Math.round(centerX-(width+30)*size/2),monitor.y);
         this.popup.set({reactive:true,track_hover:true,visible:false,opacity:0,scale_x:.52,scale_y:.22});

@@ -13,6 +13,8 @@
 |Jam ganda atau kontras buruk|Periksa ekstensi jam, User Themes, Monitor, Blur My Shell atau pengubah panel. Coba matikan kaca bilah atas dari preferensi Calio, atau pilih Solid.|
 |Blur tidak terlihat|Periksa mode hemat, preset, radius, dan pengaturan blur per area. Latar polos tidak menonjolkan efek. Coba jendela terang dan gelap. Gunakan Solid bila efek mengganggu.|
 |Musik kosong|Pemutar harus berada pada bus D-Bus yang sama. Pemutar desktop utama tidak berbagi bus dengan sesi uji. Jalankan `busctl --user list \| grep org.mpris.MediaPlayer2` pada sesi yang benar. Peramban dapat membatasi metadata dan seek.|
+|Lirik kosong atau tidak sesuai|Aktifkan Lirik di tab Musik. Judul dan artis harus tersedia dari MPRIS, dengan koneksi ke LRCLIB. Coba Versi lain untuk rekaman berbeda. Lagu instrumental atau yang belum ada dalam katalog tidak memiliki hasil. Lirik teks tanpa waktu tetap dapat dibaca, tetapi tidak mengikuti posisi lagu.|
+|Tombol atau teks berbayang di balik tab|Gunakan build terbaru dan mulai ulang sesi uji agar kode lama tidak tercache. Blur island kini berada di permukaan terpisah dari konten. Jika masih terjadi, catat preset, skala layar, tab dan urutan tombol; coba Solid untuk membandingkan.|
 |Sensor kosong|Tanda pisah berarti data belum tersedia. CPU dan jaringan perlu dua sampel. Periksa ketersediaan /sys/class/hwmon, GPU AMD, UPower dan NetworkManager. Jangan mengubah izin perangkat.|
 |Agenda tidak tersedia|Calio hanya membaca rentang yang sudah dimuat jam GNOME. Buka kalender GNOME untuk melihat rentang lain.|
 |Peringatan PipeWire atau portal saat smoke|Sesi sementara tidak berbagi server audio utama. Periksa baris CALIO FAIL, JS ERROR, Calio/cleanup dan kode keluar. Peringatan layanan sesi dapat muncul saat jendela ditutup.|
