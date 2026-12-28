@@ -1,0 +1,243 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.calio" path="/org/gnome/shell/extensions/calio/">
+    <key name="language" type="s">
+      <default>'id'</default>
+      <choices><choice value="id"/><choice value="en"/><choice value="system"/></choices>
+      <summary>Bahasa</summary><description>Language</description>
+    </key>
+    <key name="material" type="s">
+      <default>'Glass'</default>
+      <choices><choice value="Glass"/><choice value="Crystal"/><choice value="Dark Glass"/><choice value="Solid"/><choice value="Performance"/></choices>
+      <summary>Bahan</summary><description>Material</description>
+    </key>
+    <key name="accent" type="s">
+      <default>'Mint'</default>
+      <choices><choice value="Mint"/><choice value="Lavender"/><choice value="Sky"/><choice value="Peach"/><choice value="Sun"/></choices>
+      <summary>Aksen</summary><description>Accent</description>
+    </key>
+    <key name="width" type="i">
+      <default>456</default>
+      <range min="320" max="480"/>
+      <summary>Lebar panel (px)</summary><description>Island width (px)</description>
+    </key>
+    <key name="corner" type="i">
+      <default>28</default>
+      <range min="12" max="34"/>
+      <summary>Radius sudut (px)</summary><description>Corner radius (px)</description>
+    </key>
+    <key name="panel" type="b">
+      <default>true</default>
+
+      <summary>Kaca bilah atas</summary><description>Style top bar</description>
+    </key>
+    <key name="panel-blur" type="b">
+      <default>true</default>
+
+      <summary>Kabur bilah atas</summary><description>Blur top bar</description>
+    </key>
+    <key name="island-blur" type="b">
+      <default>true</default>
+
+      <summary>Kabur Calio</summary><description>Blur island</description>
+    </key>
+    <key name="desktop-blur" type="b">
+      <default>false</default>
+
+      <summary>Kabur layar saat terbuka</summary><description>Blur screen while open</description>
+    </key>
+    <key name="blur" type="i">
+      <default>16</default>
+      <range min="0" max="48"/>
+      <summary>Radius kabur</summary><description>Blur radius</description>
+    </key>
+    <key name="transparency" type="i">
+      <default>32</default>
+      <range min="0" max="75"/>
+      <summary>Transparansi (%)</summary><description>Transparency (%)</description>
+    </key>
+    <key name="darkness" type="i">
+      <default>78</default>
+      <range min="40" max="100"/>
+      <summary>Kegelapan (%)</summary><description>Darkness (%)</description>
+    </key>
+    <key name="border" type="i">
+      <default>22</default>
+      <range min="0" max="60"/>
+      <summary>Garis tepi (%)</summary><description>Border (%)</description>
+    </key>
+    <key name="reflection" type="i">
+      <default>12</default>
+      <range min="0" max="40"/>
+      <summary>Pantulan (%)</summary><description>Reflection (%)</description>
+    </key>
+    <key name="seconds" type="b">
+      <default>false</default>
+
+      <summary>Tampilkan detik</summary><description>Show seconds</description>
+    </key>
+    <key name="mascot" type="b">
+      <default>true</default>
+
+      <summary>Tampilkan Calio</summary><description>Show Calio</description>
+    </key>
+    <key name="tracking" type="b">
+      <default>true</default>
+
+      <summary>Ikuti penunjuk</summary><description>Follow pointer</description>
+    </key>
+    <key name="blink" type="i">
+      <default>5</default>
+      <range min="0" max="15"/>
+      <summary>Jeda kedip (detik, 0 mati)</summary><description>Blink interval (seconds, 0 off)</description>
+    </key>
+    <key name="expressions" type="b">
+      <default>true</default>
+
+      <summary>Ekspresi kontekstual</summary><description>Contextual expressions</description>
+    </key>
+    <key name="idle-motion" type="b">
+      <default>true</default>
+
+      <summary>Gerak saat diam</summary><description>Idle motion</description>
+    </key>
+    <key name="sleep" type="i">
+      <default>5</default>
+      <range min="0" max="60"/>
+      <summary>Tidur setelah (menit, 0 mati)</summary><description>Sleep after (minutes, 0 off)</description>
+    </key>
+    <key name="hover" type="i">
+      <default>175</default>
+      <range min="0" max="1200"/>
+      <summary>Tunda buka (ms)</summary><description>Open delay (ms)</description>
+    </key>
+    <key name="collapse" type="i">
+      <default>300</default>
+      <range min="80" max="2000"/>
+      <summary>Tunda tutup (ms)</summary><description>Close delay (ms)</description>
+    </key>
+    <key name="speed" type="i">
+      <default>100</default>
+      <range min="50" max="200"/>
+      <summary>Kecepatan animasi (%)</summary><description>Animation speed (%)</description>
+    </key>
+    <key name="pin-click" type="b">
+      <default>true</default>
+
+      <summary>Klik kepala untuk menyematkan</summary><description>Click mascot to pin</description>
+    </key>
+    <key name="scroll" type="b">
+      <default>true</default>
+
+      <summary>Gulir untuk pindah tab</summary><description>Scroll through tabs</description>
+    </key>
+    <key name="fullscreen" type="b">
+      <default>true</default>
+
+      <summary>Sembunyikan saat layar penuh</summary><description>Hide in fullscreen</description>
+    </key>
+    <key name="start" type="s">
+      <default>'last'</default>
+      <choices><choice value="last"/><choice value="home"/><choice value="music"/><choice value="system"/><choice value="network"/><choice value="battery"/><choice value="calendar"/><choice value="focus"/><choice value="notifications"/><choice value="settings"/></choices>
+      <summary>Tab awal</summary><description>Initial tab</description>
+    </key>
+    <key name="low" type="b">
+      <default>false</default>
+
+      <summary>Mode hemat sumber daya</summary><description>Low resource mode</description>
+    </key>
+    <key name="reduce-blur" type="b">
+      <default>false</default>
+
+      <summary>Kurangi kabur</summary><description>Reduce blur</description>
+    </key>
+    <key name="reduce-motion" type="b">
+      <default>false</default>
+
+      <summary>Kurangi gerakan</summary><description>Reduce motion</description>
+    </key>
+    <key name="decoration" type="b">
+      <default>true</default>
+
+      <summary>Efek dekoratif</summary><description>Decorative effects</description>
+    </key>
+    <key name="refresh" type="i">
+      <default>2</default>
+      <range min="1" max="10"/>
+      <summary>CPU dan RAM (detik)</summary><description>CPU and RAM (seconds)</description>
+    </key>
+    <key name="network-rate" type="i">
+      <default>2</default>
+      <range min="1" max="10"/>
+      <summary>Jaringan (detik)</summary><description>Network (seconds)</description>
+    </key>
+    <key name="sensors" type="i">
+      <default>3</default>
+      <range min="2" max="30"/>
+      <summary>Suhu (detik)</summary><description>Temperature (seconds)</description>
+    </key>
+    <key name="storage-rate" type="i">
+      <default>30</default>
+      <range min="15" max="300"/>
+      <summary>Penyimpanan (detik)</summary><description>Storage (seconds)</description>
+    </key>
+    <key name="background" type="i">
+      <default>10</default>
+      <range min="10" max="120"/>
+      <summary>Pemantauan latar (detik)</summary><description>Background checks (seconds)</description>
+    </key>
+    <key name="alerts" type="b">
+      <default>true</default>
+
+      <summary>Peringatan sementara</summary><description>Temporary alerts</description>
+    </key>
+    <key name="cpu-limit" type="i">
+      <default>90</default>
+      <range min="40" max="100"/>
+      <summary>CPU tinggi (%)</summary><description>High CPU (%)</description>
+    </key>
+    <key name="ram-limit" type="i">
+      <default>85</default>
+      <range min="40" max="100"/>
+      <summary>RAM tinggi (%)</summary><description>High RAM (%)</description>
+    </key>
+    <key name="heat-limit" type="i">
+      <default>85</default>
+      <range min="45" max="105"/>
+      <summary>Suhu tinggi (°C)</summary><description>High temperature (°C)</description>
+    </key>
+    <key name="battery-limit" type="i">
+      <default>20</default>
+      <range min="5" max="40"/>
+      <summary>Baterai rendah (%)</summary><description>Low battery (%)</description>
+    </key>
+    <key name="focus" type="i">
+      <default>25</default>
+      <range min="1" max="180"/>
+      <summary>Fokus (menit)</summary><description>Focus (minutes)</description>
+    </key>
+    <key name="short" type="i">
+      <default>5</default>
+      <range min="1" max="60"/>
+      <summary>Jeda singkat (menit)</summary><description>Short break (minutes)</description>
+    </key>
+    <key name="long" type="i">
+      <default>15</default>
+      <range min="1" max="90"/>
+      <summary>Jeda panjang (menit)</summary><description>Long break (minutes)</description>
+    </key>
+    <key name="last" type="s">
+      <default>'home'</default>
+      <choices><choice value="home"/><choice value="music"/><choice value="system"/><choice value="network"/><choice value="battery"/><choice value="calendar"/><choice value="focus"/><choice value="notifications"/><choice value="settings"/></choices>
+      <summary>Terakhir</summary><description>Last</description>
+    </key>
+    <key name="cache-generation" type="i">
+      <default>0</default>
+      <range min="0" max="2147483647"/>
+      <summary>Generasi cache</summary><description>Cache generation</description>
+    </key>
+    <key name="tabs" type="as">
+      <default>['home','music','system','network','battery','calendar','focus','notifications','settings']</default>
+    </key>
+    <key name="hidden" type="as"><default>[]</default></key>
+  </schema>
+</schemalist>

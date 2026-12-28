@@ -1,0 +1,31 @@
+# Mengembangkan Calio
+
+Buka folder Calio di Antigravity. Jalankan `make help`, `make doctor`, `make test`, `make check` dan `make smoke`. Untuk melihat perubahan secara langsung, tutup jendela uji dan ulangi `make dev`. Modul ES dicache selama proses Shell hidup.
+
+## Alur kode
+
+|Lokasi|Tanggung jawab|
+|---|---|
+|extension/extension.js|enable dan disable, ambang peringatan, waktu, orkestrasi layanan|
+|core/model.js|Hitungan murni, urutan tab, timer berbasis tenggat dan antrean|
+|core/scope.js|Kepemilikan sinyal, timeout bernama dan pembatalan Gio|
+|core/language.js|Pemilihan bahasa Indonesia, Inggris dan format lokal|
+|services/monitor.js|Pembacaan asinkron proc, sys, kapasitas root, NetworkManager dan UPower|
+|services/media.js|Penemuan nama MPRIS, properti, Seeked, kontrol dan sampul|
+|components/island.js|Sisipan jam, navigasi, fokus, sematan, area gulir dan peringatan|
+|components/ui.js, glass.js, drawing.js|Kontrol St, efek Shell, maskot dan grafik Cairo|
+|widgets/status.js, tools.js, music.js|Sembilan fungsi untuk membuat tab dan memperbarui aktor|
+|prefs.js, schemas/|Jendela GTK4 dan Adwaita, batas setelan dan default|
+|scripts/, tests/|Perintah Bash, validasi Python, perhitungan GJS dan penggerak Shell privat|
+
+Bus sesi mengirim perubahan pemutar. Bus sistem menyediakan kondisi daya dan koneksi. Monitor membatalkan pekerjaan lama ketika tab berganti. Pemilik halaman dilepas sebelum isinya dihancurkan. Panggil `scope.on` untuk sumber yang hidup lebih lama dari tampilan. Gunakan `scope.after` untuk penjadwalan satu kali, periksa `scope.dead` setelah operasi asinkron. Jangan gunakan perintah shell atau I/O sinkron dari ekstensi.
+
+## Mengubah fitur
+
+1. Untuk widget baru, tambahkan ID dan terjemahan ke tabs di model, daftar tabs serta pilihan start dan last di XML, SVG di assets/icons dan registrasi di views. Perbarui validator, teks bantuan dan pengujian urutan.
+2. Fungsi widget menerima app, body dan scope. Buat aktor satu kali. Kembalikan fungsi untuk mengubah properti saat layanan menerbitkan update. Batasi timer pada masa hidup halaman.
+3. Ubah prioritas ekspresi di model dan bentuk mata atau ornamen pada mascot di drawing.js. Sesuaikan waktu lewat move dan preferensi speed. Periksa tampilan 26 dan 68 px.
+4. Untuk menambah setelan, tentukan tipe, range atau choices, summary Indonesia dan description Inggris di skema. Masukkan kunci ke kelompok prefs.js. Uji nilai batas dan reset dengan backend memori.
+5. Jalankan ulang pengujian lalu `make package`. Validator memilih berkas runtime dari grafik impor lokal. Skrip pengujian hanya disisipkan ke salinan temporer saat smoke atau benchmark.
+
+Gunakan [panduan GJS](https://gjs.guide/extensions/), [referensi GLib dan Gio](https://docs.gtk.org/), [UPower](https://upower.freedesktop.org/docs/Device.html) dan [NetworkManager](https://networkmanager.dev/docs/libnm/latest/). Jika antarmuka privat Shell berubah, cocokkan dengan sumber lokal melalui gresource sebelum memperluas shell-version.

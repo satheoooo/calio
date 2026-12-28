@@ -1,0 +1,4 @@
+interface:
+  display_name: "Calio GNOME"
+  short_description: "Kembangkan dan uji Calio di GNOME Shell 50"
+  default_prompt: "Gunakan $calio-gnome-development untuk meninjau perubahan Calio."

@@ -1,0 +1,9 @@
+{
+  "uuid": "calio@satheoooo",
+  "name": "Calio",
+  "description": "Your Little Desktop Companion. Maskot, media, pemantau sistem, kalender, fokus dan notifikasi di panel GNOME.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.calio",
+  "version": 1,
+  "version-name": "0.1.0"
+}

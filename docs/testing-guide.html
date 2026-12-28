@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calio · Panduan uji GNOME</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101119;color:#f5f5fa;font:16px/1.6 system-ui,sans-serif}
+main,nav{max-width:790px;margin:auto;padding:0 22px}header{background:#1c1d29;border-bottom:1px solid #ffffff1a}
+nav,.line,.checkhead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{padding-block:14px}nav strong{font-size:20px}a{color:#a7f3d0;text-underline-offset:4px}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.04em}h2{font-size:23px}h3{font-size:18px}
+p,li{color:#d1d2df}strong{color:white}section{padding:24px 0;border-bottom:1px solid #ffffff24}
+.hero{display:flex;gap:16px;align-items:center}.hero svg{width:112px;flex:none}svg{max-width:100%}
+code{font:14px/1.55 ui-monospace,monospace;color:#a7f3d0;overflow-wrap:anywhere;white-space:pre-wrap}
+.line{background:#090b10;padding:12px 16px;border-radius:14px;margin:12px 0}.line code{flex:1;min-width:140px}
+button{background:#303547;border:1px solid #50576d;border-radius:10px;color:white;padding:9px 13px;cursor:pointer}
+button:hover{background:#414961}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:4px}
+aside{border-left:3px solid #fdbA9a;padding:6px 14px;color:#ffdbc9;background:#fdbA9a0c}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.flow div{padding:16px;background:#222435;border-radius:16px;text-align:center}
+.flow b{grid-column:1/-1;text-align:center;color:#c4b5fd}.flow span{display:block;font-size:14px;color:#c8cad9}
+ul{padding-left:20px}label{display:flex;gap:14px;padding:12px 4px;align-items:start;cursor:pointer;border-bottom:1px solid #ffffff12}
+label svg{width:24px;flex-shrink:0}input{width:20px;height:20px;flex-shrink:0;accent-color:#a7f3d0}label:has(:checked){color:#a7f3d0}
+progress{width:100%;accent-color:#a7f3d0}summary{cursor:pointer;color:#c4b5fd;font-weight:600;padding:10px 0}
+footer{padding:26px 0 52px;color:#c6c6d1}#status{position:fixed;bottom:16px;right:18px;background:#a7f3d0;color:#101119;border-radius:14px;padding:8px 16px}#status:empty{display:none}
+@media(max-width:540px){.hero svg{width:68px}.flow{grid-template-columns:1fr}nav{gap:10px}label{gap:8px}main{padding:0 16px}}
+</style>
+<header><nav><strong>Calio</strong><a href="#awal">Mulai</a><a href="#uji">Daftar uji</a><a href="#masalah">Bantuan</a></nav></header>
+<main>
+<section id="awal">
+<div class="hero"><svg viewBox="0 0 118 120" aria-label="Wajah Calio" role="img"><g transform="translate(9 8)">
+<path fill="#fff" d="M4 55C1 34 2 0 17 0C28 0 33 15 36 24Q50 20 64 24C67 15 72 0 83 0C98 0 99 34 96 55C112 96 78 104 50 104C22 104 -12 96 4 55"/>
+<path stroke="#181925" stroke-width="12" stroke-linecap="round" d="M34 57v14M66 57v14"/></g></svg>
+<div><h1>Uji Calio di GNOME</h1><p>Coba sembilan fitur di desktop terpisah. Pilih sendiri kapan ingin memasang ke desktop utama.</p></div></div>
+<aside>Target GNOME Shell 50. Semua perintah make dijalankan di terminal utama Antigravity. Chat agen adalah tempat untuk bertanya.</aside>
+<h2>1. Buka proyek</h2>
+<p>Tekan Super dan cari Antigravity. Pilih File → Open Folder, lalu buka folder Calio. Pilih Terminal → New Terminal. Perintah di bawah masuk ke folder proyek dan menampilkan lokasinya. Perhatikan huruf C besar.</p>
+<div class="line"><code>cd ~/dev/Calio
+pwd</code></div>
+<h2>2. Periksa komputer</h2>
+<p>Periksa versi, alat dan skema, lalu jalankan uji perhitungan. Hasil yang diharapkan adalah tanda centang dan jumlah uji yang lulus.</p>
+<div class="line"><code>make doctor
+make test
+make check</code></div>
+<div class="flow"><b>Terminal utama di Antigravity</b><div>↓ make smoke<span>Monitor virtual → log dan gambar</span></div><div>↓ make dev<span>Jendela GNOME → terminal uji</span></div></div>
+<h2>3. Coba tanpa memasang</h2>
+<p>Jalankan uji otomatis. Tunggu sampai terlihat CALIO PASS. Buka folder dist untuk melihat gambar dari Shell uji. Tidak ada jendela kedua pada langkah ini.</p>
+<div class="line"><code>make smoke</code></div>
+<p>Untuk mencoba sendiri, periksa hasil doctor. Bila helper mutter-devkit belum tersedia, gunakan smoke atau periksa paket Ubuntu dengan <code>apt show mutter-dev-bin</code>. Pemasangan paket sistem bersifat terpisah dan opsional. Pada Wayland dengan helper terpasang, buka jendela GNOME kedua.</p>
+<div class="line"><code>make dev</code></div>
+<p>Di dalam jendela kedua, buka ruang kerja. Tekan Alt+F2 dan ketik <code>ptyxis --new-window</code>. Pastikan terminal itu milik sesi uji dengan melihat folder home.</p>
+<div class="line"><code>echo "$HOME"</code></div>
+<aside>Lanjutkan di terminal uji hanya bila HOME diawali /tmp/calio. Jika tertulis /home/satheo, kembali ke jendela uji.</aside>
+<p>Jika Calio belum aktif, aktifkan salinan sementara lalu buka preferensinya.</p>
+<div class="line"><code>gnome-extensions enable calio@satheoooo
+gnome-extensions prefs calio@satheoooo</code></div>
+</section>
+<section id="uji">
+<h2>4. Periksa setiap fitur</h2>
+<p>Arahkan penunjuk ke wajah di tengah panel. Gunakan ikon di atas untuk berpindah fitur. Centang setelah hasilnya sesuai. Kemajuan disimpan di peramban ini jika penyimpanan lokal diizinkan.</p>
+<div class="checkhead"><strong id="score" aria-live="polite"></strong><button id="reset">Kosongkan centang</button></div>
+<progress value="0" max="12"></progress>
+<div id="items"></div>
+</section>
+<section>
+<h2>5. Tutup, perbaiki, ulangi</h2>
+<p>Tutup jendela uji atau tekan Ctrl+C di terminal peluncur. Simpan perubahan kode. Baca log, catat tab serta urutan klik, lalu mulai ulang sesi uji untuk memuat ulang modul JavaScript. Hilangkan informasi pribadi sebelum membagikan log.</p>
+<div class="line"><code>make logs
+make test check
+make smoke</code></div>
+<p>Ukur CPU dan RAM dalam satu sesi virtual. Baca kolom selisih di docs/BENCHMARK.md. Perintah kedua membuat ZIP di folder dist.</p>
+<div class="line"><code>make benchmark
+make package</code></div>
+<details><summary>6. Pemasangan opsional di desktop utama</summary>
+<aside>Bagian ini mengubah folder ekstensi pribadi. Gunakan hanya bila Anda sudah siap.</aside>
+<p>Pasang dengan cadangan dari terminal utama.</p><div class="line"><code>make install</code></div>
+<p>Simpan pekerjaan dan masuk ulang secara manual bila diperlukan. Aktifkan Calio di desktop utama.</p>
+<div class="line"><code>gnome-extensions enable calio@satheoooo</code></div>
+<p>Untuk memulihkan panel, nonaktifkan kemudian keluarkan Calio dari direktori ekstensi. Pengaturan tetap disimpan.</p>
+<div class="line"><code>gnome-extensions disable calio@satheoooo
+make uninstall</code></div></details>
+</section>
+<section id="masalah">
+<h2>Jika ada masalah</h2>
+<details><summary>GNOME kedua tidak muncul</summary><p>make smoke memang berjalan tanpa jendela. Untuk make dev gunakan Wayland dengan helper devkit. Jika memakai X11, gunakan mesin virtual atau akun uji Wayland. Jangan menghentikan Shell utama.</p></details>
+<details><summary>Musik, sensor, atau agenda kosong</summary><p>Buka pemutar MPRIS di sesi yang sama. Tunggu dua sampel CPU dan jaringan. Tanda pisah berarti data belum tersedia. Buka kalender GNOME untuk memeriksa agenda di luar rentang yang dimuat.</p></details>
+<details><summary>Jam tampak ganda atau blur berat</summary><p>Coba Solid atau Performance. Periksa konflik ekstensi panel dan tema. Bila perlu nonaktifkan hanya Calio. Jam asli seharusnya kembali.</p></details>
+</section>
+<footer>Calio · Your Little Desktop Companion. <a href="#awal">Kembali ke atas</a></footer>
+</main><div role="status" id="status"></div>
+<script>
+const icons = {"pin": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M8 3H16M9 3V9L5 13V15H19V13L15 9V3M12 15V22\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "network": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M2 8Q12-1 22 8M5 12Q12 5 19 12M8 15.5Q12 12 16 15.5M11.5 19H12.5\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "music": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M10 16V6L20 3V14M10 16a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M10 10 20 7\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "home": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M3 10 12 3 21 10V19Q21 21 19 21H15V14H9V21H5Q3 21 3 19Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "calendar": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M5 5H19Q21 5 21 7V18Q21 21 18 21H6Q3 21 3 18V7Q3 5 5 5ZM3 10H21M8 3V7M16 3V7M8 14H9M14 14H15M8 17H9\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "settings": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M3 7H8M14 7H21M3 17H12M18 17H21M14 7A3 3 0 1 1 8 7 3 3 0 1 1 14 7M18 17A3 3 0 1 1 12 17 3 3 0 1 1 18 17\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "battery": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M8 6H4Q2 6 2 8V16Q2 18 4 18H7M15 6H17Q19 6 19 8V16Q19 18 17 18H14M22 10V14M12 5 8 13H13L10 19\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "focus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M9 3H15M12 3V6M18 8 20 6M12 10V14L15 15M20 14A8 8 0 1 1 4 14 8 8 0 1 1 20 14\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "notifications": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M10 20Q12 23 14 20M5 11Q5 4 12 4T19 11Q19 15 21 17H3Q5 15 5 11M12 2V4\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "system": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M2 13H6L9 4 14 20 17 10 19 13H22\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"};
+const tests = [
+['home','Beranda','Cocokkan tanggal dan sapaan. Klik ringkasan Sistem.'],
+['music','Musik','Coba jeda, ganti lagu, seek dan pilih pemutar. Periksa keadaan kosong.'],
+['system','Sistem','Amati CPU, RAM, swap, suhu, GPU dan kapasitas penyimpanan.'],
+['network','Jaringan','Bandingkan arah panah, laju dan pemakaian saat terhubung atau putus.'],
+['battery','Baterai','Cocokkan isi baterai, pengisian dan profil daya dengan GNOME.'],
+['calendar','Kalender','Periksa hari ini, pergantian tahun, Februari kabisat dan akses kalender GNOME.'],
+['focus','Fokus','Mulai, jeda, lanjut dan pindah tab. Timer tetap berjalan sampai selesai.'],
+['notifications','Notifikasi','Periksa pesan percobaan, tutup satu, lalu coba Jangan Ganggu.'],
+['settings','Pengaturan','Ubah bahasa, preset, efek, urutan dan visibilitas tab. Buka kembali preferensi.'],
+['pin','Interaksi','Coba hover cepat, pin, klik luar, gulir, panah dan Escape.'],
+['home','Maskot','Mata mengikuti penunjuk dan berkedip. Coba gerak terbatas.'],
+['system','Ketahanan','Ulangi buka-tutup, uji latar terang dan gelap, lalu periksa pemulihan panel.']
+];
+const score=document.querySelector('#score'), bar=document.querySelector('progress');
+let saved=[];
+try{saved=JSON.parse(localStorage.getItem('calio-checks-v1') || '[]')}catch{}
+const inputs=tests.map(([key,title,detail],i)=>{
+ const row=document.createElement('label');
+ row.innerHTML='<input type="checkbox">'+icons[key]+'<span><strong>'+title+'</strong><br>'+detail+'</span>';
+ const input=row.querySelector('input');
+ input.checked=!!saved?.[i];
+ input.onchange=update;
+ document.querySelector('#items').append(row);
+ return input;
+});
+function update(){
+ const state=inputs.map(i=>i.checked);
+ bar.max=inputs.length;
+ bar.value=state.filter(Boolean).length;
+ score.textContent=bar.value+' dari '+bar.max+' selesai';
+ try{localStorage.setItem('calio-checks-v1',JSON.stringify(state))}catch{}
+}
+update();
+document.querySelector('#reset').onclick=()=>{inputs.forEach(i=>i.checked=false);update()};
+let timer;
+for(const line of document.querySelectorAll('.line')){
+ const b=document.createElement('button');
+ b.textContent='Salin';
+ b.onclick=async()=>{
+   const code=line.querySelector('code');
+   const status=document.querySelector('#status');
+   try{await navigator.clipboard.writeText(code.textContent);status.textContent='Perintah disalin'}
+   catch{const range=document.createRange();range.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(range);status.textContent='Tekan Ctrl+C untuk menyalin'}
+   clearTimeout(timer);timer=setTimeout(()=>status.textContent='',2400);
+ };
+ line.append(b);
+}
+</script>
+</html>

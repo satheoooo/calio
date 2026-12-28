@@ -1,0 +1,194 @@
+<div align="center">
+
+<img src="docs/assets/calio.svg" width="96" height="96" alt="Maskot Calio">
+
+<h1>Calio</h1>
+
+<p><strong>Your Little Desktop Companion.</strong></p>
+
+<p>Teman kecil di panel GNOME untuk memantau laptop, mengendalikan musik,<br>dan menjaga fokus sepanjang hari.</p>
+
+<p>
+  <img src="https://img.shields.io/badge/GNOME-50-93C5FD?style=flat-square" alt="GNOME Shell 50">
+  <img src="https://img.shields.io/badge/GJS-native-A7F3D0?style=flat-square" alt="Dibangun dengan GJS">
+  <img src="https://img.shields.io/badge/status-prarilis-FDBA9A?style=flat-square" alt="Status prarilis">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-C4B5FD?style=flat-square" alt="Lisensi GPL-3.0-or-later"></a>
+</p>
+
+<p>
+  <a href="#fitur">Fitur</a> ·
+  <a href="#mulai-mencoba">Mulai mencoba</a> ·
+  <a href="#instalasi">Instalasi</a> ·
+  <a href="#dokumentasi">Dokumentasi</a> ·
+  <a href="https://github.com/satheoooo/calio/issues">Laporkan masalah</a>
+</p>
+
+<img src="docs/screens/home.png" width="520" alt="Beranda Calio dengan maskot, sapaan, tanggal dan ringkasan sistem">
+
+</div>
+
+## Tentang Calio
+
+Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, tanggal dan jam mengapit maskot vektor putih. Arahkan penunjuk ke maskot untuk membuka sembilan tampilan dengan navigasi ikon di bagian atas.
+
+Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integrasi desktop melalui D-Bus. Bahasa Indonesia menjadi pilihan awal, dengan dukungan bahasa Inggris dan format tanggal sistem.
+
+> **Prarilis 0.1.0.** Target saat ini GNOME Shell 50. Pengujian otomatis telah berjalan di sesi GNOME virtual. Kompatibilitas perangkat dan kestabilan penggunaan harian masih dalam tahap verifikasi.
+
+## Fitur
+
+- **Maskot yang ekspresif.** Mata mengikuti penunjuk, berkedip, dan bereaksi terhadap musik, fokus, daya serta kondisi sistem.
+- **Interaksi ringkas.** Hover untuk membuka, pin untuk mempertahankan tampilan, serta navigasi melalui gulir dan papan ketik.
+- **Tampilan yang bisa disesuaikan.** Lima preset material, aksen pastel, transparansi, blur native bila tersedia, dan pengaturan urutan tab.
+- **Pemantauan sesuai kebutuhan.** Pembacaan sistem asinkron, riwayat grafik terbatas, pembaruan berbasis sinyal, serta mode hemat sumber daya.
+
+| Tampilan | Fungsi |
+| --- | --- |
+| **Beranda** | Sapaan, waktu lokal dan pintasan ke sistem, musik, fokus serta agenda |
+| **Musik** | Kontrol MPRIS, pilihan pemutar, sampul, posisi dan seek bila didukung |
+| **Sistem** | CPU, RAM, swap, penyimpanan root, suhu, GPU AMD dan grafik riwayat |
+| **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju unggah/unduh dan total sejak pemantauan |
+| **Baterai** | Persentase, pengisian, estimasi waktu, kesehatan dan profil daya bila tersedia |
+| **Kalender** | Navigasi bulan, agenda dalam rentang yang dimuat GNOME dan akses kalender asli |
+| **Fokus** | Sesi 25/5/15 menit, durasi khusus, jeda, lanjut, reset dan lewati |
+| **Notifikasi** | Pesan GNOME, jumlah, tindakan hapus dan Jangan Ganggu |
+| **Pengaturan** | Kontrol cepat serta preferensi GTK4 dan Libadwaita dengan penyimpanan GSettings |
+
+## Galeri
+
+<p align="center">
+  <img src="docs/screens/idle.png" width="520" alt="Calio ringkas di tengah bilah atas dengan tanggal, maskot dan jam">
+</p>
+
+<table>
+  <tr>
+    <th align="center">Pemantauan sistem</th>
+    <th align="center">Timer fokus</th>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screens/system.png" alt="Tab Sistem menampilkan CPU, RAM, swap, penyimpanan, suhu dan GPU"></td>
+    <td width="50%" valign="top"><img src="docs/screens/focus.png" alt="Timer Fokus dengan cincin progres, maskot dan kontrol sesi"></td>
+  </tr>
+</table>
+
+Tangkapan layar berasal dari GNOME Shell pada sesi pengujian virtual. Hasil dapat berbeda mengikuti tema, skala dan kemampuan perangkat.
+
+## Kompatibilitas
+
+| Komponen | Dukungan |
+| --- | --- |
+| GNOME Shell | **50**, diverifikasi pada versi 50.1 |
+| Sesi pengembangan | Wayland |
+| Lingkungan pengujian | Ubuntu 26.04.1 LTS, GJS 1.88.0, GTK 4.22 dan Libadwaita 1.9 |
+| Bahasa antarmuka | Indonesia, Inggris dan format lokal sistem |
+
+Integrasi jaringan memakai NetworkManager, informasi daya memakai UPower, dan musik memakai pemutar MPRIS pada bus sesi yang sama. Sensor suhu, GPU, agenda serta kemampuan seek mengikuti dukungan perangkat dan layanan yang tersedia.
+
+Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda.
+
+## Mulai mencoba
+
+Ambil sumber, periksa lingkungan, lalu jalankan pengujian.
+
+```bash
+git clone https://github.com/satheoooo/calio.git
+cd calio
+make doctor
+make test check
+make smoke
+```
+
+`make smoke` menjalankan GNOME Shell dengan monitor virtual, bus privat dan direktori sementara. Cari `CALIO INPUT PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS` pada hasilnya. Gambar dan log tersimpan di `dist/`.
+
+Untuk mencoba interaksi di jendela GNOME terpisah, gunakan sesi Wayland dengan helper `mutter-devkit` yang sesuai versi Shell.
+
+```bash
+make dev
+```
+
+Pada Ubuntu yang diperiksa, helper tersebut disediakan oleh paket `mutter-dev-bin`. Peluncur akan memberi petunjuk bila helper belum tersedia. Tutup sesi uji dan jalankan kembali `make dev` setelah mengubah JavaScript agar modul dimuat ulang.
+
+Lihat [panduan pengujian](docs/TESTING.md) untuk penjelasan terminal utama, sesi uji dan langkah aktivasi. Panduan [HTML dengan checklist](docs/testing-guide.html) dapat dibuka secara lokal di peramban.
+
+## Instalasi
+
+Setelah meninjau hasil pengujian, jalankan dari direktori proyek untuk memasang Calio pada akun pengguna saat ini. Instalasi lama dengan UUID yang sama akan dicadangkan.
+
+```bash
+make install
+```
+
+Simpan pekerjaan dan masuk ulang secara manual bila GNOME belum mengenali ekstensi atau masih memuat kode lama. Aktifkan Calio, kemudian buka preferensinya.
+
+```bash
+gnome-extensions enable calio@satheoooo
+gnome-extensions prefs calio@satheoooo
+```
+
+Untuk menonaktifkan Calio dan mengeluarkannya dari direktori ekstensi, jalankan perintah berikut. Skrip menyimpan cadangan berkas dan mempertahankan preferensi.
+
+```bash
+gnome-extensions disable calio@satheoooo
+make uninstall
+```
+
+Reset preferensi tersedia secara terpisah melalui `bash scripts/uninstall.sh --reset`.
+
+## Pengembangan
+
+| Perintah | Kegunaan |
+| --- | --- |
+| `make help` | Menampilkan seluruh perintah |
+| `make doctor` | Memeriksa versi GNOME dan alat pengembangan |
+| `make test` | Menjalankan uji perhitungan dan siklus hidup di GJS |
+| `make check` | Memvalidasi sintaks, impor, metadata, skema dan aset |
+| `make dev` | Membuka sesi GNOME uji dalam jendela terpisah |
+| `make smoke` | Menjalankan uji integrasi dengan monitor virtual |
+| `make logs` | Membaca log sesi uji |
+| `make benchmark` | Mengukur CPU dan RSS dalam satu sesi Shell |
+| `make package` | Membuat `dist/calio@satheoooo.shell-extension.zip` |
+
+```text
+extension/     Kode GJS, komponen, widget, layanan, skema dan aset
+scripts/       Pemeriksaan, pengujian, pengemasan dan instalasi
+tests/         Uji unit dan integrasi GNOME Shell
+docs/          Desain, arsitektur, panduan dan hasil pengukuran
+```
+
+### Verifikasi dan performa
+
+Catatan pengujian v0.1.0 mencakup **21 uji unit**, pembukaan sembilan tab, input virtual, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel.
+
+Pengukuran pada 28 Desember 2026 mencatat perubahan RSS terhadap baseline sebesar **+1,75 MiB saat diam** dan **+5,28 MiB pada tab Sistem dengan blur**. Arsip runtime berukuran **43.331 byte**. Angka berasal dari sampel singkat di Shell virtual. Pembacaan tersebut mencakup alokasi Shell, driver dan cache, sehingga belum menetapkan biaya memori Calio secara terpisah atau kestabilan jangka panjang.
+
+Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa](docs/PERFORMANCE.md) dan [catatan QA](docs/QA.md).
+
+## Batasan dan privasi
+
+- Dukungan saat ini terbatas pada GNOME 50 dan penempatan di monitor utama. Calio memakai beberapa API privat Shell yang perlu ditinjau saat versi GNOME berubah.
+- Kalender membaca agenda pada rentang yang sudah dimuat GNOME. Timer bertahan saat berganti tab, tetapi berhenti saat ekstensi dinonaktifkan. Perubahan jam sistem dapat memengaruhi sisa waktu.
+- MPRIS memerlukan pemutar pada bus sesi yang sama. Sesi pengujian terpisah memiliki bus sendiri.
+- Sampul lokal mendukung PNG, JPEG dan WebP dengan batas sumber 2 MiB. Saat Musik dibuka, sampul dapat diminta melalui HTTPS dari `i.scdn.co`, `i.ytimg.com`, `i1.ytimg.com` atau `lh3.googleusercontent.com` sesuai metadata pemutar.
+- Calio tidak menyimpan isi notifikasi ke disk. Integrasi notifikasi mengikuti sesi Shell dan kondisi penguncian.
+- Instalasi pada desktop utama, pemutar nyata, multi-monitor, suspend dan penggunaan harian masih memerlukan verifikasi. Lihat rincian skenario pada [QA](docs/QA.md).
+
+## Dokumentasi
+
+| Panduan | Isi |
+| --- | --- |
+| [Pengujian](docs/TESTING.md) | Tutorial pemula, checklist dan pemulihan desktop |
+| [Pemecahan masalah](docs/TROUBLESHOOTING.md) | Dependensi, sesi uji, sensor dan media |
+| [Pengembangan](docs/DEVELOPMENT.md) | Arsitektur, kepemilikan sumber daya dan penambahan widget |
+| [Desain](docs/DESIGN.md) | Maskot, warna, material kaca dan gerak |
+| [Lingkungan](docs/ENVIRONMENT.md) | Konteks perangkat serta versi saat pengujian |
+| [Riwayat perubahan](CHANGELOG.md) | Perubahan tiap versi |
+
+## Kontribusi
+
+Laporan bug dan pull request diterima melalui [GitHub](https://github.com/satheoooo/calio). Untuk laporan bug, sertakan versi GNOME, distribusi, jenis sesi, langkah reproduksi dan log yang relevan. Hapus isi notifikasi, nama jaringan dan informasi pribadi sebelum membagikannya.
+
+Sebelum mengirim perubahan, jalankan `make test check`. Untuk perubahan perilaku Shell, jalankan juga `make smoke` dan catat skenario yang diverifikasi.
+
+## Lisensi
+
+Calio tersedia di bawah [GNU General Public License v3.0 atau versi berikutnya](LICENSE).

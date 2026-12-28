@@ -1,0 +1,62 @@
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import {Scope} from '../../extension/core/scope.js';
+import {Alerts, Timer, batteryState, capacity, cpuSample, cpuUsage, expression, high, mediaInfo, memory,
+    monthGrid, ordered, speed, temperature, traffic, duration} from '../../extension/core/model.js';
+let count = 0;
+function test(name, condition) {
+    if (!condition) throw new Error(name);
+    print('✓ '+name);
+    count++;
+}
+const a = cpuSample('cpu  10 0 10 50 10 0 0 0 0 0');
+const b = cpuSample('cpu  15 0 15 75 15 0 0 0 8 0');
+test('CPU delta tanpa menghitung guest dua kali',cpuUsage(a,b) === 25);
+test('CPU awal dan reset',cpuUsage(null,a) === null && cpuUsage(b,a) === null);
+const mem = memory('MemTotal: 100 kB\nMemAvailable:  40 kB\nSwapTotal: 20 kB\nSwapFree: 10 kB');
+test('RAM dan swap',mem.ram.used === 61440 && mem.swap.pct === 50 && memory('').ram === null);
+test('Kapasitas penyimpanan',capacity(100,30).used === 70 && !capacity(0,0) && !capacity(50,60));
+const data = (bytes,iface,now) => traffic('  '+iface+': '+bytes+' 0 0 0 0 0 0 0 10 0',iface,now);
+const first = data(100,'eth0',2), second = data(320,'eth0',4);
+test('Kecepatan memakai waktu nyata',speed(first,second).down === 110 && speed(first,second).up === 0);
+test('VPN, loopback, putus, reset penghitung',!speed(first,data(400,'tun0',5)) && !data(10,'lo',2) &&
+    !speed(null,first) && !speed(first,data(1,'eth0',5)));
+test('Baterai dan perangkat tanpa baterai',batteryState({Type:2,IsPresent:true,Percentage:30,State:1}).charging &&
+    !batteryState({IsPresent:false}) && !batteryState(null));
+test('Sensor hilang bukan nol',temperature('51000') === 51 && temperature(null) === null && temperature('') === null &&
+    temperature('n/a') === null);
+const timer = new Timer(m => m === 'focus' ? 1500 : 300);
+timer.toggle(1200);
+test('Timer melampaui waktu setelah suspend',timer.remaining(2000000) === 0);
+timer.toggle(1450);
+timer.toggle(3000);
+test('Jeda dan lanjut dengan sisa milidetik',timer.remaining(3200) === 1499550);
+timer.next();
+test('Jeda singkat',timer.mode === 'short' && duration(timer.left/1000) === '05:00');
+for (let i=0;i<6;i++) timer.next();
+test('Jeda panjang setelah empat sesi',timer.mode === 'long');
+test('Kabisat dan abad',monthGrid(2024,1,1).includes(29) && !monthGrid(2100,1,1).includes(29));
+test('Pergantian tahun dan awal pekan',monthGrid(2022,12,0)[0] === 1 && monthGrid(2023,0,1)[6] === 1);
+test('Prioritas wajah',expression({hot:true,focus:true}) === 'hot' && expression({playing:true}) === 'listening' &&
+    expression({sleep:true}) === 'sleeping' && expression({}) === 'normal');
+test('Histeresis',high(82,85,true) && !high(82,85,false) && !high(null,85,true));
+const queue = new Alerts();
+queue.push('wifi','wifi',1,0);
+queue.push('wifi','wifi',1,1);
+queue.push('focus','selesai',4,1);
+test('Antrean, duplikasi dan kedaluwarsa',queue.take(5).key === 'focus' && queue.items.length === 1 && !queue.take(13000));
+test('Urutan tab aman',ordered(['x','music','music'],['settings','home']).join(',') === 'music,system,network,battery,calendar,focus,notifications,settings');
+test('Metadata kosong dan pemutar berhenti',!mediaInfo({Metadata:{}}) && !mediaInfo({PlaybackStatus:'Stopped',Metadata:{x:true}}) && !mediaInfo(null));
+const settings = new Gio.Settings({schema_id:'org.gnome.shell.extensions.calio'});
+const width = settings.settings_schema.get_key('width');
+test('Batas skema',width.range_check(new GLib.Variant('i',456)) && !width.range_check(new GLib.Variant('i',0)));
+const scope = new Scope();
+let changed = 0;
+scope.on(settings,'changed::width',() => changed++);
+settings.set_int('width',400);
+scope.after('timer',100,() => changed++);
+scope.destroy();
+scope.destroy();
+settings.reset('width');
+test('Pembersihan idempoten',changed === 1 && scope.cancel.is_cancelled() && !scope.sources.size);
+print(count+' uji lulus.');

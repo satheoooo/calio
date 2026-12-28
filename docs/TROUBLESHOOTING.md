@@ -1,0 +1,21 @@
+# Jika terjadi masalah
+
+|Gejala|Langkah aman|
+|---|---|
+|Perintah tidak ada|Jalankan `make doctor`. Di Ubuntu, lihat paket melalui `apt show mutter-dev-bin`. Pasang paket yang memang diperlukan hanya setelah meninjau perubahan.|
+|Versi ditolak|Target saat ini hanya GNOME 50. Periksa `gnome-shell --version`. Jangan mematikan validasi versi.|
+|Helper devkit tidak ditemukan|Shell bisa mengenal --devkit meskipun helper terpisah belum terpasang. Gunakan `make smoke`. Untuk jendela interaktif Ubuntu, paket mutter-dev-bin menyediakan Development Kit.|
+|Sesi uji tidak mulai|Gunakan terminal Wayland biasa. Pastikan `echo "$XDG_SESSION_TYPE"` menampilkan wayland. Sandbox dapat melarang pembuatan soket D-Bus. Di X11 gunakan VM GNOME 50 Wayland atau akun uji terpisah.|
+|Calio tidak terlihat|Keluar dari Overview. Periksa aktivasi di terminal yang benar dengan `gnome-extensions info calio@satheoooo`. Di sesi uji periksa HOME sementara. Di desktop utama instalasi pertama mungkin memerlukan masuk ulang secara manual.|
+|Jam ganda atau kontras buruk|Periksa ekstensi jam, User Themes, Monitor, Blur My Shell atau pengubah panel. Coba matikan kaca bilah atas dari preferensi Calio, atau pilih Solid.|
+|Blur tidak terlihat|Periksa mode hemat, preset, radius, dan pengaturan blur per area. Latar polos tidak menonjolkan efek. Coba jendela terang dan gelap. Gunakan Solid bila efek mengganggu.|
+|Musik kosong|Pemutar harus berada pada bus D-Bus yang sama. Pemutar desktop utama tidak berbagi bus dengan sesi uji. Jalankan `busctl --user list \| grep org.mpris.MediaPlayer2` pada sesi yang benar. Peramban dapat membatasi metadata dan seek.|
+|Sensor kosong|Tanda pisah berarti data belum tersedia. CPU dan jaringan perlu dua sampel. Periksa ketersediaan /sys/class/hwmon, GPU AMD, UPower dan NetworkManager. Jangan mengubah izin perangkat.|
+|Agenda tidak tersedia|Calio hanya membaca rentang yang sudah dimuat jam GNOME. Buka kalender GNOME untuk melihat rentang lain.|
+|Peringatan PipeWire atau portal saat smoke|Sesi sementara tidak berbagi server audio utama. Periksa baris CALIO FAIL, JS ERROR, Calio/cleanup dan kode keluar. Peringatan layanan sesi dapat muncul saat jendela ditutup.|
+
+## Memulihkan panel
+
+Tutup jendela uji atau tekan Ctrl+C di terminal peluncur. Bila Calio dipasang dengan sengaja pada desktop utama, gunakan terminal utama dan jalankan `gnome-extensions disable calio@satheoooo`. Jika perlu, simpan pekerjaan dan masuk kembali secara normal. Kemudian jalankan `make uninstall` dari proyek untuk memindahkan salinan terverifikasi ke cadangan. Jangan menghentikan proses Shell. Bila desktop sulit diakses, masuk dari akun pemulihan atau konsol teks, verifikasi UUID di metadata.json dan pindahkan hanya folder calio@satheoooo keluar dari direktori ekstensi sebelum masuk kembali.
+
+Sertakan versi GNOME, langkah terpendek untuk mengulang masalah dan baris galat yang relevan dari `make logs`. Hilangkan nama jaringan, lokasi berkas pribadi dan isi notifikasi sebelum berbagi.

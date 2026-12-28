@@ -1,0 +1,9 @@
+/dist/
+/extension/schemas/gschemas.compiled
+*.log
+__pycache__/
+/.aws/
+/.codex/
+.env
+.env.*
+!.env.example

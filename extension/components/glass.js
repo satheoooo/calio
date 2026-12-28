@@ -1,0 +1,68 @@
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {clamp} from '../core/model.js';
+import {paint, ink} from './drawing.js';
+
+export function glass(app, actor, mode) {
+    const preset = app.str('material');
+    const solid = preset === 'Solid' || preset === 'Performance';
+    const bias = preset === 'Crystal' ? -.14 : preset === 'Dark Glass' ? .17 : 0;
+    const alpha = solid ? 1 : clamp(1-app.int('transparency')/100+bias, .36, .96);
+    const base = Math.round(17+(78-app.int('darkness'))*.45);
+    const rgba = k => 'rgba(' + [base,base+1,base+7,k.toFixed(2)].join(',') + ')';
+    const border = 'rgba(255,255,255,'+app.int('border')/100+')';
+    const radius = mode === 'panel' ? 0 : mode === 'idle' ? 15 : app.int('corner');
+    const light = app.bool('decoration') && !app.low ? app.int('reflection')/100 : 0;
+    if (mode !== 'desktop') {
+        actor.style = (actor.style ? actor.style.replace(/;?\s*$/, ';') : '') + 'background-color:'+rgba(alpha)+';border-radius: 0 0 '+radius+'px '+radius+
+            'px; border:1px solid '+border+';border-top-width:0;'+(mode === 'panel' ? 'border-left-width:0;border-right-width:0;' : '')+
+            'box-shadow: inset 0 1px 2px rgba(255,255,255,'+light+');';
+    }
+    const blur = app.int('blur') * (app.bool('reduce-blur') ? .5 : 1);
+    const allowed = app.bool((mode === 'idle' ? 'island' : mode)+'-blur');
+    if (allowed && !app.low && !solid && blur > 0 && Shell.BlurEffect) {
+        try {
+            const effect = new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND,
+                radius: Math.round(blur * app.island.scale), brightness: 1});
+            actor.add_effect_with_name('calio-blur', effect);
+        } catch (e) { console.debug('Calio/blur',e.message); }
+    }
+    return alpha;
+}
+
+export function shoulder(right, alpha) {
+    return paint(14,16,(c,w,h) => {
+        if (right) { c.translate(w,0); c.scale(-1,1); }
+        ink(c,'111218',alpha);
+        c.moveTo(0,0); c.lineTo(w,0); c.lineTo(w,h);
+        c.curveTo(w,h*.35,w*.65,0,0,0); c.fill();
+    });
+}
+
+export function panelGlass(app, scope) {
+    if (app.bool('panel')) {
+        const panel = Main.panel;
+        const original = panel.style;
+        glass(app,panel,'panel');
+        const applied = panel.style;
+        panel.add_style_class_name('calio-panel');
+        scope.cleanup.push(() => {
+            panel.remove_style_class_name('calio-panel');
+            if (panel.style === applied) panel.style = original;
+            else if (panel.style) panel.style = panel.style.replace(applied,original ?? '');
+            panel.remove_effect_by_name('calio-blur');
+        });
+    }
+    if (app.bool('desktop-blur') && !app.low) {
+        const bg = new St.Widget({visible: false});
+        const m = Main.layoutManager.primaryMonitor;
+        bg.set_position(m.x,m.y);
+        bg.set_size(m.width,m.height);
+        Main.layoutManager.addChrome(bg,{});
+        Main.uiGroup.set_child_below_sibling(bg,Main.layoutManager.panelBox);
+        glass(app,bg,'desktop');
+        scope.desktop = bg;
+        scope.cleanup.push(() => bg.destroy());
+    }
+}
