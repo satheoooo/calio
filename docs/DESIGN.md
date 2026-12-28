@@ -1,5 +1,12 @@
 # Desain Calio
 
+## Tata letak dan tindakan
+
+- **Dahulukan kolom horizontal ketika isi panel padat.** Dengan ruang yang cukup, pengguna bisa membaca informasi yang berkaitan berdampingan tanpa mengecilkan huruf.
+  <!-- 2026-12-29: "utamakan tampilannya horizontal aja kalo emang keramean. pastikan mudah dibaca dan font nya jelas" -->
+- **Gunakan ikon untuk tindakan yang jelas, lengkap dengan nama aksesibel dan tooltip.** Teks di panel tetap ringkas dan fungsi tombol bisa dikenali lewat penunjuk atau pembaca layar.
+  <!-- 2026-12-29: "jangan terlalu banyak teks, kalo bisa kasih ICON" -->
+
 ## Satu wajah sebagai titik perhatian
 
 Saat tertutup, notch hitam bersudut bawah membulat menempatkan maskot putih 24 px di tengah, sampul 18 px dan judul musik di kiri, serta indikator pemutaran hingga 80 px di kanan. Judul panjang dipotong dengan elipsis. Lebar isi maksimum 256 px ditambah bantalan dan bahu, menyusut pada monitor sempit; tinggi notch 28 px. Indikator adalah animasi dekoratif status pemutaran, bukan pengukur amplitudo audio. Geraknya berhenti saat jeda, pengurangan gerak atau mode hemat. Menu tanggal GNOME dipindahkan sementara ke ujung kanan panel; tanggal dan jam lokal Calio menggantikan label jam di dalam menu yang sama. Kalender, notifikasi serta indikator sistem tetap berfungsi. Posisi, urutan dan visibilitas semula dipulihkan saat disable. Saat dibuka, island tetap memakai ukuran tampilan penuh sesuai preferensi, di tengah tepi atas monitor utama. Tombol maskot ada di kiri, sematan di kanan. Baris ikon tidak berpindah saat tab berubah.
@@ -13,16 +20,17 @@ Saat tertutup, notch hitam bersudut bawah membulat menempatkan maskot putih 24 p
 |Baterai|Isi sesuai persentase, petir, daun atau kilau|
 |Tanggal|Kalender dengan lingkaran hari ini dan tanda agenda|
 |Stopwatch|Fokus dengan cincin sisa waktu|
+|Papan klip|Clipboard dengan pratinjau horizontal, filter jenis dan pencarian|
 |Lonceng|Notifikasi, bulan saat kosong|
 |Penggeser|Pengaturan cepat dan akses ke jendela preferensi|
 
-Ikon adalah jalur SVG asli 24 × 24, garis 1,85, ujung bulat, ditampilkan sekitar 18 px. Label aksesibel dan tooltip melengkapi gambar. Layar sempit mengubah tab terakhir menjadi menu tambahan. Pengaturan selalu tersedia.
+Ikon navigasi memakai SVG asli 24 × 24 dengan ujung bulat, ditampilkan pada 18 atau 21 px. Tombol tindakan memakai ikon simbolik GNOME. Layar sempit mengubah tab terakhir menjadi menu tambahan. Pengaturan selalu tersedia.
 
 ## Bentuk, warna dan gerak
 
 Wajah memakai bidang 100 × 104, telinga tumpul, pipi membulat, dua mata kapsul 12 × 26 terpisah 32 satuan. Pusat mata bergeser maksimal 8 satuan. Cairo menggambar kepala, kedua mata, tanda tidur, petir, keringat dan not musik tanpa berkas raster. Mata menutup acak sekitar 3–7 detik dengan sesekali kedipan ganda. Nilai awal prioritas mengikuti panas, RAM, baterai lemah, tidur, fokus, pengisian, musik dan penunjuk dekat. Perayaan dan kejutan bersifat sementara. Ambang pelepasan berbeda dari ambang masuk.
 
-Warna dasar #111218, teks #FFFFFF dan #D4D4E1. Aksen mint #A7F3D0, lavender #C4B5FD, biru #93C5FD, persik #FDBA9A, kuning #FDE68A. Peringatan #FBBF24 dan suhu tinggi #FCA5A5 didampingi teks. Font sistem dengan ukuran 12, 13, 17, 23 dan 39 px. Jarak pokok 4, 8, 12, 16 dan 20 px. Radius tombol 12 px dan panel 28 px. Lebar bawaan 456 px. Tata letak mengacu pada faktor skala St dan tinggi monitor.
+Warna dasar #111218, teks #FFFFFF dan #E1E5EB. Aksen mint #A7F3D0, lavender #C4B5FD, biru #93C5FD, persik #FDBA9A, kuning #FDE68A. Peringatan #FBBF24 dan suhu tinggi #FCA5A5 didampingi teks. Font sistem 14 px untuk isi, 13 px untuk keterangan, 15 px untuk salinan, 18 px untuk judul dan 39 px untuk timer. Lebar bawaan 840 px dapat diubah dari 320 hingga 1040 px. Mulai 760 px, header menampilkan tanggal dan jam. Panel seperti Sistem, Kalender dan Fokus memakai dua kolom. Pada ukuran sempit, bagian tersebut tersusun vertikal.
 
 Animasi Clutter menggunakan ease-out cubic. Hover 175 ms, buka 320 ms dari titik atas tengah, jeda keluar 300 ms, tutup 240 ms, pergantian isi 190 ms, indikator 180 ms, ikon 120 ms dan tooltip setelah 400 ms. Skala horizontal dan vertikal mengubah siluet saat membuka. Tinggi konten mengikuti tab. Gunakan pengaturan kurangi gerakan atau matikan animasi GNOME untuk transisi instan.
 
@@ -38,6 +46,6 @@ Grafik CPU dan RAM berbagi lebar yang sama. Beban tiap CPU logis dihitung dari d
 
 ## Musik
 
-Baris lirik sebelumnya dan berikutnya berwarna redup, sementara baris aktif berwarna mint. Lirik tanpa waktu tampil sebagai teks yang dapat digulir di kolom lirik.
+Sampel 16 × 16 dari sampul yang sudah dimuat menentukan warna gradasi kaca gelap. Warna jenuh diberi bobot lebih besar. Lagu tanpa sampul dan tab lain memakai material dasar. Pada pemutar lebar, sampul dan informasi lagu berada di kiri, progres dan kontrol di kanan.
 
-Pemutar Musik menyusun sampul dan informasi lagu berdampingan, dengan progres dan kontrol di bawahnya. Tombol Karaoke membuka dua kolom selebar maksimum 900 px, dibatasi ruang monitor: pemutar di kiri dan lirik di kanan. Kolom lirik memiliki gulir tersendiri untuk teks panjang. Tombol Kembali, perpindahan tab dan penutupan island mengembalikan lebar preferensi. Mode Karaoke tidak mengubah persetujuan lirik daring.
+Karaoke menempatkan pemutar di kiri dan lirik di kanan. Lebarnya 960 px atau mengikuti pilihan pengguna jika lebih lebar, dibatasi ruang monitor. Baris aktif berwarna putih tebal 22 px. Lirik tanpa waktu dapat digulir. Tombol Kembali, perpindahan tab dan penutupan panel memulihkan lebar pilihan. Mode Karaoke tidak mengubah persetujuan lirik daring.

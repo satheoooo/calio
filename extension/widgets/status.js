@@ -2,7 +2,7 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import {bytes, percent, duration} from '../core/model.js';
-import {box, button, label, centered, icon, move} from '../components/ui.js';
+import {box, button, label, centered, columns, icon, move, symbol} from '../components/ui.js';
 import {graph, mascot, picture, paint, ink, round} from '../components/drawing.js';
 
 export function events(app, from, to) {
@@ -15,13 +15,16 @@ export function events(app, from, to) {
 export function home(app, body, scope) {
     const {t,locale} = app.lang;
     const title = label('','calio-title'), date = label('','calio-sub');
-    body.add_child(box(false,'calio-hero',mascot(app,scope,68,'home'),box(true,'calio-tight',title,date)));
+    const hero = box(false,'calio-hero',mascot(app,scope,app.island.wide ? 84 : 68,'home'),
+        box(true,'calio-row',title,date));
+    const shortcuts = box(true,'calio-tight');
+    columns(body,app.island.wide,hero,shortcuts);
     const links = {};
-    for (const key of ['system','music','focus','calendar']) {
+    for (const key of ['system','battery','music','focus','calendar']) {
         if (!app.island.tabs.includes(key)) continue;
         const l = label('','',true);
         const b = button(app.island.names(key),() => app.island.select(key),
-            box(false,'calio-row',icon(app,key,16),l,label('›','calio-sub')),'calio-link');
+            box(false,'calio-row',icon(app,key,19),l),'calio-link');
         b.child.x_expand = true;
         b.hide();
         links[key] = (text = '') => {
@@ -29,16 +32,19 @@ export function home(app, body, scope) {
             l.text = text;
             b.accessible_name = app.island.names(key)+' '+text;
         };
-        body.add_child(b);
+        shortcuts.add_child(b);
     }
     const render = () => {
         const d = new Date(), h = d.getHours(), m = app.monitor;
         title.text = h < 5 ? t('Masih lembur?','Still up?') : h < 11 ? t('Selamat pagi.', 'Good morning.') :
             h < 15 ? t('Selamat siang.', 'Good afternoon.') : h < 19 ? t('Selamat sore.', 'Good evening.') :
                 t('Yuk, istirahat sebentar.', 'Time for a little break.');
-        date.text = d.toLocaleString(locale,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+        date.text = d.toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
         links.system?.('CPU  '+percent(m.cpu)+'     RAM  '+percent(m.ram?.pct)+(m.temp != null ? '     '+Math.round(m.temp)+' °C' : ''));
         const song = app.media.info;
+        const battery = m.battery;
+        links.battery?.(battery ? percent(battery.pct)+(battery.charging ? t('   Mengisi daya','   Charging') :
+            battery.time ? '   '+elapsed(battery.time,t) : '   '+t('Baterai','Battery')) : '');
         links.music?.(song ? [song.title,song.artist].filter(Boolean).join(' · ') : '');
         links.focus?.(app.timer.deadline !== null ? t('Sisa waktu  ','Remaining  ')+duration(Math.ceil(app.timer.remaining(Date.now())/1000)) :
             (app.timer.left < app.timer.total ? t('Lanjutkan timer','Resume timer') : t('Timer fokus','Focus timer'))+'  '+duration(Math.ceil(app.timer.left/1000)));
@@ -59,7 +65,7 @@ function coreGrid(app,body) {
     const heading = label('','calio-sub');
     const grid = box(true,'calio-row',heading);
     body.add_child(grid);
-    const columns = app.int('width') < 400 ? 3 : 4;
+    const columns = app.island.width < 400 || (app.island.wide && app.island.width < 840) ? 3 : 4;
     const cells = [];
     return cores => {
         grid.visible = !!cores.length;
@@ -108,13 +114,15 @@ function coreGrid(app,body) {
 
 export function system(app,body) {
     const {t} = app.lang, m = app.monitor;
+    const usage = box(true,'calio-section'), devices = box(true,'calio-section');
+    columns(body,app.island.wide,usage,devices);
     const processor = label('','calio-heading');
     processor.clutter_text.line_wrap = true;
     processor.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-    body.add_child(processor);
+    usage.add_child(processor);
     const charts = box(false,'calio-charts');
     charts.layout_manager.homogeneous = true;
-    body.add_child(charts);
+    usage.add_child(charts);
     const metrics = ['cpu','ram'].map((kind,i) => {
         const value = label('','calio-metric'), color = i ? 'C4B5FD' : 'A7F3D0';
         const chart = graph(() => [m[kind+'Line']],[color],100);
@@ -128,11 +136,10 @@ export function system(app,body) {
             chart.queue_repaint();
         };
     });
-    const cores = coreGrid(app,body);
+    const cores = coreGrid(app,usage);
     const temp = label('','',true), gpu = label(), uptime = label('','calio-sub');
     const thermo = picture('temp',26,() => m.temp);
-    body.add_child(box(false,'calio-tight',thermo,temp,gpu));
-    body.add_child(new St.Widget({style_class:'calio-rule'}));
+    usage.add_child(box(false,'calio-tight',thermo,temp,gpu));
     const capacity = (name,kind,color) => {
         const amount = label('','calio-sub',true), available = label('','calio-sub',true), value = label();
         available.x_align = Clutter.ActorAlign.END;
@@ -143,10 +150,11 @@ export function system(app,body) {
                 round(c,i*w/32,0,w/32-2,h,2); c.fill();
             }
         });
-        const title = box(false,'calio-row',kind === 'disk' ? picture('disk',24) : null,
+        const title = box(false,'calio-row',kind === 'disk' ? picture('disk',24) :
+            kind === 'ram' ? picture('ram',22) : symbol('view-refresh',17),
             label(name,'calio-heading',true),value);
         const section = box(true,'calio-tight',title,bar,box(false,'calio-row',amount,available));
-        body.add_child(section);
+        devices.add_child(section);
         return () => {
             const data = m[kind];
             section.visible = kind !== 'swap' || !!data;
@@ -158,7 +166,8 @@ export function system(app,body) {
     };
     const ram = capacity('RAM','ram','C4B5FD'), swap = capacity('Swap','swap','FDBA9A');
     const storage = capacity(t('Penyimpanan  /','Storage  /'),'disk','93C5FD');
-    body.add_child(uptime);
+    const since = box(false,'calio-row',symbol('preferences-system-time',17),uptime);
+    devices.add_child(since);
     return key => {
         if (key === 'disk' || key === 'init') storage();
         if (key === 'heat' || key === 'init') {
@@ -178,8 +187,8 @@ export function system(app,body) {
         swap();
         gpu.visible = m.gpu != null;
         gpu.text = 'GPU  '+percent(m.gpu);
-        uptime.visible = Number.isFinite(m.uptime);
-        if (uptime.visible) uptime.text = t('Sistem aktif selama ','Uptime  ')+elapsed(m.uptime,t);
+        since.visible = Number.isFinite(m.uptime);
+        if (since.visible) uptime.text = t('Aktif  ','Uptime  ')+elapsed(m.uptime,t);
     };
 }
 
@@ -203,7 +212,10 @@ export function network(app,body) {
     const chart = graph(() => [m.downLine,m.upLine],['A7F3D0','93C5FD']);
     const session = label('','calio-sub');
     const vpn = label('','calio-sub');
-    const online = box(true,'calio-row',box(false,'calio-row',name,signal),vpn,rates,chart,session);
+    const online = box(true,'calio-row');
+    const peak = label('','calio-sub');
+    columns(online,app.island.wide,box(true,'calio-row',box(false,'calio-row',icon(app,'network',20),name,signal),vpn,rates),
+        box(true,'calio-row',peak,chart,session));
     body.add_child(offline);
     body.add_child(online);
     return key => {
@@ -224,6 +236,8 @@ export function network(app,body) {
         }
         session.text = t('Total sejak dipantau  ','Total since monitoring began  ')+
             bytes(m.totals ? m.totals.down+m.totals.up : null);
+        peak.text = m.downLine.length ? t('Puncak  ','Peak  ')+bytes(Math.max(...m.downLine,...m.upLine))+'/s' :
+            t('Mengukur kecepatan…','Measuring speed…');
         vpn.visible = !!m.net.vpn;
         vpn.text = 'VPN  '+(m.net.vpn ?? '');
         chart.queue_repaint();
@@ -236,20 +250,27 @@ export function battery(app,body,scope) {
     const pic = picture('battery',92,() => ({...m.battery,low:app.flags.low,saving:m.profile === 'power-saver'}));
     const info = box(true,'calio-tight',charge,status);
     info.x_expand = true;
-    body.add_child(box(false,'calio-hero',pic,info,mascot(app,scope,48,'battery')));
+    const main = box(true,'calio-row',box(false,'calio-hero',pic,info,mascot(app,scope,48,'battery')));
+    const details = box(true,'calio-section');
+    columns(body,app.island.wide,main,details);
     const time = label();
-    body.add_child(time);
-    const detail = title => {
+    main.add_child(time);
+    const detail = (title,glyph) => {
         const text = label();
-        body.add_child(box(false,'calio-row',label(title,'calio-sub',true),text));
+        details.add_child(box(false,'calio-row',glyph,label(title,'calio-sub',true),text));
         return text;
     };
-    const health = detail(t('Kesehatan baterai','Battery health')), power = detail(t('Daya','Power'));
-    const profile = detail(t('Profil daya','Power profile'));
+    const health = detail(t('Kesehatan','Health'),icon(app,'system'));
+    const energy = detail(t('Energi','Energy'),symbol('battery'));
+    const power = detail(t('Daya','Power'),icon(app,'battery'));
+    const profile = detail(t('Profil daya','Power profile'),icon(app,'settings'));
     return key => {
         if (key !== 'battery' && key !== 'init') return;
         const b = m.battery;
         pic.visible = charge.visible = health.get_parent().visible = power.get_parent().visible = !!b;
+        const device = m.displayBattery;
+        energy.get_parent().visible = !!b && device?.EnergyFull > 0 && Number.isFinite(device.Energy);
+        if (energy.get_parent().visible) energy.text = device.Energy.toFixed(1)+' / '+device.EnergyFull.toFixed(1)+' Wh';
         time.visible = !!b?.time && b.time > 0;
         profile.text = ({'power-saver':t('Hemat daya','Power saver'),balanced:t('Seimbang','Balanced'),
             performance:t('Performa','Performance')})[m.profile] ?? m.profile ?? '—';

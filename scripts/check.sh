@@ -21,7 +21,7 @@ for path in base.rglob('*.js'):
     for banned in ('spawn_command_line','load_contents(null)','setInterval(', 'setTimeout('):
         assert banned not in text, (path,banned)
 main=(base/'extension.js').read_text()
-for name in ('enable()', 'disable()', 'scope?.destroy()', 'island?.destroy()', 'monitor?.destroy()', 'media?.destroy()'):
+for name in ('enable()', 'disable()', 'scope?.destroy()', 'island?.destroy()', 'monitor?.destroy()', 'media?.destroy()', 'clipboard?.destroy()'):
     assert name in main, name
 PY
 echo 'Sintaks, impor, aset, skema, metadata, daftar paket dan pemeriksaan statis siklus hidup lulus.'

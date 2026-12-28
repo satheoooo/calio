@@ -2,6 +2,10 @@
 
 ## Belum dirilis
 
+- Clipboard mencatat salinan baru di RAM secara otomatis. Tab ini memiliki pencarian, filter, sematan, salin ulang dan pilihan untuk menghapus serta mematikan riwayat.
+- Panel selebar 840 px memakai dua kolom saat ruang cukup. Tombol ikon dilengkapi petunjuk dan nama aksesibel. Kalender menampilkan agenda di samping tanggal dan Fokus menampilkan sesi berikutnya.
+- Kaca Musik mengikuti warna sampul. Album dan tahun tampil saat tersedia. Karaoke menyediakan kolom lirik di sebelah pemutar.
+
 - Memperbaiki kotak gelap yang tertinggal saat menyorot tanggal, menekan tombol, atau memperbarui grafik dan timer. Uji GNOME memeriksa warna latar saat blur aktif.
 - Tab Sistem menampilkan model prosesor, beban per CPU logis, serta persentase dan ruang tersedia pada RAM, swap dan penyimpanan.
 - Menambah rincian transfer dan daya, tanggal agenda, pintasan Beranda, penanda mode Fokus dan status pengaturan. Judul lagu panjang dan isi notifikasi dapat memakai beberapa baris.

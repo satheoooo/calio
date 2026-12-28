@@ -54,13 +54,13 @@ make test
 make check
 ```
 
-Jika sukses, hasil unit menyebut jumlah uji lulus. Berikutnya jalankan pengujian Shell dengan monitor virtual. Tunggu sekitar setengah menit. Tidak ada jendela kedua pada langkah ini. Uji membuat salinan sementara dan bus privat lalu menutup Shell uji sendiri.
+Jika sukses, hasil unit menyebut jumlah uji lulus. Berikutnya jalankan pengujian Shell dengan monitor virtual. Tunggu sekitar satu menit. Tidak ada jendela kedua pada langkah ini. Uji membuat salinan sementara dan bus privat lalu menutup Shell uji sendiri.
 
 ```bash
 make smoke
 ```
 
-Cari `CALIO INPUT PASS`, `CALIO BACKDROP PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS`. Buka folder `dist/` untuk melihat hasil dari GNOME uji. Pemeriksaan latar menggunakan bidang biru polos agar perbedaan warna kecil dapat diukur.
+Cari `CALIO INPUT PASS`, `CALIO BACKDROP PASS`, `CALIO CLIPBOARD PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS`. Buka folder `dist/` untuk melihat hasil dari GNOME uji. Pemeriksaan latar menggunakan bidang biru polos agar perbedaan warna kecil dapat diukur.
 
 ![Calio saat tertutup](screens/idle.png)
 
@@ -110,7 +110,7 @@ Untuk X11, gunakan mesin virtual atau akun uji terpisah dengan sesi GNOME 50 Way
 - [ ] **Panel** · Periksa notch hitam dan maskot di tengah, serta satu tanggal dan jam di kanan. Klik jam untuk membuka kalender GNOME. Arahkan penunjuk dekat wajah. Mata mengikutinya dan sesekali berkedip. Periksa saat diam serta saat gerakan dikurangi.
 - [ ] **Navigasi** · Lewati pulau dengan cepat lalu diam sebentar di atasnya. Pindah ke isi. Keluar, sematkan lewat kepala atau pin, lepaskan, klik di luar dan tekan Escape. Uji gulir, Tab, Shift+Tab, panah dan tooltip.
 - [ ] **Beranda** · Cocokkan waktu. Klik ringkasan Sistem, Fokus dan lagu aktif bila ada.
-- [ ] **Musik** · Buka pemutar yang mendukung MPRIS di dalam sesi uji. Periksa Spotify, Firefox, Chromium atau VLC secara terpisah, lalu dua sekaligus. Jeda, lanjut, ganti lagu, uji seek, pilih pemutar dan tutup. Tanpa sampul akan muncul ikon. Tanpa sumber posisi, kontrol seek tidak boleh menawarkan angka palsu.
+- [ ] **Musik** · Buka pemutar yang mendukung MPRIS di dalam sesi uji. Periksa Spotify, Firefox, Chromium atau VLC secara terpisah, lalu dua sekaligus. Jeda, lanjut, ganti lagu, uji seek, pilih pemutar dan tutup. Bandingkan dua sampul dengan warna berbeda. Tanpa sampul muncul piringan dan kaca kembali ke warna dasar. Periksa juga warna setelah berpindah tab.
 - [ ] **Lirik dan Karaoke** · Di tab Musik, tekan **Karaoke**. Periksa sampul dan informasi di kiri, lirik di kanan serta batas layar pada monitor sempit. Aktifkan Lirik setelah membaca informasi pengiriman metadata ke LRCLIB. Periksa baris aktif, jeda, lanjut, seek dan pergantian lagu. Coba **Versi lain**, gulir teks tanpa waktu, lagu instrumental, koneksi terputus dan lagu tanpa hasil. Gulir pada lirik panjang tidak boleh mengganti tab. Tekan **Kembali** atau pindah tab; lebar harus kembali semula. Matikan Lirik dan pastikan panel lirik menghilang. Katalog penyedia dan metadata menentukan ketersediaan.
 - [ ] **Artefak kaca** · Geser penunjuk melintasi beberapa tanggal, klik tanggal dan pindahkan penunjuk keluar dari kotak tanggal. Lihat latar di sekitar grafik saat nilainya berubah. Nyalakan timer dan perhatikan keempat sudut cincin. Pastikan tidak ada bekas persegi. Ulangi dengan jendela terang dan gelap di belakang Calio pada Glass, Crystal dan Solid.
 - [ ] **Sistem** · Tunggu dua sampel. Bandingkan RAM dengan `free -h` serta penyimpanan dengan `df -h /`. Cocokkan ID CPU logis dengan `/proc/stat` dan tren CPU dengan Monitor Sistem. Jika ada lebih dari 16 CPU logis, panel menampilkan 12 yang tersibuk. Periksa tanda pisah saat belum ada hasil, serta menu tab tambahan pada lebar 320 px.
@@ -118,6 +118,7 @@ Untuk X11, gunakan mesin virtual atau akun uji terpisah dengan sesi GNOME 50 Way
 - [ ] **Baterai** · Cocokkan persentase dan kondisi saat mencolokkan atau melepas pengisi daya secara normal. Periksa ekspresi, profil daya dan peringatan. Coba juga perangkat tanpa baterai bila tersedia.
 - [ ] **Kalender** · Pindah Desember ke Januari, coba Februari 2024 dan tombol hari ini. Lihat agenda bila ada, lalu buka kalender GNOME.
 - [ ] **Fokus** · Pilih durasi singkat, mulai, jeda, lanjut, pindah tab, lihat jam ringkas, atur ulang dan lewati. Coba bangun dari suspend hanya saat memang dijadwalkan. Periksa pemberitahuan akhir.
+- [ ] **Clipboard** · Riwayat otomatis aktif di RAM. Gunakan data buatan saja. Salin catatan, tautan, gambar dan berkas. Coba cari dan filter, pilih **Berkas**, lalu klik pratinjau dan tempel di aplikasi uji. Sematkan satu item dan bersihkan sisanya. Matikan riwayat melalui **Widget → Clipboard**. Saat diaktifkan lagi, riwayat harus kosong.
 - [ ] **Notifikasi** · Gunakan pesan percobaan di sesi uji. Periksa jumlah, tutup satu, hapus semua pesan yang bisa dihapus, hidupkan lalu matikan Jangan Ganggu. Periksa privasi sesudah mengunci dan membuka sesi uji jika didukung.
 - [ ] **Pengaturan** · Pilih lima preset bergantian. Periksa blur atas, island dan latar, transparansi, warna, sudut, mode hemat serta kedua bahasa. Ubah urutan, sembunyikan satu tab, perkecil lebar sampai menu tambahan terlihat. Buka kembali preferensi untuk menguji penyimpanan di sesi yang sama.
 - [ ] **Peringatan** · Periksa perubahan volume, kecerahan dan tangkapan layar hanya jika tersedia. Peringatan menunggu saat panel sedang dipakai. Jangan mengubah perangkat keras utama semata-mata untuk tes.

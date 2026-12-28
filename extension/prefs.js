@@ -54,6 +54,7 @@ export default class CalioPreferences extends ExtensionPreferences {
         const widgets = page(t('Widget','Widgets'),'view-grid-symbolic');
         options(widgets,t('Navigasi','Navigation'),'start');
         options(widgets,t('Musik','Music'),'lyrics-online');
+        options(widgets,'Clipboard','clipboard-history');
         const order = new Adw.PreferencesGroup({title:t('Urutan dan visibilitas','Order and visibility')});
         widgets.add(order);
         const rows = [];

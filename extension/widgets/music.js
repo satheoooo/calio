@@ -1,20 +1,23 @@
 import {monotonic} from '../core/scope.js';
 import St from 'gi://St';
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 import {clamp, duration} from '../core/model.js';
-import {box, button, centered, icon, label, move, stack, center, redrawGlass} from '../components/ui.js';
+import {action, box, button, centered, icon, label, move, stack, center, redrawGlass, symbol} from '../components/ui.js';
+import {musicGlass} from '../components/glass.js';
 import {mascot, picture} from '../components/drawing.js';
 import {lyricIndex} from '../core/lyrics.js';
 
 export function music(app,body,scope) {
     const {t} = app.lang, media = app.media, island = app.island;
-    const vinyl = picture('vinyl',88);
+    const size = island.wide ? 108 : 82;
+    const vinyl = picture('vinyl',size);
     vinyl.set_pivot_point(.5,.5);
-    const cover = new St.Icon({icon_size:88,style_class:'calio-cover',y_align:center,x_align:center});
+    const cover = new St.Icon({icon_size:size,style_class:'calio-cover',y_align:center,x_align:center});
     const album = centered(stack(vinyl,cover));
-    const title = label('','calio-title'), artist = label('','calio-sub'), release = label('','calio-sub');
+    const title = label('','calio-title'), artist = label(), release = label('','calio-sub');
     title.clutter_text.line_wrap = true;
     title.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
     title.style = 'max-height:44px;';
@@ -30,25 +33,30 @@ export function music(app,body,scope) {
         media.selected = list[(list.indexOf(media.current)+1)%list.length].name;
         media.choose();
     });
-    const transport = (name,symbol,action) => button(name,() => media.call(action),
-        new St.Icon({icon_name:'media-playback-'+symbol+'-symbolic',icon_size:18}));
-    const prev = transport(t('Sebelumnya','Previous'),'start','Previous');
-    prev.child.icon_name = 'media-skip-backward-symbolic';
-    const play = transport(t('Putar','Play'),'start','PlayPause');
-    const next = transport(t('Berikutnya','Next'),'start','Next');
-    next.child.icon_name = 'media-skip-forward-symbolic';
+    const prev = action(app,t('Sebelumnya','Previous'),'media-skip-backward',() => media.call('Previous'));
+    const play = action(app,t('Putar','Play'),'media-playback-start',() => media.call('PlayPause'),'calio-play');
+    const next = action(app,t('Berikutnya','Next'),'media-skip-forward',() => media.call('Next'));
     const slider = new Slider(0);
+    slider.style = 'color:white;-barlevel-active-background-color:white;-barlevel-background-color:rgba(255,255,255,0.25);';
     slider.accessible_name = t('Posisi lagu','Track position');
     const position = label('—','calio-sub'), end = label('—','calio-sub');
     const progress = box(false,'calio-row',position,slider,end);
-    const controls = box(true,'calio-music-controls',box(false,'calio-music-track',album,text),progress,
-        box(false,'calio-music-transport',prev,play,next,bars));
+    const track = box(false,'calio-music-track',album,text);
+    track.x_expand = true;
+    track.y_align = center;
+    text.y_align = center;
     let karaoke = false;
+    const karaokeName = label('Karaoke');
+    const karaokeIcon = symbol('audio-input-microphone',16);
     const karaokeButton = button('Karaoke',() => {
         karaoke = !karaoke;
         layout();
-    });
-    const musicSide = box(true,'calio-music-side',controls,box(false,'calio-row',karaokeButton,player));
+    },box(false,'calio-tight',karaokeIcon,karaokeName));
+    const actions = box(false,'calio-row',karaokeButton,player);
+    const playback = box(true,'calio-music-controls',progress,
+        centered(box(false,'calio-music-transport',prev,play,next,bars)),centered(actions));
+    playback.x_expand = true;
+    const musicSide = box(true,'calio-music-side',track,playback);
     musicSide.x_expand = true;
     body.add_child(empty);
     const lyrics = media.lyrics;
@@ -77,13 +85,20 @@ export function music(app,body,scope) {
         style_class:'calio-karaoke-scroll',style:'max-height:320px;',x_expand:true});
     const columns = box(false,'calio-music-columns',musicSide,lyricScroll);
     body.add_child(columns);
-    scope.cleanup.push(() => island.resize());
+    scope.cleanup.push(() => {
+        musicGlass(island,null);
+        island.resize();
+    });
     function layout() {
-        const width = island.resize(karaoke ? 900 : app.int('width'));
-        musicSide.style = karaoke ? 'width:'+Math.min(320,Math.floor((width-72)*.42))+'px;' : '';
+        const width = island.resize(karaoke ? Math.max(960,island.width) : island.width);
+        const sideBySide = island.wide && !karaoke;
+        musicSide.orientation = sideBySide ? Clutter.Orientation.HORIZONTAL : Clutter.Orientation.VERTICAL;
+        musicSide.layout_manager.homogeneous = sideBySide;
+        musicSide.style = karaoke ? 'width:'+Math.min(352,Math.floor((width-72)*.42))+'px;' : '';
         musicSide.x_expand = !karaoke;
         lyricScroll.visible = karaoke;
-        karaokeButton.child.text = karaoke ? t('Kembali','Back') : 'Karaoke';
+        karaokeName.text = karaoke ? t('Kembali','Back') : 'Karaoke';
+        karaokeIcon.icon_name = karaoke ? 'go-previous-symbolic' : 'audio-input-microphone-symbolic';
         karaokeButton.accessible_name = karaoke ? t('Kembali ke pemutar','Back to player') : 'Karaoke';
         lyricPanel.style = 'background-color:transparent;padding:0;';
         lyricCurrent.style = karaoke ? 'font-size:22px;' : '';
@@ -169,7 +184,8 @@ export function music(app,body,scope) {
     }
     const art = () => {
         cover.gicon = media.art ?? fallback;
-        cover.style = media.tint ? 'background-color:'+media.tint+';' : '';
+        musicGlass(island,media.info ? media.tint : null);
+        cover.visible = !!media.art;
         vinyl.visible = !media.art;
     };
     layout();
@@ -180,7 +196,7 @@ export function music(app,body,scope) {
         if (!['init','media'].includes(key)) return;
         const p = media.current, data = p?.info;
         empty.visible = !data;
-        controls.visible = !!data;
+        track.visible = progress.visible = prev.get_parent().visible = !!data;
         columns.visible = !!data || media.list.length > 1;
         karaokeButton.visible = !!data;
         player.visible = !!p;
@@ -193,6 +209,7 @@ export function music(app,body,scope) {
         scope.stop('spin');
         scope.stop('time');
         if (!data) {
+            musicGlass(island,null);
             if (karaoke) { karaoke = false; layout(); }
             cover.gicon = fallback;
             title.text = artist.text = release.text = '';
@@ -200,8 +217,8 @@ export function music(app,body,scope) {
         }
         title.text = data.title || t('Tanpa judul','Untitled');
         artist.text = data.artist || t('Artis tidak diketahui','Unknown artist');
-        release.text = data.album ?? '';
-        release.visible = !!data.album;
+        release.text = [data.album,data.year].filter(Boolean).join(' · ');
+        release.visible = !!release.text;
         media.loadArt(data.art);
         art();
         const {CanControl,CanSeek,CanGoNext,CanGoPrevious,CanPause,CanPlay} = p.props;

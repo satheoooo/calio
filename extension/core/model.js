@@ -1,7 +1,8 @@
 export const tabs = {
     home: ['Beranda', 'Home'], music: ['Musik', 'Music'], system: ['Sistem', 'System'],
     network: ['Jaringan', 'Network'], battery: ['Baterai', 'Battery'], calendar: ['Kalender', 'Calendar'],
-    focus: ['Fokus', 'Focus'], notifications: ['Notifikasi', 'Notifications'], settings: ['Pengaturan', 'Settings'],
+    focus: ['Fokus', 'Focus'], clipboard: ['Clipboard', 'Clipboard'],
+    notifications: ['Notifikasi', 'Notifications'], settings: ['Pengaturan', 'Settings'],
 };
 export const accents = {Mint: '#A7F3D0', Lavender: '#C4B5FD', Sky: '#93C5FD', Peach: '#FDBA9A', Sun: '#FDE68A'};
 export const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
@@ -139,10 +140,30 @@ export class Timer {
         this.reset();
     }
 }
+// Group nearby colours so that a vivid area survives a mostly neutral cover.
+export function coverColor(pixels,channels) {
+    const buckets = new Map();
+    for (let i=0;i<pixels.length;i+=channels) {
+        if (channels === 4 && pixels[i+3] < 128) continue;
+        const [r,g,b] = [pixels[i],pixels[i+1],pixels[i+2]];
+        const key = (r>>6)*16 + (g>>6)*4 + (b>>6);
+        const bucket = buckets.get(key) ?? {sum:[0,0,0],n:0,weight:0};
+        bucket.n++;
+        bucket.sum[0]+=r;
+        bucket.sum[1]+=g;
+        bucket.sum[2]+=b;
+        bucket.weight += 24+Math.max(r,g,b)-Math.min(r,g,b);
+        buckets.set(key,bucket);
+    }
+    const top = [...buckets.values()].sort((a,b) => b.weight-a.weight)[0];
+    return top ? top.sum.map(value => Math.round(value/top.n)) : null;
+}
+
 export function mediaInfo(properties) {
     const meta = properties?.Metadata;
     if (!meta || !Object.keys(meta).length || properties.PlaybackStatus === 'Stopped') return null;
     return {title: meta['xesam:title'], artist: meta['xesam:artist']?.join?.(', '),
         album: meta['xesam:album'], art: meta['mpris:artUrl'], id: meta['mpris:trackid'],
+        year: meta['xesam:contentCreated']?.match?.(/^\d{4}/)?.[0],
         length: meta['mpris:length'], playing: properties.PlaybackStatus === 'Playing'};
 }

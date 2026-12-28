@@ -3,7 +3,7 @@ import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
 import GdkPixbuf from 'gi://GdkPixbuf';
 import {Scope, monotonic} from '../core/scope.js';
-import {mediaInfo} from '../core/model.js';
+import {coverColor, mediaInfo} from '../core/model.js';
 import {proxy, properties} from './monitor.js';
 import {Lyrics} from './lyrics.js';
 
@@ -148,8 +148,8 @@ export class Media extends Scope {
                             const pix = GdkPixbuf.Pixbuf.new_from_stream_finish(result);
                             const [ok, png] = pix.save_to_bufferv('png', [], []);
                             if (ok) this.art = new Gio.BytesIcon({bytes: new GLib.Bytes(png)});
-                            const rgb = pix.scale_simple(1, 1, GdkPixbuf.InterpType.BILINEAR).get_pixels();
-                            this.tint = 'rgba(' + [...rgb.slice(0, 3)].join(',') + ',0.38)';
+                            const sample = pix.scale_simple(16,16,GdkPixbuf.InterpType.BILINEAR);
+                            if (ok) this.tint = coverColor(sample.get_pixels(),sample.n_channels);
                             this.app.update('art');
                         } catch { /* Sampul bersifat opsional. */ }
                         scope.destroy();

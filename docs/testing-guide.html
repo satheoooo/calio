@@ -30,7 +30,7 @@ footer{padding:26px 0 52px;color:#c6c6d1}#status{position:fixed;bottom:16px;righ
 <div class="hero"><svg viewBox="0 0 118 120" aria-label="Wajah Calio" role="img"><g transform="translate(9 8)">
 <path fill="#fff" d="M4 55C1 34 2 0 17 0C28 0 33 15 36 24Q50 20 64 24C67 15 72 0 83 0C98 0 99 34 96 55C112 96 78 104 50 104C22 104 -12 96 4 55"/>
 <path stroke="#181925" stroke-width="12" stroke-linecap="round" d="M34 57v14M66 57v14"/></g></svg>
-<div><h1>Uji Calio di GNOME</h1><p>Coba sembilan fitur di desktop terpisah. Pilih sendiri kapan ingin memasang ke desktop utama.</p></div></div>
+<div><h1>Uji Calio di GNOME</h1><p>Coba sepuluh tab di desktop terpisah. Riwayat Clipboard aktif otomatis di RAM. Gunakan salinan buatan selama pengujian.</p></div></div>
 <aside>Target Linux dengan GNOME Shell 50. Jalankan perintah make sebagai pengguna biasa di terminal dari folder proyek. Gunakan terminal dan editor pilihan Anda.</aside>
 <h2>1. Buka proyek</h2>
 <p>Buka terminal, unduh sumber ke direktori pilihan Anda, lalu masuk ke hasil clone. Jika sudah memiliki salinan proyek, masuk ke folder yang berisi Makefile.</p>
@@ -59,7 +59,7 @@ gnome-extensions prefs calio@satheoooo</code></div>
 <h2>4. Periksa setiap fitur</h2>
 <p>Arahkan penunjuk ke wajah di tengah panel. Gunakan ikon di atas untuk berpindah fitur. Centang setelah hasilnya sesuai. Kemajuan disimpan di peramban ini jika penyimpanan lokal diizinkan.</p>
 <div class="checkhead"><strong id="score" aria-live="polite"></strong><button id="reset">Kosongkan centang</button></div>
-<progress value="0" max="12"></progress>
+<progress value="0" max="13"></progress>
 <div id="items"></div>
 </section>
 <section>
@@ -90,9 +90,10 @@ make uninstall</code></div></details>
 </main><div role="status" id="status"></div>
 <script>
 const icons = {"pin": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M8 3H16M9 3V9L5 13V15H19V13L15 9V3M12 15V22\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "network": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M2 8Q12-1 22 8M5 12Q12 5 19 12M8 15.5Q12 12 16 15.5M11.5 19H12.5\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "music": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M10 16V6L20 3V14M10 16a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M10 10 20 7\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "home": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M3 10 12 3 21 10V19Q21 21 19 21H15V14H9V21H5Q3 21 3 19Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "calendar": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M5 5H19Q21 5 21 7V18Q21 21 18 21H6Q3 21 3 18V7Q3 5 5 5ZM3 10H21M8 3V7M16 3V7M8 14H9M14 14H15M8 17H9\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "settings": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M3 7H8M14 7H21M3 17H12M18 17H21M14 7A3 3 0 1 1 8 7 3 3 0 1 1 14 7M18 17A3 3 0 1 1 12 17 3 3 0 1 1 18 17\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "battery": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M8 6H4Q2 6 2 8V16Q2 18 4 18H7M15 6H17Q19 6 19 8V16Q19 18 17 18H14M22 10V14M12 5 8 13H13L10 19\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "focus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M9 3H15M12 3V6M18 8 20 6M12 10V14L15 15M20 14A8 8 0 1 1 4 14 8 8 0 1 1 20 14\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "notifications": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M10 20Q12 23 14 20M5 11Q5 4 12 4T19 11Q19 15 21 17H3Q5 15 5 11M12 2V4\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "system": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><path d=\"M2 13H6L9 4 14 20 17 10 19 13H22\" fill=\"none\" stroke=\"white\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"};
+icons.clipboard = '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M8 5H6Q4 5 4 7V19Q4 21 6 21H18Q20 21 20 19V7Q20 5 18 5H16M9 3H15Q16 3 16 4V7H8V4Q8 3 9 3ZM8 12H16M8 16H13" stroke="white" stroke-width="1.85" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const tests = [
 ['home','Beranda','Cocokkan tanggal dan sapaan. Klik ringkasan Sistem.'],
-['music','Musik dan Karaoke','Coba jeda, ganti lagu, seek dan pilih pemutar. Tekan Karaoke untuk kontrol di kiri dan lirik di kanan. Aktifkan Lirik setelah membaca informasi metadata ke LRCLIB; periksa baris aktif, Versi lain dan gulir teks tanpa waktu. Tekan Kembali untuk memulihkan ukuran.'],
+['music','Musik dan Karaoke','Coba jeda, seek dan pilih pemutar. Ganti lagu untuk memeriksa warna kaca sesuai sampul. Tekan Karaoke untuk kontrol di kiri dan lirik di kanan. Aktifkan Lirik setelah membaca informasi metadata ke LRCLIB. Periksa baris aktif, Versi lain dan gulir teks tanpa waktu. Tekan Kembali untuk memulihkan ukuran.'],
 ['system','Sistem','Amati CPU, RAM, swap, suhu, GPU dan kapasitas penyimpanan.'],
 ['network','Jaringan','Bandingkan arah panah, laju dan pemakaian saat terhubung atau putus.'],
 ['battery','Baterai','Cocokkan isi baterai, pengisian dan profil daya dengan GNOME.'],
@@ -102,7 +103,8 @@ const tests = [
 ['settings','Pengaturan','Ubah bahasa, preset, efek, urutan dan visibilitas tab. Buka kembali preferensi.'],
 ['pin','Interaksi','Coba hover cepat, pin, klik luar, gulir, panah dan Escape.'],
 ['home','Maskot','Mata mengikuti penunjuk dan berkedip. Coba gerak terbatas.'],
-['system','Ketahanan','Ulangi buka-tutup, uji latar terang dan gelap, lalu periksa pemulihan panel.']
+['system','Ketahanan','Ulangi buka-tutup, uji latar terang dan gelap, lalu periksa pemulihan panel.'],
+['clipboard','Clipboard','Salin contoh teks, tautan, gambar dan berkas. Coba filter, cari, salin ulang dan sematkan. Bersihkan item lain. Matikan riwayat di Widget → Clipboard dan pastikan sematan juga hilang.']
 ];
 const score=document.querySelector('#score'), bar=document.querySelector('progress');
 let saved=[];

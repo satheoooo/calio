@@ -13,7 +13,7 @@ schema = 'schemas/' + meta['settings-schema'] + '.gschema.xml'
 assert ET.parse(base/schema).find('schema').get('id') == meta['settings-schema']
 files = {base/name for name in ['metadata.json','stylesheet.css','extension.js','prefs.js',schema]}
 files.update(base.glob('assets/icons/*.svg'))
-for icon in 'home music system network battery calendar focus notifications settings pin'.split():
+for icon in 'home music system network battery calendar focus clipboard notifications settings pin'.split():
     ET.parse(base/f'assets/icons/{icon}.svg')
 pending = [base/'extension.js', base/'prefs.js']
 seen = set()

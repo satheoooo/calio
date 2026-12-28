@@ -35,6 +35,26 @@ export function icon(app, name, size = 18) {
     return new St.Icon({gicon: new Gio.FileIcon({file: app.dir.resolve_relative_path('assets/icons/' + name + '.svg')}),
         icon_size: size, y_align: center});
 }
+export function symbol(name, size = 18) {
+    return new St.Icon({icon_name:name+'-symbolic',icon_size:size,y_align:center});
+}
+export function action(app,title,name,fn,style = 'calio-action') {
+    const b = button(title,fn,symbol(name),style);
+    app.island.tooltip(b);
+    return b;
+}
+export function columns(body,wide,left,right) {
+    if (wide) {
+        const row = box(false,'calio-columns',left,right);
+        row.layout_manager.homogeneous = true;
+        left.x_expand = right.x_expand = true;
+        left.y_align = right.y_align = center;
+        body.add_child(row);
+    } else {
+        body.add_child(left);
+        body.add_child(right);
+    }
+}
 export function stack(...children) {
     const group = new St.Widget({layout_manager: new Clutter.BinLayout()});
     children.forEach(c => group.add_child(c));

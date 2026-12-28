@@ -16,8 +16,8 @@
       <summary>Aksen</summary><description>Accent</description>
     </key>
     <key name="width" type="i">
-      <default>456</default>
-      <range min="320" max="480"/>
+      <default>840</default>
+      <range min="320" max="1040"/>
       <summary>Lebar panel (px)</summary><description>Island width (px)</description>
     </key>
     <key name="corner" type="i">
@@ -74,6 +74,10 @@
       <default>false</default>
 
       <summary>Tampilkan detik</summary><description>Show seconds</description>
+    </key>
+    <key name="clipboard-history" type="b">
+      <default>true</default>
+      <summary>Riwayat Clipboard di RAM</summary><description>Clipboard history in memory</description>
     </key>
     <key name="lyrics-online" type="b">
       <default>false</default>
@@ -142,7 +146,7 @@
     </key>
     <key name="start" type="s">
       <default>'last'</default>
-      <choices><choice value="last"/><choice value="home"/><choice value="music"/><choice value="system"/><choice value="network"/><choice value="battery"/><choice value="calendar"/><choice value="focus"/><choice value="notifications"/><choice value="settings"/></choices>
+      <choices><choice value="last"/><choice value="home"/><choice value="music"/><choice value="system"/><choice value="network"/><choice value="battery"/><choice value="calendar"/><choice value="focus"/><choice value="clipboard"/><choice value="notifications"/><choice value="settings"/></choices>
       <summary>Tab awal</summary><description>Initial tab</description>
     </key>
     <key name="low" type="b">
@@ -232,7 +236,7 @@
     </key>
     <key name="last" type="s">
       <default>'home'</default>
-      <choices><choice value="home"/><choice value="music"/><choice value="system"/><choice value="network"/><choice value="battery"/><choice value="calendar"/><choice value="focus"/><choice value="notifications"/><choice value="settings"/></choices>
+      <choices><choice value="home"/><choice value="music"/><choice value="system"/><choice value="network"/><choice value="battery"/><choice value="calendar"/><choice value="focus"/><choice value="clipboard"/><choice value="notifications"/><choice value="settings"/></choices>
       <summary>Terakhir</summary><description>Last</description>
     </key>
     <key name="cache-generation" type="i">
@@ -241,7 +245,7 @@
       <summary>Generasi cache</summary><description>Cache generation</description>
     </key>
     <key name="tabs" type="as">
-      <default>['home','music','system','network','battery','calendar','focus','notifications','settings']</default>
+      <default>['home','music','system','network','battery','calendar','focus','clipboard','notifications','settings']</default>
     </key>
     <key name="hidden" type="as"><default>[]</default></key>
   </schema>

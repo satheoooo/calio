@@ -1,3 +1,4 @@
+import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
@@ -24,9 +25,9 @@ function findActor(actor,test) {
 async function shot(name, height) {
     const file = Gio.File.new_for_path(GLib.getenv('CALIO_OUTPUT')+'/'+name+'.png');
     const stream = file.replace(null,false,Gio.FileCreateFlags.REPLACE_DESTINATION,null);
-    const full = ['idle','notch-music'].includes(name), wide = name.startsWith('karaoke');
-    try { await new Shell.Screenshot().screenshot_area(full ? 0 : wide ? 160 : 380,0,
-        full ? 1280 : wide ? 960 : 520,height,stream); }
+    const width = ['idle','notch-music'].includes(name) ? 1280 : name.startsWith('karaoke') ? 1024 :
+        name.startsWith('small-') ? 520 : 900;
+    try { await new Shell.Screenshot().screenshot_area((1280-width)/2,0,width,height,stream); }
     finally { stream.close(null); }
 }
 
@@ -35,9 +36,31 @@ function checkGlass(name,actor) {
     const [x,y] = actor.get_transformed_position().map(Math.round);
     const pic = GdkPixbuf.Pixbuf.new_from_file(GLib.getenv('CALIO_OUTPUT')+'/'+name+'.png');
     const data = pic.get_pixels();
-    const pixel = dx => (y+2)*pic.rowstride+(x+dx-380)*pic.n_channels;
+    const pixel = dx => (y+2)*pic.rowstride+(x+dx-(1280-pic.width)/2)*pic.n_channels;
     for (let channel=0;channel<3;channel++)
         check(Math.abs(data[pixel(2)+channel]-data[pixel(-8)+channel]) <= 3,'Warna latar '+name);
+}
+
+function cover(warm) {
+    const file = Gio.File.new_for_path(GLib.getenv('CALIO_OUTPUT')+(warm ? '/sunset.png' : '/sea.png'));
+    const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32,144,144);
+    const pen = new Cairo.Context(surface);
+    pen.setSourceRGB(...(warm ? [.84,.28,.16] : [.07,.54,.55]));
+    pen.paint();
+    pen.setSourceRGB(1,.86,.62);
+    pen.arc(94,52,26,0,2*Math.PI);
+    pen.fill();
+    for (let i=0;i<3;i++) {
+        pen.setSourceRGBA(.02,.06,.22,.33);
+        pen.moveTo(0,80+i*17);
+        pen.curveTo(56,34+i*34,96,112+i*8,144,68+i*19);
+        pen.lineTo(144,144);
+        pen.lineTo(0,144);
+        pen.fill();
+    }
+    pen.$dispose();
+    surface.writeToPNG(file.get_path());
+    return file;
 }
 
 // Hanya pada bus sesi uji, tanpa pemutaran audio.
@@ -50,13 +73,13 @@ function fixture(title = 'Uji MPRIS') {
     const xml = '<node><interface name="'+iface+'">'+Object.entries(props).map(([key,type]) =>
         '<property name="'+key+'" type="'+type+'" access="read"/>').join('')+
         '<method name="PlayPause"/><method name="SetPosition"><arg direction="in" type="o"/><arg direction="in" type="x"/></method></interface></node>';
-    const file = Gio.File.new_for_path(GLib.getenv('CALIO_OUTPUT')+'/idle.png');
     const state = {CanControl:true,CanPlay:true,CanPause:true,CanSeek:true,CanGoNext:false,CanGoPrevious:true,
         Position:9000000,PlaybackStatus:'Playing',Metadata:{
             'xesam:title':new GLib.Variant('s',title),
-            ...(GLib.getenv('CALIO_TEST') === 'smoke' ? {'mpris:artUrl':new GLib.Variant('s',file.get_uri())} : {}),
+            ...(GLib.getenv('CALIO_TEST') === 'smoke' ? {'mpris:artUrl':new GLib.Variant('s',cover(true).get_uri())} : {}),
             'xesam:artist':new GLib.Variant('as',['Calio']),
-            'xesam:album':new GLib.Variant('s','Album uji Calio'),
+            'xesam:album':new GLib.Variant('s','Pasang Surut'),
+            'xesam:contentCreated':new GLib.Variant('s','2026-12-01'),
             'mpris:trackid':new GLib.Variant('o','/test/1'),
             'mpris:length':new GLib.Variant('x',180000000)},
         PlayPause() {
@@ -67,12 +90,18 @@ function fixture(title = 'Uji MPRIS') {
     const service = Gio.DBusExportedObject.wrapJSObject(xml,state);
     service.export(Gio.DBus.session,path);
     const owner = Gio.bus_own_name_on_connection(Gio.DBus.session,name,Gio.BusNameOwnerFlags.NONE,null,null);
-    return () => { Gio.bus_unown_name(owner); service.unexport(); };
+    const stop = () => { Gio.bus_unown_name(owner); service.unexport(); };
+    stop.change = (name,file) => {
+        state.Metadata['xesam:title'] = new GLib.Variant('s',name);
+        state.Metadata['mpris:artUrl'] = new GLib.Variant('s',file?.get_uri() ?? '');
+        service.emit_property_changed('Metadata',new GLib.Variant('a{sv}',state.Metadata));
+    };
+    return stop;
 }
 
 async function cycles(app) {
     for (let i=0;i<50;i++) {
-        app.island.open(true,app.island.tabs[i%9]);
+        app.island.open(true,app.island.tabs[i%app.island.tabs.length]);
         app.island.togglePin();
         app.island.close(true);
         await pause(25);
@@ -172,14 +201,14 @@ async function interactions(app) {
         }
         island.select('focus');
         await pause(400);
-        const start = island.body.get_child_at_index(2).get_child_at_index(1);
+        const start = findActor(island.body,a => a.accessible_name === 'Mulai');
         start.emit('clicked',1);
         await pause(1200);
         const deadline = app.timer.deadline;
-        island.body.get_first_child().get_first_child().emit('clicked',1);
+        findActor(island.body,a => a instanceof St.Button && a.accessible_name === 'Fokus').emit('clicked',1);
         check(deadline && deadline === app.timer.deadline,'Mode aktif tidak mereset timer');
         await shot('focus-running',Math.round(island.popup.height)+18);
-        checkGlass('focus-running',island.body.get_child_at_index(1).get_first_child());
+        checkGlass('focus-running',findActor(island.body,a => a.has_style_class_name?.('calio-focus-ring')));
         app.timer.reset();
         app.tick();
         console.log('CALIO BACKDROP PASS');
@@ -197,6 +226,104 @@ async function interactions(app) {
     check(!island.opened,'Klik luar');
     await pause(320);
     console.log('CALIO INPUT PASS');
+}
+
+async function clipboardChecks(app) {
+    check(GLib.getenv('CALIO_TEST') === 'smoke' && GLib.get_home_dir().startsWith('/tmp/calio.'),'Sesi tidak terisolasi');
+    const cb = St.Clipboard.get_default(), type = St.ClipboardType.CLIPBOARD;
+    const history = app.clipboard;
+    const actor = test => findActor(app.island.body,test);
+    const hit = name => {
+        const b = actor(a => a instanceof St.Button && a.mapped && a.accessible_name?.startsWith(name));
+        check(b?.reactive,'Tombol '+name);
+        b.emit('clicked',1);
+    };
+    const set = async (data,mime) => {
+        if (mime) cb.set_content(type,mime,new GLib.Bytes(data));
+        else cb.set_text(type,data);
+        await pause(220);
+    };
+    history.clear();
+    await set('a'.repeat(65537));
+    await set(new TextEncoder().encode('cut\nfile:///tmp/uji.txt'),'x-special/gnome-copied-files');
+    await set(new TextEncoder().encode('invalid'),'image/png');
+    check(!history.items.length,'Menolak salinan besar, potong berkas dan PNG palsu');
+    await set('Latihan hari Kamis pukul 16.00. Bawa gitar dan metronom.');
+    check(history.items[0]?.kind === 'text','Teks saat tab lain terbuka');
+    app.island.select('clipboard');
+    await pause(350);
+    check(app.str('last') !== 'clipboard','Riwayat tidak tampil otomatis saat hover');
+    hit('Sematkan item');
+    await set(new TextEncoder().encode('copy\nfile:///tmp/Partitur%20Piano.pdf'),'x-special/gnome-copied-files');
+    await set('Catatan lama');
+    await set('make test check package');
+    await set(GLib.file_get_contents(cover(false).get_path())[1],'image/png');
+    const link = 'https://example.org/musik';
+    await set(link);
+    await set(link);
+    check(history.items.length === 6 && history.items[0].pinned && history.items[2].preview,'Sematan, duplikat, gambar dan berkas');
+    await shot('clipboard',Math.round(app.island.popup.height)+18);
+    hit('Berikutnya');
+    check(actor(a => a.text === 'Catatan lama'),'Halaman berikutnya');
+    hit('Sebelumnya');
+    hit('Teks');
+    check(actor(a => a.text === '3 item di RAM'),'Filter teks');
+    hit('Lepas sematan');
+    check(!history.items.some(item => item.pinned),'Lepas sematan');
+    hit('Sematkan item');
+    hit('Berkas');
+    check(actor(a => a.text === 'Partitur Piano.pdf'),'Nama berkas');
+    hit('Salin kembali');
+    await pause(250);
+    check(history.items.length === 6 && history.items[1].kind === 'file','Salin kembali berkas');
+    hit('Clipboard');
+    hit('Gambar');
+    hit('Salin kembali');
+    await pause(250);
+    check(history.items.length === 6 && history.items[1].kind === 'image','Salin kembali PNG');
+    hit('Tautan');
+    await pause(120);
+    hit('Salin kembali');
+    await pause(200);
+    const value = await new Promise(resolve => cb.get_text(type,(_cb,text) => resolve(text)));
+    check(value === link && history.items.length === 6,'Salin kembali tautan');
+    hit('Semua');
+    hit('Cari');
+    const entry = actor(a => a instanceof St.Entry);
+    entry.text = 'METRONOM';
+    const keyboard = Clutter.get_default_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+    for (const state of [Clutter.KeyState.PRESSED,Clutter.KeyState.RELEASED])
+        keyboard.notify_keyval(GLib.get_monotonic_time(),Clutter.KEY_Left,state);
+    await pause(150);
+    check(app.island.tab === 'clipboard' && global.stage.get_key_focus() === entry.clutter_text,'Panah dalam kolom pencarian');
+    check(actor(a => a.text === '1 item di RAM') && !actor(a => a.text === link),'Pencarian Clipboard');
+    hit('Cari');
+    hit('Gambar');
+    hit('Hapus item');
+    check(!history.items.some(item => item.kind === 'image'),'Hapus satu gambar');
+    hit('Semua');
+    hit('Hapus yang tidak');
+    await pause(180);
+    const confirm = actor(a => a instanceof St.Button && a.child?.text?.startsWith?.('Hapus yang tidak'));
+    check(confirm?.mapped && history.items.length === 5,'Konfirmasi bersihkan');
+    confirm.emit('clicked',1);
+    check(history.items.length === 1 && history.items[0].pinned,'Bersihkan kecuali sematan');
+    hit('Matikan dan hapus');
+    await pause(160);
+    actor(a => a instanceof St.Button && a.child?.text?.startsWith?.('Matikan dan hapus')).emit('clicked',1);
+    await pause(350);
+    check(!app.clipboard && history.dead && !history.items.length,'Nonaktifkan dan lupakan riwayat');
+    hit('Aktifkan riwayat');
+    await pause(350);
+    check(app.clipboard?.items.length === 0,'Tidak mengimpor salinan lama');
+    await set('Sementara');
+    app.settings.set_strv('hidden',['clipboard']);
+    await pause(300);
+    check(!app.clipboard && !app.island.tabs.includes('clipboard'),'Sembunyikan dan hentikan riwayat');
+    app.settings.reset('hidden');
+    app.settings.reset('clipboard-history');
+    await pause(350);
+    console.log('CALIO CLIPBOARD PASS');
 }
 
 async function lyricChecks(app,title) {
@@ -287,11 +414,11 @@ async function lyricChecks(app,title) {
         check(lyrics.status === 'off' && !panel.visible && requests === before,'Mematikan lirik menghentikan akses daring');
         findActor(app.island.body,a => a.accessible_name === 'Kembali ke pemutar').emit('clicked',1);
         await pause(250);
-        check(app.island.popup.width <= 520 && !lyricScroll.visible,'Kembali ke ukuran pemutar biasa');
+        check(app.island.popup.width === 868 && !lyricScroll.visible,'Kembali ke ukuran pemutar biasa');
         findActor(app.island.body,a => a.accessible_name === 'Karaoke').emit('clicked',1);
         app.island.select('system');
         await pause(250);
-        check(app.island.popup.width <= 520,'Pergantian tab memulihkan lebar');
+        check(app.island.popup.width === 868 && app.island.surface.style === app.island.glassStyle,'Lebar dan warna awal dipulihkan');
         app.island.select('music');
         await pause(250);
         console.log('CALIO KARAOKE PASS');
@@ -340,18 +467,19 @@ async function smoke(app,enable) {
         await pause(key === 'network' ? 2450 : 550);
         const {width,height} = app.island.popup;
         console.log('CALIO SIZE',key,width,height);
-        check(width <= 520 && height <= 790,'Batas layar');
-        if (!['network','system'].includes(key)) await shot(key, Math.round(height)+18);
+        check(width <= 868 && height <= 790,'Batas layar');
+        if (!['network','system','clipboard'].includes(key)) await shot(key, Math.round(height)+18);
     }
+    await clipboardChecks(app);
     open('focus');
-    const focusChoices = app.island.body.get_first_child().get_children();
+    const focusChoices = findActor(app.island.body,a => a.has_style_class_name?.('calio-segments')).get_children();
     for (const i of [1,2,0,1,0]) focusChoices[i].emit('clicked',1);
     await pause(350);
     await shot('focus',Math.round(app.island.popup.height)+18);
-    check(app.island.body.get_n_children() === 4 && app.timer.mode === 'focus','Tombol fokus tidak menumpuk isi');
+    check(focusChoices.length === 3 && app.timer.mode === 'focus','Tombol fokus tidak menumpuk isi');
     console.log('CALIO GLASS PASS');
     open('calendar');
-    app.island.body.get_last_child().emit('clicked',1);
+    findActor(app.island.body,a => a.accessible_name === 'Buka kalender GNOME').emit('clicked',1);
     await pause(350);
     check(app.island.dateMenu.menu.isOpen,'Akses kalender asli');
     app.island.dateMenu.menu.close();
@@ -363,7 +491,7 @@ async function smoke(app,enable) {
     dnd.emit('clicked',1);
     check(conf.get_boolean('show-banners') !== banners,'Jangan Ganggu');
     dnd.emit('clicked',1);
-    Main.notify('Calio QA','Pesan percobaan yang panjang untuk memeriksa baris kedua notifikasi di dalam panel Calio.');
+    Main.notify('Calio QA','Pesan percobaan yang panjang untuk memeriksa baris kedua notifikasi di dalam panel Calio. '.repeat(2));
     await pause(300);
     const rows = app.island.body.get_last_child();
     const row = rows.get_children().find(r => r.get_child_at_index(1)?.get_first_child()?.text === 'Calio QA');
@@ -386,7 +514,15 @@ async function smoke(app,enable) {
     await pause(800);
     check(app.media.info?.title === title && app.media.position >= 9000000,'MPRIS posisi');
     check(app.media.art instanceof Gio.BytesIcon,'Dekode sampul lokal');
-    await lyricChecks(app,title);
+    const warm = app.island.surface.style;
+    check(app.media.tint[0] > app.media.tint[1] && warm.includes('background-gradient-end'),'Warna kaca mengikuti sampul');
+    stop.change('Ombak Pagi',null);
+    await pause(250);
+    check(!app.media.tint && app.island.surface.style === app.island.glassStyle,'Lagu tanpa sampul');
+    stop.change('Ombak Pagi',cover(false));
+    await pause(450);
+    check(app.media.tint[1] > app.media.tint[0] && app.island.surface.style !== warm,'Perubahan warna kaca');
+    await lyricChecks(app,'Ombak Pagi');
     app.media.call('PlayPause');
     await pause(300);
     check(!app.media.info.playing,'MPRIS jeda');
@@ -416,14 +552,18 @@ async function smoke(app,enable) {
     app.settings.set_string('language','en');
     app.settings.set_boolean('low',true);
     await pause(350);
+    St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD,'Long preview '.repeat(80));
+    await pause(200);
     open('home');
     check(!app.motion && app.lang.en && app.island.overflow && !Main.panel.get_effect('calio-blur'),'Preferensi');
     for (const key of app.island.tabs) {
         app.island.select(key);
         await pause(230);
         check(app.island.popup.width <= 350 && app.island.popup.height <= 790,'Ukuran kecil '+key);
-        if (['calendar','system','settings'].includes(key))
+        if (['calendar','system','settings','clipboard'].includes(key))
             await shot('small-'+key,Math.round(app.island.popup.height)+18);
+        if (key === 'clipboard')
+            check(findActor(app.island.body,a => a.text === '1 item in memory'),'Satu item pada panel kecil');
         if (key === 'system') {
             findActor(app.island.content,a => a.accessible_name === 'More tabs').emit('clicked',1);
             await pause(150);
@@ -434,8 +574,9 @@ async function smoke(app,enable) {
     for (const k of ['width','language','low','reduce-motion']) app.settings.reset(k);
     await pause(350);
     for (let i=0;i<3;i++) {
-        const old = app.scope;
+        const old = app.scope, history = app.clipboard;
         app.disable();
+        check(history.dead && !history.items.length,'Riwayat dihapus saat disable');
         console.log('CALIO RESTORE',JSON.stringify([old.dead,old.sources.size,clock.visible,initial.clock,Main.panel.style,initial.style,!!Main.panel.get_effect('calio-blur')]));
         check(old.dead && !old.sources.size && clock.visible === initial.clock &&
             Main.panel.style === initial.style && !Main.panel.get_effect('calio-blur') &&

@@ -31,6 +31,18 @@ export function glass(app, actor, mode) {
     return alpha;
 }
 
+export function musicGlass(island,rgb) {
+    let style = island.glassStyle;
+    if (rgb) {
+        const alpha = Math.max(.86,island.glassAlpha);
+        const level = Math.max(130,...rgb);
+        const tone = strength => 'rgba('+rgb.map(c => Math.round(10+strength*c/level)).join(',')+','+alpha+')';
+        style += 'background-gradient-direction:vertical;background-gradient-start:'+tone(24)+
+            ';background-gradient-end:'+tone(82)+';';
+    }
+    if (island.surface.style !== style) island.surface.style = style;
+}
+
 export function shoulder(right, alpha, color = '111218') {
     return paint(14,16,(c,w,h) => {
         if (right) { c.translate(w,0); c.scale(-1,1); }

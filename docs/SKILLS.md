@@ -18,13 +18,16 @@ Lokasi relatif pengguna mengikuti direktori home. Sumber diperiksa melalui metad
 
 Pencarian katalog mencakup GNOME Shell, GJS, Libadwaita, MPRIS, ilustrasi SVG dan performa Linux. Kandidat seperti yinxe/skills dan ahmed4g/gnome-shell-extensions-skill memiliki sedikit instalasi saat pencarian (9 dan 3). Kepercayaan sumber serta cakupan versi belum terbukti. Tidak ada unduhan skill eksternal atau perubahan paket sistem. Untuk desain, aksesibilitas, ilustrasi, optimasi, pengujian dan dokumentasi, katalog lokal sudah menyediakan pendekatan yang beririsan. Satu panduan lokal cukup untuk hal khusus GNOME. Jika daftar skill belum diperbarui, buka sesi agen baru. Semua skill berada di luar ZIP.
 
+## Revisi panel dan Clipboard
+
+Pada 29 Desember 2026, `ui-ux-pro-max` dan `antislop-ui` dipakai untuk meninjau ukuran teks, ikon, fokus dan keterbacaan. `impeccable` membantu menata panel sesuai konteks desktop. `learn-taste` mencatat dua preferensi yang disetujui di [pedoman desain](DESIGN.md). `ponytail:ponytail` mengarahkan pemakaian ulang komponen St dan API GNOME yang sudah tersedia.
+
 ## Kandidat lokal tambahan
 
 Panduan berikut terdeteksi di inventaris dan metadata sumber. Tidak dipasang ulang atau dimuat sebagai alur kerja tersendiri.
 
 |Skill|Repositori tercatat|Lokasi|Status dan fase potensial|
 |---|---|---|---|
-|ui-ux-pro-max|nextlevelbuilder/ui-ux-pro-max-skill|~/.agents/skills/ui-ux-pro-max|Sudah ada, hanya metadata · Desain dan aksesibilitas|
 |apple-design|dickwu/apple-design-skill|~/.agents/skills/apple-design|Sudah ada, hanya metadata · Material dan interaksi|
 |writing-plans|obra/superpowers|~/.agents/skills/writing-plans|Sudah ada, hanya metadata · Perencanaan teknis|
 |code-review|phuryn/pm-skills|~/.agents/skills/code-review|Sudah ada, hanya metadata · Peninjauan|

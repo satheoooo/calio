@@ -4,7 +4,7 @@ import Pango from 'gi://Pango';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {monthGrid, duration} from '../core/model.js';
 import {Scope} from '../core/scope.js';
-import {box, button, centered, icon, label, move, stack, center} from '../components/ui.js';
+import {action, box, button, centered, columns, icon, label, move, stack, center, symbol} from '../components/ui.js';
 import {mascot, picture} from '../components/drawing.js';
 import {events} from './status.js';
 
@@ -20,21 +20,20 @@ export function calendar(app,body,scope) {
         move(app,grid,180,{translation_x:0});
         show();
     };
-    const header = box(false,'calio-row',title,button(t('Sebelumnya','Previous'),() => turn(-1),label('‹')),
-        button(t('Hari ini','Today'),() => { date = new Date(); show(); }),button(t('Berikutnya','Next'),() => turn(1),label('›')));
+    const header = box(false,'calio-tight',title,action(app,t('Bulan lalu','Previous month'),'go-previous',() => turn(-1),'calio-mini'),
+        button(t('Hari ini','Today'),() => { date = new Date(); show(); }),action(app,t('Bulan depan','Next month'),'go-next',() => turn(1),'calio-mini'));
     const grid = box(true,'calio-tight');
     const selected = label('','calio-heading'), note = label('','calio-sub',true);
     note.clutter_text.line_wrap = true;
     note.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
     note.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-    const calm = mascot(app,scope,36,'calendar');
-    body.add_child(header);
-    body.add_child(grid);
-    body.add_child(box(false,'calio-row',calm,box(true,'calio-tight',selected,note)));
-    body.add_child(button(t('Buka kalender GNOME','Open GNOME calendar'),() => {
+    const calm = mascot(app,scope,app.island.wide ? 60 : 36,'calendar');
+    const open = button(t('Buka kalender GNOME','Open GNOME calendar'),() => {
         app.island.close(true);
         Main.panel.toggleCalendar();
-    }));
+    },box(false,'calio-row',icon(app,'calendar'),label(t('Kalender GNOME','GNOME calendar'))));
+    const agenda = box(true,'calio-section',box(false,'calio-row',calm,box(true,'calio-row',selected,note)),open);
+    columns(body,app.island.wide,box(true,'calio-row',header,grid),agenda);
     let today;
     function show() {
         today = new Date().toDateString();
@@ -81,7 +80,8 @@ export function focus(app,body,scope) {
     const title = label('','calio-title');
     const text = label('','calio-timer');
     const ring = picture('ring',170,() => timer.remaining(Date.now())/timer.total);
-    const start = button('',() => { timer.toggle(Date.now()); app.tick(); });
+    ring.style_class = 'calio-focus-ring';
+    const start = action(app,t('Mulai','Start'),'media-playback-start',() => { timer.toggle(Date.now()); app.tick(); },'calio-play');
     const change = (mode) => {
         timer.mode = mode;
         timer.reset();
@@ -90,18 +90,20 @@ export function focus(app,body,scope) {
     const modes = {focus:t('Fokus','Focus'), short:t('Singkat','Short'),long:t('Panjang','Long')};
     const choices = Object.entries(modes).map(([mode,name]) => button(name,() => {
         if (mode !== timer.mode) change(mode);
-    }));
-    body.add_child(centered(box(false,'calio-tight',...choices)));
-    body.add_child(centered(stack(ring,centered(box(true,'calio-tight',centered(mascot(app,scope,34,'timer')),centered(text),centered(title))))));
+    },null,'calio-segment'));
+    const clock = centered(stack(ring,centered(box(true,'calio-tight',centered(mascot(app,scope,34,'timer')),centered(text),centered(title)))));
+    const upcoming = label('','calio-sub');
     const adjust = by => {
         timer.total = timer.left = Math.min(180,Math.max(1, Math.round(timer.total/60000)+by))*60000;
         app.tick();
     };
-    const minus = button(t('Kurangi semenit','Subtract a minute'),() => adjust(-1),label('−'));
-    const plus = button(t('Tambah semenit','Add a minute'),() => adjust(1),label('+'));
-    body.add_child(centered(box(false,'calio-row',minus,start,plus)));
-    body.add_child(centered(box(false,'calio-row',button(t('Atur ulang','Reset'),() => change(timer.mode)),
-        button(t('Lewati','Skip'),() => { timer.next(); app.tick(); }))));
+    const minus = action(app,t('Kurangi semenit','Subtract a minute'),'list-remove',() => adjust(-1));
+    const plus = action(app,t('Tambah semenit','Add a minute'),'list-add',() => adjust(1));
+    const reset = action(app,t('Atur ulang','Reset'),'view-refresh',() => change(timer.mode));
+    const skip = action(app,t('Lewati','Skip'),'media-skip-forward',() => { timer.next(); app.tick(); });
+    const controls = box(true,'calio-section',centered(box(false,'calio-segments',...choices)),
+        centered(box(false,'calio-row',reset,minus,start,plus,skip)),centered(upcoming));
+    columns(body,app.island.wide,box(true,'',clock),controls);
     return key => {
         if (!['init','clock'].includes(key)) return;
         const left = timer.remaining(Date.now());
@@ -109,8 +111,10 @@ export function focus(app,body,scope) {
         title.text = app.celebrate ? t('Selesai!','Done!') : modes[timer.mode];
         choices.forEach((choice,i) => { choice.checked = Object.keys(modes)[i] === timer.mode; });
         const running = timer.deadline !== null;
-        start.child.text = running ? t('Jeda','Pause') : timer.left === timer.total ? t('Mulai','Start') : t('Lanjut','Resume');
-        start.accessible_name = start.child.text;
+        start.child.icon_name = running ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
+        start.accessible_name = running ? t('Jeda','Pause') : timer.left === timer.total ? t('Mulai','Start') : t('Lanjut','Resume');
+        const next = timer.mode !== 'focus' ? 'focus' : (timer.rounds+1)%4 ? 'short' : 'long';
+        upcoming.text = t('Berikutnya  ','Up next  ')+modes[next]+'  '+duration(timer.seconds(next));
         minus.visible = plus.visible = !running && timer.left === timer.total;
         ring.queue_repaint();
     };
@@ -173,7 +177,7 @@ export function notifications(app,body,scope) {
             const detail = box(true,'calio-tight',label((n.title ?? '').slice(0,120),'calio-heading'),message);
             detail.x_expand = true;
             rows.add_child(box(false,'calio-row',image,detail,label(time,'calio-sub'),
-                button(t('Tutup','Dismiss'),() => n.destroy(),label('×'))));
+                action(app,t('Tutup','Dismiss'),'window-close',() => n.destroy())));
         }
         rows.add_child(button(t('Hapus semua','Clear all'),() => {
             for (const s of tray.getSources()) for (const n of [...s.notifications]) if (!n.resident) n.destroy();
@@ -188,20 +192,21 @@ export function notifications(app,body,scope) {
 
 export function settings(app,body) {
     const {t} = app.lang;
-    const head = icon(app,'settings',42);
-    body.add_child(box(false,'calio-hero',head,box(true,'calio-tight',label('Calio','calio-title'),
-        label(app.metadata['version-name']+' · Your Little Desktop Companion.','calio-sub'))));
-    for (const key of ['low','reduce-motion','alerts']) {
+    const head = box(false,'calio-hero',icon(app,'settings',40),box(true,'calio-tight',label('Calio','calio-title'),
+        label(app.metadata['version-name']+' · '+app.str('material'),'calio-sub')));
+    const toggles = box(true,'calio-row');
+    for (const [key,glyph] of [['low','power-profile-power-saver'],['reduce-motion','preferences-other'],['alerts','preferences-system-notifications']]) {
         const spec = app.settings.settings_schema.get_key(key);
         const title = t(spec.get_summary(),spec.get_description());
         const state = label(app.bool(key) ? t('Aktif','On') : t('Mati','Off'),'calio-sub');
         if (app.bool(key)) state.style = 'color:'+app.accent+';';
-        const row = box(false,'calio-row',label(title,'',true),state);
+        const row = box(false,'calio-row',symbol(glyph,16),label(title,'',true),state);
         row.x_expand = true;
-        body.add_child(button(title+', '+state.text,() => app.settings.set_boolean(key,!app.bool(key)),row));
+        toggles.add_child(button(title+', '+state.text,() => app.settings.set_boolean(key,!app.bool(key)),row));
     }
-    body.add_child(button(t('Semua pengaturan','All settings'),() => {
+    const prefs = button(t('Semua pengaturan','All settings'),() => {
         app.island.close(true);
         app.openPreferences();
-    }));
+    });
+    columns(body,app.island.wide,box(true,'calio-row',head,prefs),toggles);
 }

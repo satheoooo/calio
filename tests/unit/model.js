@@ -2,7 +2,8 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import {Scope} from '../../extension/core/scope.js';
 import {lyricLines, lyricIndex} from '../../extension/core/lyrics.js';
-import {Alerts, Timer, batteryState, capacity, cpuSample, cpuUsage, expression, high, mediaInfo, memory,
+import {clipType,remember,textClip} from '../../extension/core/clips.js';
+import {Alerts, Timer, batteryState, capacity, coverColor, cpuSample, cpuUsage, expression, high, mediaInfo, memory,
     monthGrid, ordered, speed, temperature, traffic, duration} from '../../extension/core/model.js';
 let count = 0;
 function test(name, condition) {
@@ -52,7 +53,23 @@ queue.push('wifi','wifi',1,0);
 queue.push('wifi','wifi',1,1);
 queue.push('focus','selesai',4,1);
 test('Antrean, duplikasi dan kedaluwarsa',queue.take(5).key === 'focus' && queue.items.length === 1 && !queue.take(13000));
-test('Urutan tab aman',ordered(['x','music','music'],['settings','home']).join(',') === 'music,system,network,battery,calendar,focus,notifications,settings');
+test('Urutan tab aman',ordered(['x','music','music'],['settings','home']).join(',') === 'music,system,network,battery,calendar,focus,clipboard,notifications,settings');
+test('Sampul transparan dan warna dominan',coverColor([45,125,201,0],4) === null &&
+    coverColor([255,255,255,40,128,176,44,132,180],3).join(',') === '42,130,178');
+test('Clipboard menghindari penanda rahasia',!clipType(['text/plain','x-kde-passwordManagerHint']) &&
+    !clipType(['application/x-sensitive','text/plain']) && clipType(['text/plain','image/png']) === 'image/png');
+test('Tipe tautan dan nama berkas',textClip('text/plain','https://example.org').kind === 'link' &&
+    textClip('text/uri-list','file:///tmp/a%20b.png\r\n').text === 'a b.png' &&
+    !textClip('x-special/gnome-copied-files','cut\nfile:///tmp/x') && !textClip('text/plain','\0'));
+const clips = [];
+remember(clips,{kind:'text',text:'pin',size:3});
+clips[0].pinned = true;
+for (let i=0;i<30;i++) remember(clips,{kind:'text',text:String(i),size:2});
+remember(clips,{kind:'text',text:'pin',size:3});
+test('Riwayat terbatas, sematan dan deduplikasi',clips.length === 24 && clips[0].pinned &&
+    clips[1].text === '29' && clips.filter(c => c.text === 'pin').length === 1);
+for (let i=0;i<5;i++) remember(clips,{kind:'image',text:String(i),size:2097152});
+test('Riwayat maksimal 8 MiB',clips.length === 4 && clips[0].pinned);
 test('Metadata kosong dan pemutar berhenti',!mediaInfo({Metadata:{}}) && !mediaInfo({PlaybackStatus:'Stopped',Metadata:{x:true}}) && !mediaInfo(null));
 const lyrics = lyricLines('[ar:Calio]\n[00:03.50][00:08.500]Teks uji A\n[00:01.2]Teks uji B\n[00:06.00]\n[00:75]invalid');
 test('Parser lirik: urutan, stempel ganda, pecahan dan baris kosong',lyrics.length === 4 && lyrics[0].time === 1.2 &&

@@ -7,6 +7,7 @@ import {accents, expression, high, percent, Timer} from './core/model.js';
 import {language} from './core/language.js';
 import {Monitor} from './services/monitor.js';
 import {Media} from './services/media.js';
+import {Clipboard} from './services/clipboard.js';
 import {Island} from './components/island.js';
 
 export default class Calio extends Extension {
@@ -31,6 +32,12 @@ export default class Calio extends Extension {
             this.build();
             this.scope.on(this.settings, 'changed', (_s, key) => {
                 if (key === 'last') return;
+                if (key === 'clipboard-history' && !this.bool(key)) {
+                    this.clipboard?.destroy();
+                    this.clipboard = null;
+                    if (this.island?.tab === 'clipboard') this.island.select('clipboard');
+                    return;
+                }
                 if (key === 'cache-generation') { this.media.clearArt(); this.update('art'); return; }
                 if (key === 'lyrics-online') {
                     this.media.lyrics.clear();
@@ -44,7 +51,10 @@ export default class Calio extends Extension {
             this.scope.on(this.animations, 'notify::enable-animations', () => this.build());
             this.scope.on(Main.layoutManager, 'monitors-changed', () => this.scope.after('display', 200, () => this.build()));
             this.scope.on(Main.sessionMode, 'updated', () => {
-                if (Main.sessionMode.isLocked || Main.sessionMode.isGreeter) this.island?.close(true);
+                if (Main.sessionMode.isLocked || Main.sessionMode.isGreeter) {
+                    this.island?.close(true);
+                    this.clipboard?.clear();
+                }
             });
             this.watchAlerts();
             console.log('Calio enabled');
@@ -58,6 +68,12 @@ export default class Calio extends Extension {
         previous?.destroy();
         this.lang = language(this.settings);
         this.island = new Island(this);
+        if (this.bool('clipboard-history') && this.island.tabs.includes('clipboard'))
+            this.clipboard ??= new Clipboard(this);
+        else {
+            this.clipboard?.destroy();
+            this.clipboard = null;
+        }
         this.island.mount();
         if (open) this.island.open(pinned, previous.tab);
         else this.monitor.schedule();
@@ -163,9 +179,10 @@ export default class Calio extends Extension {
         this.brightness?.destroy();
         this.monitor?.destroy();
         this.media?.destroy();
+        this.clipboard?.destroy();
         this.island?.destroy();
         this.scope = this.volume = this.brightness = this.timer = this.settings = this.animations =
-            this.monitor = this.media = this.island = this.flags = null;
+            this.monitor = this.media = this.clipboard = this.island = this.flags = null;
         this.celebrate = false;
     }
 }

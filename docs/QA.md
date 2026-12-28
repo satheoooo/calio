@@ -7,22 +7,37 @@ Pengujian 29 Desember 2026 pada GNOME Shell 50.1. Lingkungan uji memakai Wayland
 |Pemeriksaan|Hasil dan cakupan|
 |---|---|
 |make doctor|GNOME 50.1, GJS 1.88.0, GI, perkakas, metadata dan helper devkit terdeteksi pada pemeriksaan ulang. Bus desktop utama tidak dapat dibaca dari sandbox.|
-|make test|26 uji GJS lulus. Delta CPU, perubahan ID CPU logis, sampel rusak, RAM, swap, penyimpanan, laju jaringan, reset dan pergantian antarmuka, daya, sensor hilang, waktu, kalender, ekspresi, histeresis, antrean, setelan, media kosong, parser LRC, pencarian baris lirik dan pembersihan.|
+|make test|31 uji GJS lulus. Mencakup sampel dan sensor sistem, jaringan, daya, waktu, kalender, ekspresi, antrean, setelan, media, parser LRC, warna sampul, format Clipboard, penanda sensitif, deduplikasi, batas jumlah dan ukuran serta pembersihan.|
 |make check|Sintaks modul, skrip Bash, jalur impor lokal, resource Shell, aset, versi, skema dan aturan statis siklus hidup lulus. Pemeriksaan statis hanya menyaring beberapa pola.|
-|make smoke|Pemeriksaan ulang notch menghasilkan CALIO MONITOR PASS, CALIO INPUT PASS, CALIO NOTIFICATIONS PASS dan CALIO PASS. Mount menunggu monitor tersedia. Semua sembilan tab tampil dan berada dalam batas monitor virtual. Diuji melalui API Clutter dengan penunjuk dan papan ketik virtual.|
+|make smoke|CALIO MONITOR PASS, CALIO INPUT PASS, CALIO NOTIFICATIONS PASS dan CALIO PASS. Mount menunggu monitor tersedia. Sepuluh tab tampil pada lebar 840 px dalam batas monitor virtual. Penggerak memakai penunjuk dan papan ketik virtual serta sinyal tombol St.|
 |Interaksi|Hover, bergerak ke isi, keluar, klik cepat pada kepala, pin, gulir, panah kanan setelah fokus navigasi, Escape dan klik luar lulus. Tiga kali disable/enable melalui metode ekstensi memulihkan jam, gaya, efek, induk dan urutan menu tanggal pada panel. Notch berada di tengah dan menu tanggal di kanan saat aktif. Uji 50 buka-tutup cepat mencakup tab bergantian.|
-|Media|Pemutar D-Bus buatan di bus privat merespons Position, PlayPause dan SetPosition. Sampul PNG lokal didekode, penghapusan pemutar mengembalikan keadaan kosong. Tidak ada audio yang diputar.|
+|Media|Pemutar D-Bus buatan merespons Position, PlayPause dan SetPosition. Sampul PNG jingga memberi warna hangat. Saat URL dihapus, kaca kembali ke setelan awal. Sampul kedua memberi warna hijau kebiruan. Menutup pemutar mengembalikan keadaan kosong. Tidak ada audio yang diputar.|
+|Clipboard|CALIO CLIPBOARD PASS. Data buatan melalui St.Clipboard pada bus privat. Salinan masuk dari tab lain. Uji menolak teks 65.537 byte, potong berkas dan PNG palsu. Salin ulang tautan, referensi berkas dan PNG berhasil tanpa duplikasi.|
 |Notch ringkas|CALIO NOTCH MEDIA PASS. Judul panjang diperbarui saat tertutup dan dibatasi lebarnya; indikator memanjang hingga 80 px, bergerak saat bermain, lalu berhenti saat jeda. Judul dan nama aksesibel dibersihkan saat pemutar ditutup. Ukuran trigger ringkas diperiksa dan tiga siklus pemulihan panel lulus tanpa galat pembersihan.|
 |Lirik|CALIO LYRICS PASS memakai server HTTP loopback dan teks buatan. Opsi mati secara bawaan, metadata kueri, baris aktif dan seek, versi alternatif, teks biasa, hasil kosong, instrumental, MIME salah, batas respons 512 KiB, Retry-After dan pembatalan permintaan diperiksa. Tidak ada permintaan ke katalog lagu nyata.|
 |Karaoke|CALIO KARAOKE PASS. Sampul dan informasi berdampingan pada pemutar biasa; tombol Karaoke membuka lirik di kanan dengan lebar dalam batas monitor 1280 px. Gulir lirik panjang tidak berpindah tab. Tombol Kembali dan pergantian tab memulihkan ukuran. Membuka Karaoke tidak mengaktifkan lirik daring secara otomatis. Tangkapan layar dua kolom diperiksa.|
 |Artefak kaca|CALIO BACKDROP PASS dan CALIO GLASS PASS. Pada bidang biru, penggerak menyorot dan meninggalkan tanggal 16 tiga kali. Selisih tiap kanal RGB di dua sisi batas sel, grafik CPU dan RAM serta sudut cincin timer dibatasi hingga 3 dari 255. Uji kalender gagal pada kode lama. Menggambar ulang permukaan saat konten berubah membuat uji lulus dengan blur tetap aktif. Pemeriksaan sampel piksel ini tidak mencakup semua latar, driver atau skala layar.|
-|Sistem|Dua sampel menghasilkan penggunaan per CPU logis. Lebar kedua grafik dan sel CPU diperiksa. Data uji 32 CPU memastikan hanya 12 yang tersibuk ditampilkan. Kesembilan tab diuji lagi pada lebar 320 px dengan bahasa Inggris dan mode hemat. Menu tab tambahan muat di layar.|
+|Sistem|Dua sampel menghasilkan penggunaan per CPU logis. Lebar kedua grafik dan sel CPU diperiksa. Data uji 32 CPU memastikan hanya 12 yang tersibuk ditampilkan. Sepuluh tab diuji lagi pada lebar 320 px dengan bahasa Inggris dan mode hemat. Menu tab tambahan muat di layar.|
 |Kalender dan pesan|Tanggal agenda berubah saat tanggal 16 dipilih dan latar tetap rata setelah klik. Tombol membuka kalender asli GNOME. Pesan panjang tampil di beberapa baris dan dapat ditutup. Tombol Jangan Ganggu mengubah show-banners dan mengembalikan setelan dalam sesi terpisah.|
 |Fokus dan pengaturan|Timer pendek di pengujian selesai setelah pindah tab. Peringatan muncul setelah tutup. Mode hemat, pengurangan gerak, Inggris, lebar 320 dan menu tambahan terdeteksi. Jendela preferensi bernama Calio terbuka.|
 |Visual|Tangkapan layar jam, beranda, sistem, baterai, musik kosong, kalender, fokus, notifikasi dan pengaturan diperiksa. Wi-Fi nyata dan laju muncul pada pemeriksaan awal, gambar jaringan tidak disertakan demi privasi.|
 |make benchmark|Tujuh tahap, enam sampel setiap tahap. Lihat [hasil](BENCHMARK.md).|
 |make package|Arsip teruji dengan unzip, struktur root, UUID dan daftar isi diperiksa.|
-|Panduan HTML|Dibuka lokal di Brave. 12 butir, 11 tombol salin, centang bertahan setelah muat ulang, reset bekerja. Tampilan 360 px tidak melebar. Izin clipboard bergantung peramban.|
+|Panduan HTML|Brave dengan profil terpisah. 13 butir dan 11 tombol salin. Centang Clipboard bertahan setelah muat ulang dan penghitung kembali ke nol setelah reset. Lebar halaman 360 px pada viewport 360 px. Tombol salin tidak dijalankan pada sesi utama.|
+
+## Pemeriksaan antarmuka
+
+|Bagian|Hasil dan bukti|
+|---|---|
+|Navigasi|PASS · Sepuluh tujuan terdaftar. Tombol ikon memakai nama aksesibel, penanda fokus dan petunjuk saat disorot. Panah berpindah tab, tetapi tetap menggerakkan kursor ketika pencarian aktif. Escape menutup panel.|
+|Riwayat|PASS · Filter teks, tautan, gambar, tampilan semua dan Berkas menampilkan item yang sesuai. Pencarian tidak membedakan huruf besar dan kecil. Tombol maju dan mundur mengganti halaman. Sematkan, lepas sematan, hapus gambar dan konfirmasi bersihkan menyisakan satu sematan.|
+|Privasi|PASS · Matikan riwayat dari tab lalu aktifkan lagi menghasilkan daftar kosong. Menyembunyikan tab menghentikan layanan. Tiga siklus disable menghapus item. Tab terakhir melewati Clipboard. Penguncian fisik masih perlu diuji.|
+|Keterbacaan|PASS · Pada 840 px, empat pratinjau tampil berdampingan. Lebar 320 px memuat satu pratinjau dengan teks panjang dalam batas kartu dan filter di baris kedua. Area isi 14 px, pratinjau 15 px dan lirik aktif 22 px memakai font sistem.|
+|Kontras panel|PASS · Rasio warna teks terhadap sampel piksel latar pada gambar uji mencapai 9,39∶1 untuk keterangan kartu Clipboard, 6,70∶1 pada segmen aktif, 6,74∶1 di Musik, 6,81∶1 di Karaoke dan 11,09∶1 di Sistem. Pengaturan transparansi dan latar lain dapat mengubah hasil.|
+|Kontras panduan|PASS · Pemeriksa statis mengasumsikan latar putih untuk enam peringatan. Brave memakai latar gelap #101119. Delapan sampel dari warna CSS terhitung, termasuk latar transparan, menghasilkan 9,41∶1 hingga 17,31∶1.|
+|Susunan|PASS · Kalender dan Sistem memisahkan data utama dari rincian. Cincin timer tetap menjadi fokus. Kartu Clipboard selebar isi satu kolom menjaga posisi sematan, hapus dan salin. Ikon navigasi dan maskot konsisten antarhalaman.|
+|Warna dan gerak|PASS · Gradasi mengikuti sampul hanya di Musik. Satu permukaan blur dipakai bersama oleh isi panel. Penanda tab menunjukkan perpindahan, indikator musik mengikuti status putar dan berhenti saat dijeda. Mode hemat dan pengurangan gerak diuji.|
+|Isi dan sumber|PASS · Angka perangkat berasal dari sesi uji, sampul, lirik dan isi salinan memakai contoh lokal. Antarmuka menyediakan keadaan kosong dan nonaktif untuk Clipboard serta status pemuatan dan gangguan lirik.|
 
 ## Kegagalan yang diperbaiki
 
@@ -36,7 +51,7 @@ Pengujian 29 Desember 2026 pada GNOME Shell 50.1. Lingkungan uji memakai Wayland
 ## Batas dan cara melanjutkan
 
 - Log verifikasi devkit sebelumnya memuat `CALIO NOTCH DEV PASS true true`: notch terpasang di tengah dan menu tanggal di kanan. Sesi itu ditutup dengan timeout; penutupan lewat jendela dan terminal xterm otomatis belum diverifikasi ulang. `make smoke` lulus pada pemeriksaan ulang.
-- Build dengan perbaikan latar dan rincian Sistem diperiksa di devkit selama 18 detik. Log memuat `Calio enabled` tanpa JS ERROR atau galat cleanup. Batas waktu menghentikan sesi secara otomatis. Pengujian klik dan piksel berlangsung di monitor virtual.
+- Build dengan Clipboard dan warna sampul diperiksa di devkit selama 18 detik. Log memuat `Calio enabled` tanpa JS ERROR atau galat cleanup. Batas waktu menghentikan sesi secara otomatis. Pengujian klik dan piksel berlangsung di monitor virtual.
 - Belum diuji di desktop utama, termasuk pemasangan, pencopotan, pemulihan cadangan, setelan lintas login dan konflik ekstensi lain. Skrip instalasi dan pencopotan hanya diperiksa sintaks dan alurnya.
 - Belum diuji secara fisik pada 125%, beberapa monitor, wallpaper foto terang/gelap, jendela maksimum, layar penuh, suspend, penguncian, cabut-pasang daya, perpindahan jaringan, VPN nyata atau perangkat tanpa baterai. Verifikasi gerak mata halus, kedip ganda, semua ekspresi, tombol pin dan tooltip secara visual.
 - Belum diuji Spotify, VLC, Firefox, Chromium, banyak pemutar sekaligus, sampul daring, seek yang ditolak, perpindahan trek nyata, penghapusan banyak notifikasi, pesan dari aplikasi lain, agenda pribadi dan seluruh jenis peringatan perangkat. Ikuti [daftar uji](TESTING.md).

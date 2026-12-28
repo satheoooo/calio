@@ -3,14 +3,15 @@ import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Scope, monotonic} from '../core/scope.js';
 import {Alerts, tabs, ordered, duration} from '../core/model.js';
-import {box, label, button, icon, stack, move, center} from './ui.js';
+import {box, label, button, icon, symbol, stack, move, center} from './ui.js';
 import {mascot, picture} from './drawing.js';
 import {glass, panelGlass, shoulder} from './glass.js';
 import {home, system, network, battery} from '../widgets/status.js';
 import {calendar, focus, notifications, settings} from '../widgets/tools.js';
 import {music} from '../widgets/music.js';
+import {clipboard} from '../widgets/clipboard.js';
 
-const views = {home,system,network,battery,calendar,focus,notifications,settings,music};
+const views = {home,system,network,battery,calendar,focus,clipboard,notifications,settings,music};
 const start = Clutter.ActorAlign.START;
 export class Island extends Scope {
     opened = false;
@@ -30,6 +31,8 @@ export class Island extends Scope {
         const monitor = Main.layoutManager.primaryMonitor;
         const size = this.scale;
         const width = Math.min(app.int('width'), Math.floor(monitor.width / size)-32);
+        this.width = width;
+        this.wide = width >= 760;
         const centerX = monitor.x + monitor.width / 2;
         if (Main.layoutManager._startingUp)
             this.on(Main.layoutManager,'startup-complete',() => panelGlass(app,this));
@@ -88,23 +91,27 @@ export class Island extends Scope {
         this.pin = button(t('Sematkan','Pin'),() => this.togglePin(),icon(app,'pin',17),'calio-nav');
         const mini = button('Calio',() => this.togglePin(),mascot(app,this,26,'header'),'calio-nav');
         mini.visible = app.bool('mascot');
-        const available = width - (mini.visible ? 92 : 56);
-        this.step = Math.min(39, Math.floor(available/this.tabs.length));
+        this.stamp = label('','calio-stamp');
+        this.stamp.visible = this.wide;
+        const available = width - (mini.visible ? 102 : 66) - (this.wide ? 196 : 0);
+        this.step = Math.min(this.wide ? 44 : 39, Math.floor(available/this.tabs.length));
         this.overflow = this.step < 31;
         const count = this.overflow ? Math.max(1,Math.floor(available/33)-1) : this.tabs.length;
         if (this.overflow) this.step = 33;
         const nav = box(false,'');
         this.buttons = [];
-        const header = box(false,'calio-header',mini);
+        const header = box(false,'calio-header',mini,this.stamp);
         const indicator = this.marker = new St.Widget({x_expand:true,x_align:start, y_align:center,
-            style:'width:'+(this.step-2)+'px;height:32px;border-radius:14px;background-color:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.23);'});
+            style:'width:'+(this.step-2)+'px;height:36px;border-radius:16px;background-color:rgba(255,255,255,0.18);'});
         const rail = stack(indicator,nav);
         rail.x_expand = true;
         rail.x_align = center;
         this.tip = label('','calio-tip');
         this.tip.hide();
+        this.tooltip(this.pin);
+        this.tooltip(mini);
         for (const k of this.tabs.slice(0,count)) {
-            const b = button(this.names(k),() => this.select(k),icon(app,k),'calio-nav');
+            const b = button(this.names(k),() => this.select(k),icon(app,k,this.wide ? 21 : 18),'calio-nav');
             b.style = 'width:'+this.step+'px;';
             this.buttons.push(b);
             this.tooltip(b,this.names(k));
@@ -113,7 +120,8 @@ export class Island extends Scope {
         this.more = box(true,'calio-row');
         this.more.hide();
         if (this.overflow) {
-            const more = button(t('Tab lain','More tabs'),() => { this.more.visible = !this.more.visible; },label('•••'),'calio-nav');
+            const more = button(t('Tab lain','More tabs'),() => { this.more.visible = !this.more.visible; },symbol('view-more-horizontal'),'calio-nav');
+            this.tooltip(more);
             more.style = 'width:'+this.step+'px;';
             nav.add_child(more);
             for (const k of this.tabs.slice(count))
@@ -134,6 +142,8 @@ export class Island extends Scope {
         this.content.style = 'width:'+width+'px;';
         this.surface = new St.Widget({x_expand:true,y_expand:true});
         const alpha = glass(app,this.surface,'island');
+        this.glassStyle = this.surface.style;
+        this.glassAlpha = alpha;
         if (this.surface.get_effect('calio-blur'))
             this.content._calioGlass = this.surface;
         const left = shoulder(false,alpha), right = shoulder(true,alpha);
@@ -182,13 +192,23 @@ export class Island extends Scope {
     }
 
     tooltip(b,text) {
+        b.track_hover = true;
+        b.connect('destroy',() => {
+            if (this.tipOwner === b) {
+                this.stop('tip');
+                this.tipOwner = null;
+                if (!this.dead) this.tip.hide();
+            }
+        });
         b.connect('notify::hover',() => {
+            if (this.dead) return;
             this.stop('tip');
             this.tip.hide();
+            this.tipOwner = b.hover ? b : null;
             move(this.app,b.child,120,{scale_x:b.hover ? 1.1 : 1, scale_y:b.hover ? 1.1 : 1});
             if (b.hover) this.after('tip',400,() => {
                 const [x,y] = b.get_transformed_position();
-                this.tip.text = text;
+                this.tip.text = text ?? b.accessible_name;
                 this.tip.show();
                 this.tip.set_position(Math.round(x + (b.width - this.tip.get_preferred_width(-1)[1])/2),y+b.height+4);
             });
@@ -198,6 +218,7 @@ export class Island extends Scope {
         const d = new Date(now);
         const {locale} = this.app.lang;
         this.date.text = d.toLocaleDateString(locale,{weekday:'short',month:'short',day:'numeric'});
+        this.stamp.text = this.date.text+'   '+d.toLocaleTimeString(locale,{hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).replaceAll('.',':');
         const timer = this.app.timer;
         this.time.text = timer.deadline !== null ? duration(Math.ceil(timer.remaining(now)/1000)) :
             d.toLocaleTimeString(locale,{hourCycle:'h23',hour:'2-digit',minute:'2-digit',
@@ -281,7 +302,7 @@ export class Island extends Scope {
             if (key === Clutter.KEY_Escape) { this.close(); return Clutter.EVENT_STOP; }
             const focus = global.stage.get_key_focus();
             if (focus && this.popup.contains(focus)) {
-                if ([Clutter.KEY_Right,Clutter.KEY_Left].includes(key) && !focus.has_style_class_name?.('slider')) {
+                if ([Clutter.KEY_Right,Clutter.KEY_Left].includes(key) && !focus.has_style_class_name?.('slider') && !focus.editable) {
                     this.cycle(key === Clutter.KEY_Right ? 1 : -1);
                     (this.buttons[this.tabs.indexOf(this.tab)] ?? this.pin).grab_key_focus();
                     return Clutter.EVENT_STOP;
@@ -309,7 +330,7 @@ export class Island extends Scope {
         this.popup.reactive = false;
         if (this.desktop) this.desktop.hide();
         this.page?.destroy();
-        if (this.tab === 'notifications') this.body.destroy_all_children();
+        if (['notifications','clipboard'].includes(this.tab)) this.body.destroy_all_children();
         this.page = this.render = null;
         this.app.monitor.schedule();
         move(this.app,this.popup,immediate ? 0 : 240,{scale_x:.52,scale_y:.22,opacity:0,onComplete:() => {
@@ -332,7 +353,9 @@ export class Island extends Scope {
         this.body.destroy_all_children();
         const index = this.tabs.indexOf(key);
         this.tab = key;
-        if (this.app.str('start') === 'last' && this.app.str('last') !== key) this.app.settings.set_string('last',key);
+        // Hover should not reveal copied data unless Clipboard is the chosen start tab.
+        if (key !== 'clipboard' && this.app.str('start') === 'last' && this.app.str('last') !== key)
+            this.app.settings.set_string('last',key);
         this.buttons.forEach((b,i) => {
             b.child.opacity = i === index ? 255 : 178;
             b.accessible_name = this.names(this.tabs[i])+(i === index ? this.app.lang.t(', aktif',', active') : '');

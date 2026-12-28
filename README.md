@@ -23,17 +23,19 @@
   <a href="https://github.com/satheoooo/calio/issues">Laporkan masalah</a>
 </p>
 
-<img src="docs/screens/home.png" width="520" alt="Beranda Calio dengan maskot, sapaan, tanggal dan ringkasan sistem">
+<img src="docs/screens/home.png" width="900" alt="Beranda Calio dengan maskot, sapaan, tanggal dan ringkasan sistem">
 
 </div>
 
 ## Tentang Calio
 
-Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, notch hitam menampilkan maskot vektor putih, sampul dan judul lagu di kiri, serta indikator musik memanjang di kanan. Tanggal dan jam berada di kanan bersama indikator GNOME. Arahkan penunjuk ke maskot untuk membuka sembilan tampilan berukuran penuh dengan navigasi ikon di bagian atas.
+Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, notch hitam menampilkan maskot vektor putih, sampul dan judul lagu di kiri, serta indikator musik memanjang di kanan. Arahkan penunjuk ke maskot untuk membuka sepuluh tab. Panel terbuka selebar 840 px secara bawaan dan menyesuaikan diri dengan ruang layar.
 
 Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integrasi desktop melalui D-Bus. Bahasa Indonesia menjadi pilihan awal, dengan dukungan bahasa Inggris dan format tanggal sistem.
 
 > **Prarilis 0.1.0.** Target saat ini GNOME Shell 50. Pengujian otomatis telah berjalan di sesi GNOME virtual. Kompatibilitas perangkat dan kestabilan penggunaan harian masih dalam tahap verifikasi.
+
+> **Privasi** · [Riwayat Clipboard](#clipboard) aktif otomatis di RAM. Salinan sensitif tanpa penanda bisa ikut tersimpan. Untuk mematikannya, buka **Preferensi → Widget → Clipboard**.
 
 ## Fitur
 
@@ -45,12 +47,13 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 | Tampilan | Fungsi |
 | --- | --- |
 | **Beranda** | Sapaan, waktu lokal dan pintasan ke sistem, musik, fokus serta agenda |
-| **Musik** | Kontrol MPRIS, pilihan pemutar, sampul, posisi, seek dan opsi lirik sinkron atau teks |
+| **Musik** | Kontrol MPRIS, pilihan pemutar, kaca sewarna sampul, album, tahun, posisi dan Karaoke |
 | **Sistem** | Model prosesor, penggunaan per CPU logis, grafik CPU dan RAM, swap, penyimpanan root, suhu, GPU AMD dan waktu aktif |
-| **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju dan total data per arah sejak pemantauan |
-| **Baterai** | Persentase, pengisian, estimasi waktu, kesehatan dan profil daya bila tersedia |
+| **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju saat ini, puncak grafik dan total data per arah |
+| **Baterai** | Persentase, pengisian, estimasi waktu, energi dalam Wh, kesehatan dan profil daya bila tersedia |
 | **Kalender** | Navigasi bulan, agenda dalam rentang yang dimuat GNOME dan akses kalender asli |
 | **Fokus** | Sesi 25/5/15 menit, durasi khusus, jeda, lanjut, reset dan lewati |
+| **Clipboard** | Salin ulang teks, tautan, gambar dan referensi berkas. Cari, filter, sematkan atau hapus |
 | **Notifikasi** | Pesan GNOME, jumlah, tindakan hapus dan Jangan Ganggu |
 | **Pengaturan** | Kontrol cepat serta preferensi GTK4 dan Libadwaita dengan penyimpanan GSettings |
 
@@ -142,9 +145,23 @@ make uninstall
 
 Reset preferensi tersedia secara terpisah melalui `bash scripts/uninstall.sh --reset`.
 
+## Clipboard
+
+Salin beberapa contoh di sesi tempat Calio aktif. Buka ikon papan klip, pilih **Clipboard** atau **Berkas**, lalu klik pratinjau untuk menyalin kembali. Tempel di aplikasi tujuan dengan **Ctrl+V**. Ikon kaca pembesar mencari teks dan nama berkas. Gunakan panah untuk berganti halaman.
+
+<img src="docs/screens/clipboard.png" width="900" alt="Riwayat uji berisi catatan yang disematkan, tautan, gambar dan perintah dalam satu baris">
+
+- Calio mulai mencatat salinan baru saat aktif. Batas riwayat 24 item atau 8 MiB data sumber. Teks dan daftar berkas dibatasi 64 KiB per salinan, PNG atau JPEG 2 MiB. Berkas disimpan sebagai referensi lokasi. Calio tidak membuka isinya dan melewati tindakan potong yang dikenali.
+- Sematkan item agar tetap di depan. Tombol sampah meminta konfirmasi untuk menghapus semua item tanpa sematan di kedua bagian. Untuk menghapus juga sematan, matikan riwayat. Menghapus riwayat Calio tidak mengosongkan clipboard sistem atau riwayat aplikasi lain.
+- Calio menyimpan riwayat di memori selama sesi, tanpa menulisnya ke berkas atau mengirimnya ke jaringan. Mengunci layar, menonaktifkan ekstensi, menyembunyikan tab atau mematikan riwayat menghapus semua entri. Pilihan **Tab terakhir** melewati Clipboard agar isinya tidak muncul saat penunjuk lewat.
+
 ## Lirik musik
 
-Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada sesi yang sama. Buka tab **Musik**, lalu tekan **Karaoke** untuk membuka tampilan melebar: sampul, judul, artis, album dan kontrol di kiri, serta lirik di kanan. Tekan **Kembali** untuk kembali ke pemutar biasa; berpindah tab juga memulihkan lebar semula. Lebar Karaoke maksimum 900 px dan mengikuti ruang monitor yang tersedia.
+Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada sesi yang sama. Buka **Musik**. Warna kaca diambil dari sampul jika tersedia. Pemutar tanpa sampul memakai warna dasar.
+
+<img src="docs/screens/music.png" width="900" alt="Pemutar dengan kaca hijau kebiruan mengikuti warna sampul uji">
+
+Tekan **Karaoke** untuk melihat pemutar di kiri dan lirik di kanan. Lebarnya 960 px atau mengikuti pilihan yang lebih lebar, dibatasi ruang monitor. Tekan **Kembali** atau pindah tab untuk memulihkan lebar semula.
 
 Di tampilan Karaoke, aktifkan **Lirik · Mati** untuk mengubahnya menjadi **Lirik · Aktif**. Opsi yang sama tersedia pada preferensi **Widget → Musik**. Saat aktif, Calio mengirim judul, artis, album dan durasi ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Fitur ini mati secara bawaan; membuka Karaoke saja tidak mengaktifkan pengiriman metadata.
 
@@ -177,9 +194,9 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 ### Verifikasi dan performa
 
-Pemeriksaan mencakup **26 uji unit**, sembilan tab pada lebar 456 dan 320 px, input virtual, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Pengujian lirik menggunakan teks buatan dan server lokal. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
+Pemeriksaan mencakup **31 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
 
-Pada 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **3,21 MiB di atas kondisi awal saat Sistem terbuka dengan blur**. RSS turun tajam selama tahap berikutnya. Sampel singkat ini mencakup Shell, driver dan cache sehingga belum cukup untuk menentukan pemakaian memori Calio secara terpisah. Lihat [hasil pengukuran](docs/BENCHMARK.md) dan [cara membaca angka](docs/PERFORMANCE.md).
+Pada 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **1,68 MiB di atas kondisi awal saat diam** dan **8,25 MiB lebih tinggi saat Sistem terbuka dengan blur**. Sampel singkat ini mencakup Shell, driver dan cache, dengan riwayat Clipboard kosong. Biaya Calio secara terpisah belum dapat ditentukan.
 
 Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa](docs/PERFORMANCE.md) dan [catatan QA](docs/QA.md).
 
