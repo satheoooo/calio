@@ -39,7 +39,7 @@ export default class Calio extends Extension {
             this.scope.on(this.animations, 'notify::enable-animations', () => this.build());
             this.scope.on(Main.layoutManager, 'monitors-changed', () => this.scope.after('display', 200, () => this.build()));
             this.scope.on(Main.sessionMode, 'updated', () => {
-                if (Main.sessionMode.isLocked || Main.sessionMode.isGreeter) this.island.close(true);
+                if (Main.sessionMode.isLocked || Main.sessionMode.isGreeter) this.island?.close(true);
             });
             this.watchAlerts();
             console.log('Calio enabled');
@@ -47,6 +47,7 @@ export default class Calio extends Extension {
     }
 
     build() {
+        if (!Main.layoutManager.primaryMonitor) return;
         const previous = this.island;
         const open = previous?.opened, pinned = previous?.pinned;
         previous?.destroy();
@@ -59,7 +60,7 @@ export default class Calio extends Extension {
     }
 
     watchAlerts() {
-        const notify = (id, text) => this.island.notice(id,text,0);
+        const notify = (id, text) => this.island?.notice(id,text,0);
         const mixer = getMixerControl();
         const connectVolume = () => {
             this.volume?.destroy();

@@ -1,5 +1,7 @@
 # Skill pengembangan
 
+Catatan ini adalah arsip alat bantu yang dipakai saat pengembangan awal. Pengguna dan kontributor tidak perlu memasang skill atau agen AI untuk mencoba, membangun, atau menguji Calio. Ikuti [panduan pengujian](TESTING.md) untuk alur terminal biasa. Lokasi dan status di bawah mencerminkan lingkungan pengembangan saat dicatat, bukan berkas yang harus tersedia di komputer Anda.
+
 Lokasi relatif pengguna mengikuti direktori home. Sumber diperiksa melalui metadata instalasi lokal dan isi panduan. Status verifikasi di bawah menyatakan pemeriksaan panduan, bukan audit seluruh repositori.
 
 |Skill|Sumber|Lokasi|Status dan verifikasi|Manfaat dan fase|

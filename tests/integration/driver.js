@@ -13,7 +13,7 @@ function check(ok, text) {
 async function shot(name, height) {
     const file = Gio.File.new_for_path(GLib.getenv('CALIO_OUTPUT')+'/'+name+'.png');
     const stream = file.replace(null,false,Gio.FileCreateFlags.REPLACE_DESTINATION,null);
-    try { await new Shell.Screenshot().screenshot_area(380,0,520,height,stream); }
+    try { await new Shell.Screenshot().screenshot_area(name === 'idle' ? 0 : 380,0,name === 'idle' ? 1280 : 520,height,stream); }
     finally { stream.close(null); }
 }
 
@@ -113,14 +113,29 @@ async function interactions(app) {
 
 async function smoke(app,enable) {
     const clock = Main.panel.statusArea.dateMenu._clockDisplay;
-    const initial = {clock:clock.visible,style:Main.panel.style};
-    enable.call(app);
+    const dateContainer = Main.panel.statusArea.dateMenu.container;
+    const initial = {clock:clock.visible,style:Main.panel.style,dateParent:dateContainer.get_parent(),
+        dateIndex:dateContainer.get_parent().get_children().indexOf(dateContainer)};
+    const monitor = Main.layoutManager.primaryMonitor;
+    try {
+        Main.layoutManager.primaryMonitor = null;
+        enable.call(app);
+        check(!app.island && clock.visible === initial.clock,'Menunggu monitor sebelum mount');
+    } finally {
+        Main.layoutManager.primaryMonitor = monitor;
+    }
+    Main.layoutManager.emit('monitors-changed');
+    await pause(350);
+    check(app.island && !app.scope.dead,'Mount setelah monitor siap');
+    console.log('CALIO MONITOR PASS');
     const open = tab => {
         console.log('CALIO TAB',tab);
         app.island.open(true,tab);
         check(app.island.tab === tab && app.island.body.get_n_children() > 0,tab);
     };
     check(!clock.visible,'Jam ganda');
+    check(dateContainer.get_parent() === Main.panel._rightBox &&
+        app.island.trigger.get_parent() === Main.panel._centerBox,'Posisi notch dan jam');
     await pause(3600);
     check(!app.island.toast.visible,'Toast menutupi jam');
     await shot('idle',66);
@@ -196,7 +211,9 @@ async function smoke(app,enable) {
         app.disable();
         console.log('CALIO RESTORE',JSON.stringify([old.dead,old.sources.size,clock.visible,initial.clock,Main.panel.style,initial.style,!!Main.panel.get_effect('calio-blur')]));
         check(old.dead && !old.sources.size && clock.visible === initial.clock &&
-            Main.panel.style === initial.style && !Main.panel.get_effect('calio-blur'),'Panel tidak pulih');
+            Main.panel.style === initial.style && !Main.panel.get_effect('calio-blur') &&
+            dateContainer.get_parent() === initial.dateParent &&
+            initial.dateParent.get_children().indexOf(dateContainer) === initial.dateIndex,'Panel tidak pulih');
         enable.call(app);
         await pause(150);
     }

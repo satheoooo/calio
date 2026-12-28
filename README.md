@@ -29,7 +29,7 @@
 
 ## Tentang Calio
 
-Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, tanggal dan jam mengapit maskot vektor putih. Arahkan penunjuk ke maskot untuk membuka sembilan tampilan dengan navigasi ikon di bagian atas.
+Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, notch hitam menampilkan maskot vektor putih, sampul dan indikator musik. Tanggal dan jam berada di kanan bersama indikator GNOME. Arahkan penunjuk ke maskot untuk membuka sembilan tampilan dengan navigasi ikon di bagian atas.
 
 Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integrasi desktop melalui D-Bus. Bahasa Indonesia menjadi pilihan awal, dengan dukungan bahasa Inggris dan format tanggal sistem.
 
@@ -57,7 +57,7 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 ## Galeri
 
 <p align="center">
-  <img src="docs/screens/idle.png" width="520" alt="Calio ringkas di tengah bilah atas dengan tanggal, maskot dan jam">
+  <img src="docs/screens/idle.png" width="960" alt="Notch Calio di tengah panel dengan maskot dan indikator musik, tanggal dan jam di sisi kanan">
 </p>
 
 <table>
@@ -88,11 +88,11 @@ Integrasi jaringan memakai NetworkManager, informasi daya memakai UPower, dan mu
 
 Calio adalah ekstensi GNOME Shell. Calio tidak berjalan langsung di Windows atau macOS, dan distro Linux selain Ubuntu 26.04.1 belum diverifikasi.
 
-Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda.
+Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Modul GI yang dibutuhkan meliputi GTK 4, Libadwaita, Gio, GdkPixbuf, Soup 3, NetworkManager dan UPower. Siapkan melalui pengelola paket distribusi, lalu jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda. Editor dan agen AI tidak diperlukan.
 
 ## Mulai mencoba
 
-Ambil sumber, periksa lingkungan, lalu jalankan pengujian.
+Di terminal Linux biasa, ambil sumber ke direktori pilihan Anda, periksa lingkungan, lalu jalankan pengujian. Jalankan perintah `make` sebagai pengguna biasa dari folder yang berisi `Makefile`.
 
 ```bash
 git clone https://github.com/satheoooo/calio.git
@@ -112,7 +112,9 @@ Untuk mencoba interaksi di jendela GNOME terpisah, gunakan sesi Wayland dengan h
 make dev
 ```
 
-Pada Ubuntu yang diperiksa, helper tersebut disediakan oleh paket `mutter-dev-bin`. Peluncur akan memberi petunjuk bila helper belum tersedia. Tutup sesi uji dan jalankan kembali `make dev` setelah mengubah JavaScript agar modul dimuat ulang.
+Pada Ubuntu, periksa paket `mutter-dev-bin`; pada distribusi lain, cari penyedia `mutter-devkit` lewat pengelola paket. Peluncur akan memberi petunjuk bila helper belum tersedia. Tutup sesi uji dan jalankan kembali `make dev` setelah mengubah JavaScript agar modul dimuat ulang.
+
+Jika `xterm` terpasang pada komputer utama, `make dev` otomatis membuka **Calio — terminal sesi uji** di dalam devkit. Gunakan terminal tersebut untuk memeriksa `echo "$HOME"`; hasilnya harus mengarah ke `/tmp/calio.…`. Terminal workspace tetap memakai lingkungan desktop utama.
 
 Lihat [panduan pengujian](docs/TESTING.md) untuk penjelasan terminal utama, sesi uji dan langkah aktivasi. Panduan [HTML dengan checklist](docs/testing-guide.html) dapat dibuka secara lokal di peramban.
 
@@ -165,7 +167,7 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 Catatan pengujian v0.1.0 mencakup **21 uji unit**, pembukaan sembilan tab, input virtual, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel.
 
-Pengukuran pada 28 Desember 2026 mencatat perubahan RSS terhadap baseline sebesar **+1,75 MiB saat diam** dan **+5,28 MiB pada tab Sistem dengan blur**. Arsip runtime berukuran **43.331 byte**. Angka berasal dari sampel singkat di Shell virtual. Pembacaan tersebut mencakup alokasi Shell, driver dan cache, sehingga belum menetapkan biaya memori Calio secara terpisah atau kestabilan jangka panjang.
+Pengukuran pada 28 Desember 2026 mencatat perubahan RSS terhadap baseline sebesar **+1,75 MiB saat diam** dan **+5,28 MiB pada tab Sistem dengan blur**. Angka berasal dari sampel singkat di Shell virtual sebelum perubahan notch terbaru. Ukuran ZIP saat pengukuran tercatat di [benchmark](docs/BENCHMARK.md); jalankan `make package` untuk ukuran build saat ini. Pembacaan tersebut mencakup alokasi Shell, driver dan cache, sehingga belum menetapkan biaya memori Calio secara terpisah atau kestabilan jangka panjang.
 
 Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa](docs/PERFORMANCE.md) dan [catatan QA](docs/QA.md).
 
@@ -174,7 +176,7 @@ Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa
 - Dukungan saat ini terbatas pada GNOME 50 dan penempatan di monitor utama. Calio memakai beberapa API privat Shell yang perlu ditinjau saat versi GNOME berubah.
 - Kalender membaca agenda pada rentang yang sudah dimuat GNOME. Timer bertahan saat berganti tab, tetapi berhenti saat ekstensi dinonaktifkan. Perubahan jam sistem dapat memengaruhi sisa waktu.
 - MPRIS memerlukan pemutar pada bus sesi yang sama. Sesi pengujian terpisah memiliki bus sendiri.
-- Sampul lokal mendukung PNG, JPEG dan WebP dengan batas sumber 2 MiB. Saat Musik dibuka, sampul dapat diminta melalui HTTPS dari `i.scdn.co`, `i.ytimg.com`, `i1.ytimg.com` atau `lh3.googleusercontent.com` sesuai metadata pemutar.
+- Sampul lokal mendukung PNG, JPEG dan WebP dengan batas sumber 2 MiB. Sampul untuk notch dan tab Musik dapat diminta melalui HTTPS dari `i.scdn.co`, `i.ytimg.com`, `i1.ytimg.com` atau `lh3.googleusercontent.com` sesuai metadata pemutar, termasuk saat island tertutup.
 - Calio tidak menyimpan isi notifikasi ke disk. Integrasi notifikasi mengikuti sesi Shell dan kondisi penguncian.
 - Instalasi pada desktop utama, pemutar nyata, multi-monitor, suspend dan penggunaan harian masih memerlukan verifikasi. Lihat rincian skenario pada [QA](docs/QA.md).
 

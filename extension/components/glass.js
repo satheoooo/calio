@@ -31,10 +31,10 @@ export function glass(app, actor, mode) {
     return alpha;
 }
 
-export function shoulder(right, alpha) {
+export function shoulder(right, alpha, color = '111218') {
     return paint(14,16,(c,w,h) => {
         if (right) { c.translate(w,0); c.scale(-1,1); }
-        ink(c,'111218',alpha);
+        ink(c,color,alpha);
         c.moveTo(0,0); c.lineTo(w,0); c.lineTo(w,h);
         c.curveTo(w,h*.35,w*.65,0,0,0); c.fill();
     });
@@ -45,6 +45,7 @@ export function panelGlass(app, scope) {
         const panel = Main.panel;
         const original = panel.style;
         glass(app,panel,'panel');
+        panel.style += 'background-color:rgba(0,0,0,0.28);border-width:0;box-shadow:none;height:36px;';
         const applied = panel.style;
         panel.add_style_class_name('calio-panel');
         scope.cleanup.push(() => {

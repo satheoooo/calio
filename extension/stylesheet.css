@@ -1,10 +1,11 @@
 .calio-panel .panel-button { color: white; }
-.calio-panel #panelActivities, .calio-panel #panelLeft, .calio-panel #panelRight {
-    background-color: rgba(255,255,255,0.065); border-radius: 16px;
-}
+.calio-panel #panelLeft, .calio-panel #panelRight { background-color: transparent; }
 .calio-trigger { padding: 0; color: white; }
-.calio-strip { spacing: 8px; padding: 0 12px; width: 192px; color: white; }
-.calio-date, .calio-time { width: 76px; font-size: 12px; font-weight: 600; }
+.calio-strip { padding: 0 16px; height: 36px; color: white; background-color: #000; border-radius: 0 0 18px 18px; }
+.calio-notch-content { spacing: 12px; }
+.calio-notch-cover { border-radius: 7px; }
+.calio-panel-clock { spacing: 8px; padding: 0 8px; }
+.calio-date, .calio-time { font-size: 12px; font-weight: 600; }
 .calio-island, .calio-tip, .calio-toast { color: #fff; font-size: 13px; }
 .calio-header { spacing: 4px; padding: 8px 8px 6px; }
 .calio-nav { height: 34px; width: 32px; border-radius: 14px; }

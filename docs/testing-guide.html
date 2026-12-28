@@ -31,25 +31,26 @@ footer{padding:26px 0 52px;color:#c6c6d1}#status{position:fixed;bottom:16px;righ
 <path fill="#fff" d="M4 55C1 34 2 0 17 0C28 0 33 15 36 24Q50 20 64 24C67 15 72 0 83 0C98 0 99 34 96 55C112 96 78 104 50 104C22 104 -12 96 4 55"/>
 <path stroke="#181925" stroke-width="12" stroke-linecap="round" d="M34 57v14M66 57v14"/></g></svg>
 <div><h1>Uji Calio di GNOME</h1><p>Coba sembilan fitur di desktop terpisah. Pilih sendiri kapan ingin memasang ke desktop utama.</p></div></div>
-<aside>Target GNOME Shell 50. Semua perintah make dijalankan di terminal utama Antigravity. Chat agen adalah tempat untuk bertanya.</aside>
+<aside>Target Linux dengan GNOME Shell 50. Jalankan perintah make sebagai pengguna biasa di terminal dari folder proyek. Gunakan terminal dan editor pilihan Anda.</aside>
 <h2>1. Buka proyek</h2>
-<p>Tekan Super dan cari Antigravity. Pilih File → Open Folder, lalu buka folder Calio. Pilih Terminal → New Terminal. Perintah di bawah masuk ke folder proyek dan menampilkan lokasinya. Perhatikan huruf C besar.</p>
-<div class="line"><code>cd ~/dev/Calio
+<p>Buka terminal, unduh sumber ke direktori pilihan Anda, lalu masuk ke hasil clone. Jika sudah memiliki salinan proyek, masuk ke folder yang berisi Makefile.</p>
+<div class="line"><code>git clone https://github.com/satheoooo/calio.git
+cd calio
 pwd</code></div>
 <h2>2. Periksa komputer</h2>
 <p>Periksa versi, alat dan skema, lalu jalankan uji perhitungan. Hasil yang diharapkan adalah tanda centang dan jumlah uji yang lulus.</p>
 <div class="line"><code>make doctor
 make test
 make check</code></div>
-<div class="flow"><b>Terminal utama di Antigravity</b><div>↓ make smoke<span>Monitor virtual → log dan gambar</span></div><div>↓ make dev<span>Jendela GNOME → terminal uji</span></div></div>
+<div class="flow"><b>Terminal utama</b><div>↓ make smoke<span>Monitor virtual → log dan gambar</span></div><div>↓ make dev<span>Jendela GNOME → terminal uji</span></div></div>
 <h2>3. Coba tanpa memasang</h2>
 <p>Jalankan uji otomatis. Tunggu sampai terlihat CALIO PASS. Buka folder dist untuk melihat gambar dari Shell uji. Tidak ada jendela kedua pada langkah ini.</p>
 <div class="line"><code>make smoke</code></div>
 <p>Untuk mencoba sendiri, periksa hasil doctor. Bila helper mutter-devkit belum tersedia, gunakan smoke atau periksa paket Ubuntu dengan <code>apt show mutter-dev-bin</code>. Pemasangan paket sistem bersifat terpisah dan opsional. Pada Wayland dengan helper terpasang, buka jendela GNOME kedua.</p>
 <div class="line"><code>make dev</code></div>
-<p>Di dalam jendela kedua, buka ruang kerja. Tekan Alt+F2 dan ketik <code>ptyxis --new-window</code>. Pastikan terminal itu milik sesi uji dengan melihat folder home.</p>
+<p>Calio aktif otomatis setelah monitor siap. Jika xterm terpasang, gunakan terminal <strong>Calio — terminal sesi uji</strong> yang terbuka otomatis di dalam jendela kedua. Ptyxis dapat gagal karena sesi D-Bus privat tidak menyediakan scope systemd pengguna. Tanpa xterm, Calio tetap dapat dicoba lewat maskot. Pastikan terminal milik sesi uji dengan melihat folder home.</p>
 <div class="line"><code>echo "$HOME"</code></div>
-<aside>Lanjutkan di terminal uji hanya bila HOME diawali /tmp/calio. Jika tertulis /home/satheo, kembali ke jendela uji.</aside>
+<aside>Lanjutkan di terminal uji hanya bila HOME diawali /tmp/calio. Jika tertulis direktori home akun Anda, kembali ke jendela uji.</aside>
 <p>Jika Calio belum aktif, aktifkan salinan sementara lalu buka preferensinya.</p>
 <div class="line"><code>gnome-extensions enable calio@satheoooo
 gnome-extensions prefs calio@satheoooo</code></div>

@@ -25,7 +25,9 @@ else
 fi
 tmp=$(mktemp -d /tmp/calio.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
+pipewire_runtime_dir=${PIPEWIRE_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-}}
 export HOME="$tmp" XDG_DATA_HOME="$tmp/data" XDG_CONFIG_HOME="$tmp/config" XDG_CACHE_HOME="$tmp/cache" XDG_STATE_HOME="$tmp/state" XDG_RUNTIME_DIR="$tmp/run"
+if [[ $mode == dev && -n $pipewire_runtime_dir ]]; then export PIPEWIRE_RUNTIME_DIR="$pipewire_runtime_dir"; fi
 mkdir -p "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$root/dist"
 chmod 700 "$XDG_RUNTIME_DIR"
 export GSETTINGS_BACKEND=keyfile GNOME_SHELL_SESSION_MODE=user XDG_CURRENT_DESKTOP=GNOME

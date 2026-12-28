@@ -4,7 +4,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Scope} from '../core/scope.js';
 import {Alerts, tabs, ordered, duration} from '../core/model.js';
 import {box, label, button, icon, stack, move, center} from './ui.js';
-import {mascot} from './drawing.js';
+import {mascot, picture} from './drawing.js';
 import {glass, panelGlass, shoulder} from './glass.js';
 import {home, system, network, battery} from '../widgets/status.js';
 import {calendar, focus, notifications, settings} from '../widgets/tools.js';
@@ -35,16 +35,31 @@ export class Island extends Scope {
             this.on(Main.layoutManager,'startup-complete',() => panelGlass(app,this));
         else panelGlass(app,this);
         const native = this.dateMenu._clockDisplay;
-        const gesture = this.dateMenu._clickGesture;
-        const wasEnabled = gesture?.get_enabled();
         const wasVisible = native.visible;
+        const dateContainer = this.dateMenu.container;
+        const dateParent = dateContainer.get_parent();
+        const dateIndex = dateParent.get_children().indexOf(dateContainer);
         this.date = label('', 'calio-date');
         this.time = label('', 'calio-time');
         this.time.clutter_text.set_line_alignment(1);
-        const face = mascot(app,this,26);
-        const strip = box(false,'calio-strip',this.date,face,this.time);
-        const opacity = glass(app,strip,'idle');
-        const wings = [shoulder(false,opacity),shoulder(true,opacity)];
+        const clock = box(false,'calio-panel-clock',this.date,this.time);
+        native.get_parent().insert_child_above(clock,native);
+        native.hide();
+        dateParent.remove_child(dateContainer);
+        Main.panel._rightBox.add_child(dateContainer);
+        this.cover = new St.Icon({gicon:icon(app,'music').gicon,icon_size:24,y_align:center,
+            style_class:'calio-notch-cover'});
+        this.equalizer = picture('equalizer',24);
+        this.equalizer.y_align = center;
+        const spacer = new St.Widget({x_expand:true});
+        const railContent = box(false,'calio-notch-content',this.cover,spacer,this.equalizer);
+        railContent.x_expand = true;
+        const face = mascot(app,this,32);
+        face.x_align = face.y_align = center;
+        const strip = stack(railContent,face);
+        strip.style_class = 'calio-strip';
+        strip.style = 'width:'+Math.min(304,Math.max(120,Math.floor(monitor.width/size)-640))+'px;';
+        const wings = [shoulder(false,1,'000000'),shoulder(true,1,'000000')];
         wings.forEach(w => { w.y_align = start; });
         this.trigger = button('Calio',() => {
             if (app.bool('pin-click')) this.togglePin();
@@ -52,14 +67,15 @@ export class Island extends Scope {
         },box(false,'',wings[0],strip,wings[1]),'calio-trigger');
         this.trigger.y_align = Clutter.ActorAlign.FILL;
         this.trigger.track_hover = true;
-        native.get_parent().insert_child_above(this.trigger,native);
-        native.hide();
-        gesture?.set_enabled(false);
+        Main.panel._centerBox.insert_child_at_index(this.trigger,dateIndex);
         this.cleanup.push(() => {
-            gesture?.set_enabled(wasEnabled);
+            dateContainer.get_parent()?.remove_child(dateContainer);
+            dateParent.insert_child_at_index(dateContainer,dateIndex);
+            clock.destroy();
             native.visible = wasVisible;
             this.trigger.destroy();
         });
+        this.update('media');
         this.pin = button(t('Sematkan','Pin'),() => this.togglePin(),icon(app,'pin',17),'calio-nav');
         const mini = button('Calio',() => this.togglePin(),mascot(app,this,26,'header'),'calio-nav');
         mini.visible = app.bool('mascot');
@@ -312,6 +328,13 @@ export class Island extends Scope {
         move(this.app,this.body,190,{opacity:255,translation_y:0});
     }
     update(key) {
+        if (key === 'media' || key === 'art') {
+            const media = this.app.media;
+            if (key === 'media') media.loadArt(media.info?.art);
+            this.cover.gicon = media.art ?? icon(this.app,'music').gicon;
+            this.cover.opacity = media.info ? 255 : 110;
+            this.equalizer.opacity = media.info?.playing ? 255 : 75;
+        }
         if (this.opened && !this.page?.dead) this.render?.(key);
     }
     notice(iconKey,text,priority,reason = iconKey) {

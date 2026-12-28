@@ -1,6 +1,6 @@
 # Mengembangkan Calio
 
-Buka folder Calio di Antigravity. Jalankan `make help`, `make doctor`, `make test`, `make check` dan `make smoke`. Untuk melihat perubahan secara langsung, tutup jendela uji dan ulangi `make dev`. Modul ES dicache selama proses Shell hidup.
+Buka folder hasil clone di editor pilihan Anda dan jalankan perintah dari terminal pada folder yang berisi `Makefile`. Ikuti [panduan pengujian](TESTING.md) untuk kebutuhan alat dan cara mengunduh sumber. Jalankan `make help`, `make doctor`, `make test`, `make check` dan `make smoke`. Untuk melihat perubahan secara langsung, tutup jendela uji dan ulangi `make dev`. Modul ES dicache selama proses Shell hidup.
 
 ## Alur kode
 
@@ -12,7 +12,7 @@ Buka folder Calio di Antigravity. Jalankan `make help`, `make doctor`, `make tes
 |core/language.js|Pemilihan bahasa Indonesia, Inggris dan format lokal|
 |services/monitor.js|Pembacaan asinkron proc, sys, kapasitas root, NetworkManager dan UPower|
 |services/media.js|Penemuan nama MPRIS, properti, Seeked, kontrol dan sampul|
-|components/island.js|Sisipan jam, navigasi, fokus, sematan, area gulir dan peringatan|
+|components/island.js|Notch tengah, penempatan menu tanggal, navigasi, fokus, sematan, area gulir dan peringatan|
 |components/ui.js, glass.js, drawing.js|Kontrol St, efek Shell, maskot dan grafik Cairo|
 |widgets/status.js, tools.js, music.js|Sembilan fungsi untuk membuat tab dan memperbarui aktor|
 |prefs.js, schemas/|Jendela GTK4 dan Adwaita, batas setelan dan default|

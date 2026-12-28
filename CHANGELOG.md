@@ -1,5 +1,11 @@
 # Riwayat
 
+## Belum dirilis
+
+- Notch hitam dengan maskot dan indikator musik di tengah; menu tanggal dan jam berada di kanan, lalu pulih ke posisi semula saat Calio dimatikan.
+- Sesi interaktif menunggu monitor siap, meneruskan socket PipeWire untuk devkit dan membuka terminal uji otomatis bila xterm tersedia.
+- Panduan pengujian dan pengembangan berlaku untuk terminal serta editor pilihan pengguna, dengan langkah clone dan kebutuhan lingkungan.
+
 ## 0.1.0 · 28 Desember 2026
 
 Rilis uji pribadi untuk GNOME Shell 50. Menambahkan maskot vektor, sembilan tab, material kaca, layanan lokal, preferensi dwibahasa, pengujian Shell virtual dan kemasan ZIP. Lihat docs/QA.md untuk cakupan pengujian dan skenario tersisa.

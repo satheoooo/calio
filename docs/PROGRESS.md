@@ -1,5 +1,7 @@
 # Pengerjaan Calio
 
+Arsip tahapan implementasi awal. Untuk mencoba Calio di komputer Anda, mulai dari [panduan pengujian](TESTING.md). Daftar selesai di bawah mencatat implementasi; cakupan verifikasi tetap mengikuti [QA](QA.md).
+
 - [x] 0 · Inventaris skill, pencarian, validasi skill proyek
 - [x] 1 · Lingkungan, demo, sumber Shell terpasang dan dokumentasi
 - [x] 2 · Fondasi modul ES, skema dan sesi uji

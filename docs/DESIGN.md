@@ -2,7 +2,7 @@
 
 ## Satu wajah sebagai titik perhatian
 
-Saat tertutup, tanggal dan jam mengapit kepala putih. Pada GNOME 50 Calio menyisipkan tombol di wadah jam. Lebar isi 192 px ditambah bantalan dan bahu. Tinggi mengikuti panel. Saat dibuka, pusat tetap di tepi atas monitor utama. Tombol maskot ada di kiri, sematan di kanan. Baris ikon tidak berpindah saat tab berubah.
+Saat tertutup, notch hitam bersudut bawah membulat menempatkan maskot putih di tengah, sampul musik di kiri dan indikator pemutaran di kanan. Lebar isi maksimum 304 px ditambah bantalan dan bahu, menyusut pada monitor sempit. Menu tanggal GNOME dipindahkan sementara ke ujung kanan panel; tanggal dan jam lokal Calio menggantikan label jam di dalam menu yang sama. Kalender, notifikasi serta indikator sistem tetap berfungsi. Posisi, urutan dan visibilitas semula dipulihkan saat disable. Saat dibuka, island tetap di tengah tepi atas monitor utama. Tombol maskot ada di kiri, sematan di kanan. Baris ikon tidak berpindah saat tab berubah.
 
 |Ikon|Fitur dan petunjuk visual|
 |---|---|

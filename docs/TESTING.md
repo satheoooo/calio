@@ -1,13 +1,16 @@
 # Belajar menguji Calio
 
-Tidak perlu masuk sebagai administrator. Mulai dari monitor virtual agar desktop sehari-hari tetap seperti biasa.
+Panduan ini dapat diikuti dari terminal Linux mana pun pada desktop GNOME Shell 50. Tidak perlu editor atau agen AI tertentu. Jalankan perintah `make` sebagai pengguna biasa dari direktori proyek. Mulai dari monitor virtual sebelum memasang ke desktop sehari-hari.
 
-## 1. Kenali tiga tempat mengetik
+## 1. Periksa kebutuhan dan kenali terminal
+
+Calio menargetkan GNOME Shell **50**. Untuk `make dev`, gunakan sesi Wayland. Distribusi lain yang menyediakan versi dan dependensi tersebut dapat dicoba, tetapi pengujian yang tercatat sejauh ini memakai Ubuntu; lihat [kompatibilitas](../README.md#kompatibilitas).
+
+Siapkan Git, Make, Bash, GJS, Python 3, Node.js, GLib, D-Bus, `gnome-extensions`, `zip` dan `unzip` melalui pengelola paket distribusi. Modul GI yang dipakai mencakup GTK 4, Libadwaita, Gio, GdkPixbuf, Soup 3, NetworkManager dan UPower. `make doctor` membantu menemukan kebutuhan yang belum tersedia; nama paket dapat berbeda antar-distribusi. Helper `mutter-devkit` dan `xterm` hanya diperlukan untuk fitur sesi interaktif yang dijelaskan di langkah 4.
 
 |Tempat|Fungsi|
 |---|---|
-|Chat agen Antigravity|Tulis pertanyaan atau ceritakan masalah. Chat tidak menjalankan perintah terminal dengan sendirinya.|
-|Terminal utama di Antigravity|Jalankan perintah make dari folder proyek.|
+|Terminal utama|Terminal aplikasi desktop atau terminal editor pilihan Anda. Jalankan perintah make dari folder proyek di sini.|
 |Terminal di jendela GNOME uji|Jalankan perintah gnome-extensions hanya untuk sesi percobaan setelah memastikan HOME sementara.|
 
     Terminal utama ── make smoke ── GNOME virtual ── gambar dan log di dist/
@@ -17,17 +20,15 @@ Tidak perlu masuk sebagai administrator. Mulai dari monitor virtual agar desktop
 
 ## 2. Buka proyek dan terminal
 
-1. Tekan tombol Super, ketik Antigravity lalu buka aplikasinya.
-2. Pilih File → Open Folder. Tekan Ctrl+L, ketik `~/dev/Calio` dan pilih Open. Di mesin ini C besar. Jika direktori Anda benar-benar bernama `~/dev/calio`, pakai ejaan yang tertera di pengelola berkas.
-3. Pilih Terminal → New Terminal. Panel teks di bawah editor adalah terminal utama.
-4. Pindah ke proyek lalu lihat alamat aktif.
+Di terminal utama, unduh sumber ke direktori pilihan Anda lalu masuk ke hasil clone.
 
 ```bash
-cd ~/dev/Calio
+git clone https://github.com/satheoooo/calio.git
+cd calio
 pwd
 ```
 
-Contoh keluaran di komputer ini adalah `/home/satheo/dev/Calio`. Jika muncul “No such file”, periksa kapitalisasi.
+Jika sudah memiliki salinan proyek, cukup masuk ke direktori tersebut. Jalankan seluruh perintah berikut dari folder yang berisi `Makefile`. Nama folder mengikuti lokasi clone Anda; Linux membedakan huruf besar dan kecil.
 
 ## 3. Jalankan pemeriksaan
 
@@ -67,13 +68,13 @@ Cari `CALIO INPUT PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS`. Untuk meli
 
 ## 4. Buka jendela percobaan
 
-Pada komputer yang diperiksa, program pendamping devkit belum terpasang. Periksa deskripsi paket Ubuntu terlebih dahulu.
+Periksa hasil `make doctor`. Jika helper devkit belum tersedia, cari paket yang menyediakan `mutter-devkit` melalui pengelola paket distribusi dan sesuaikan versinya dengan Mutter/Shell. Pada Ubuntu, periksa paket berikut.
 
 ```bash
 apt show mutter-dev-bin
 ```
 
-Jika Anda ingin menambahkan helper sistem itu, pilih paket mutter-dev-bin lewat pengelola paket Ubuntu atau, setelah meninjau persetujuan perubahan, jalankan `sudo apt install mutter-dev-bin` sendiri. Langkah ini opsional dan tidak dijalankan selama pengembangan. Pengujian virtual dapat dilakukan tanpanya.
+Jika Anda ingin menambahkan helper sistem itu, pilih paket mutter-dev-bin lewat pengelola paket Ubuntu atau jalankan `sudo apt install mutter-dev-bin` sendiri. Langkah ini opsional. Pengujian virtual dapat dilakukan tanpanya.
 
 Dari terminal utama, minta Calio membuat desktop GNOME kedua.
 
@@ -83,13 +84,13 @@ make dev
 
 Hasil yang diharapkan setelah helper tersedia adalah satu jendela berisi desktop baru, wallpaper bawaan, bilah atas dan Calio. Jika Overview terbuka, klik ruang kerja di tengah. Sesi memakai HOME, konfigurasi, data, runtime dan cache sementara. Aplikasi masih bisa mengakses perangkat keras dan layanan sistem. Jangan simpan pekerjaan penting di dalamnya. Jika hanya muncul pesan helper, gunakan langkah 3.
 
-**Aktivasi di terminal uji.** Klik bagian dalam jendela uji. Buka Activities, cari Terminal atau Ptyxis lalu buka di sana. Alternatifnya gunakan Alt+F2 di dalam jendela uji dan ketik `ptyxis --new-window`. Periksa lokasi HOME sebelum mengaktifkan apa pun.
+**Terminal uji.** Calio aktif otomatis setelah monitor siap. Jika `xterm` terpasang, `make dev` membuka **Calio — terminal sesi uji** di dalam jendela GNOME kedua. Gunakan terminal itu untuk pemeriksaan berikut. Ptyxis dapat gagal karena bus privat ini tidak menyediakan scope systemd pengguna. Jika xterm tidak tersedia, Anda tetap dapat mencoba Calio lewat maskot. Periksa lokasi HOME sebelum mengaktifkan apa pun.
 
 ```bash
 echo "$HOME"
 ```
 
-Lanjutkan hanya jika hasil diawali `/tmp/calio.`. Jika terbaca `/home/satheo`, itu terminal utama. Jangan jalankan perintah aktivasi di sana saat menguji. Periksa status di **terminal uji**.
+Lanjutkan hanya jika hasil diawali `/tmp/calio.`. Jika hasilnya direktori home akun Anda, itu terminal utama. Jangan jalankan perintah aktivasi di sana saat menguji. Periksa status di **terminal uji**.
 
 ```bash
 gnome-extensions info calio@satheoooo
@@ -106,7 +107,7 @@ Untuk X11, gunakan mesin virtual atau akun uji terpisah dengan sesi GNOME 50 Way
 
 ## 5. Daftar periksa manual
 
-- [ ] **Panel** · Periksa satu jam, tanggal lokal dan posisi tengah. Arahkan penunjuk dekat wajah. Mata mengikutinya dan sesekali berkedip. Periksa saat diam serta saat gerakan dikurangi.
+- [ ] **Panel** · Periksa notch hitam dan maskot di tengah, serta satu tanggal dan jam di kanan. Klik jam untuk membuka kalender GNOME. Arahkan penunjuk dekat wajah. Mata mengikutinya dan sesekali berkedip. Periksa saat diam serta saat gerakan dikurangi.
 - [ ] **Navigasi** · Lewati pulau dengan cepat lalu diam sebentar di atasnya. Pindah ke isi. Keluar, sematkan lewat kepala atau pin, lepaskan, klik di luar dan tekan Escape. Uji gulir, Tab, Shift+Tab, panah dan tooltip.
 - [ ] **Beranda** · Cocokkan waktu. Klik ringkasan Sistem, Fokus dan lagu aktif bila ada.
 - [ ] **Musik** · Buka pemutar yang mendukung MPRIS di dalam sesi uji. Periksa Spotify, Firefox, Chromium atau VLC secara terpisah, lalu dua sekaligus. Jeda, lanjut, ganti lagu, uji seek, pilih pemutar dan tutup. Tanpa sampul akan muncul ikon. Tanpa sumber posisi, kontrol seek tidak boleh menawarkan angka palsu.

@@ -6,11 +6,11 @@ Pengujian 28 Desember 2026 pada GNOME Shell 50.1. Lingkungan uji memakai Wayland
 
 |Pemeriksaan|Hasil dan cakupan|
 |---|---|
-|make doctor|GNOME, GI, perkakas dan metadata terdeteksi. Peringatan mutter-devkit. Ekstensi Monitor dan User Themes terdeteksi aktif.|
+|make doctor|GNOME 50.1, GJS 1.88.0, GI, perkakas, metadata dan helper devkit terdeteksi pada pemeriksaan ulang. Bus desktop utama tidak dapat dibaca dari sandbox.|
 |make test|21 uji GJS lulus. Delta CPU, RAM, swap, penyimpanan, laju jaringan, reset dan pergantian antarmuka, daya, sensor hilang, waktu, kalender, ekspresi, histeresis, antrean, setelan, media kosong dan pembersihan.|
 |make check|Sintaks modul, skrip Bash, jalur impor lokal, resource Shell, aset, versi, skema dan aturan statis siklus hidup lulus. Pemeriksaan statis hanya menyaring beberapa pola.|
-|make smoke|CALIO INPUT PASS, CALIO NOTIFICATIONS PASS dan CALIO PASS. Semua sembilan tab tampil dan berada dalam batas monitor virtual. Diuji melalui API Clutter dengan penunjuk dan papan ketik virtual.|
-|Interaksi|Hover, bergerak ke isi, keluar, klik cepat pada kepala, pin, gulir, panah kanan setelah fokus navigasi, Escape dan klik luar lulus. Tiga kali disable/enable melalui metode ekstensi memulihkan jam, gaya dan efek panel. Uji 50 buka-tutup cepat mencakup tab bergantian.|
+|make smoke|Pemeriksaan ulang notch menghasilkan CALIO MONITOR PASS, CALIO INPUT PASS, CALIO NOTIFICATIONS PASS dan CALIO PASS. Mount menunggu monitor tersedia. Semua sembilan tab tampil dan berada dalam batas monitor virtual. Diuji melalui API Clutter dengan penunjuk dan papan ketik virtual.|
+|Interaksi|Hover, bergerak ke isi, keluar, klik cepat pada kepala, pin, gulir, panah kanan setelah fokus navigasi, Escape dan klik luar lulus. Tiga kali disable/enable melalui metode ekstensi memulihkan jam, gaya, efek, induk dan urutan menu tanggal pada panel. Notch berada di tengah dan menu tanggal di kanan saat aktif. Uji 50 buka-tutup cepat mencakup tab bergantian.|
 |Media|Pemutar D-Bus buatan di bus privat merespons Position, PlayPause dan SetPosition. Sampul PNG lokal didekode, penghapusan pemutar mengembalikan keadaan kosong. Tidak ada audio yang diputar.|
 |Kalender dan pesan|Tombol membuka kalender asli GNOME. Satu pesan percobaan Shell muncul dan dapat ditutup. Tombol Jangan Ganggu mengubah show-banners dan mengembalikan setelan dalam sesi terpisah.|
 |Fokus dan pengaturan|Timer pendek di pengujian selesai setelah pindah tab. Peringatan muncul setelah tutup. Mode hemat, pengurangan gerak, Inggris, lebar 320 dan menu tambahan terdeteksi. Jendela preferensi bernama Calio terbuka.|
@@ -30,7 +30,7 @@ Pengujian 28 Desember 2026 pada GNOME Shell 50.1. Lingkungan uji memakai Wayland
 
 ## Batas dan cara melanjutkan
 
-- `make dev` berhenti dengan petunjuk mutter-dev-bin pada mesin ini. Jendela devkit, penutupan jendela dan pembukaan terminal di dalamnya belum diuji. `make smoke` adalah jalur yang telah berhasil.
+- Log verifikasi devkit sebelumnya memuat `CALIO NOTCH DEV PASS true true`: notch terpasang di tengah dan menu tanggal di kanan. Sesi itu ditutup dengan timeout; penutupan lewat jendela dan terminal xterm otomatis belum diverifikasi ulang. `make smoke` lulus pada pemeriksaan ulang.
 - Belum diuji di desktop utama, termasuk pemasangan, pencopotan, pemulihan cadangan, setelan lintas login dan konflik ekstensi lain. Skrip instalasi dan pencopotan hanya diperiksa sintaks dan alurnya.
 - Belum diuji secara fisik pada 125%, beberapa monitor, wallpaper foto terang/gelap, jendela maksimum, layar penuh, suspend, penguncian, cabut-pasang daya, perpindahan jaringan, VPN nyata atau perangkat tanpa baterai. Verifikasi gerak mata halus, kedip ganda, semua ekspresi, tombol pin dan tooltip secara visual.
 - Belum diuji Spotify, VLC, Firefox, Chromium, banyak pemutar sekaligus, sampul daring, seek yang ditolak, perpindahan trek nyata, penghapusan banyak notifikasi, pesan dari aplikasi lain, agenda pribadi dan seluruh jenis peringatan perangkat. Ikuti [daftar uji](TESTING.md).
