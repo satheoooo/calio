@@ -43,7 +43,7 @@ Pilih berkas pada kolom **Unduh langsung**. Arsip **Source code** berisi kode su
 1. Unduh dan buka `Calio-0.2.0-windows-x64-setup.exe`. Ikuti pemasang untuk akun Anda. Biarkan koneksi internet aktif jika pemasang perlu mengambil WebView2.
 2. Jalankan **Calio** dari menu Start. Klik maskot di tengah atas layar atau ikon Calio di area notifikasi.
 
-Pemasang prarilis ini belum ditandatangani dengan sertifikat penerbit. Windows dapat menampilkan peringatan atau memblokirnya.
+[Kontrol musik Windows](https://learn.microsoft.com/en-us/uwp/api/windows.media.control.globalsystemmediatransportcontrolssessionmanager?view=winrt-26100) memerlukan Windows 10 versi 1809 atau lebih baru. Pemasang prarilis ini belum ditandatangani dengan sertifikat penerbit. Windows dapat menampilkan peringatan atau memblokirnya.
 
 ### macOS
 
@@ -153,7 +153,9 @@ Rincian berikut berlaku untuk ekstensi Linux. Untuk Windows dan macOS, lihat [Ca
 
 Tangkapan layar berasal dari GNOME Shell pada sesi pengujian virtual. Hasil dapat berbeda mengikuti tema, skala dan kemampuan perangkat.
 
-## Kompatibilitas GNOME
+## Kompatibilitas
+
+Tabel ini khusus untuk ekstensi GNOME. Target Windows dan macOS tercantum di [panduan instalasi](#instalasi).
 
 | Komponen | Dukungan |
 | --- | --- |
