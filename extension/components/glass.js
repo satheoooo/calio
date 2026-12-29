@@ -8,15 +8,19 @@ import {paint, ink} from './drawing.js';
 
 export function glass(app, actor, mode) {
     const preset = app.str('material');
-    const solid = preset === 'Solid' || app.low;
+    const solid = preset === 'Solid' || preset === 'Performance';
     const bias = preset === 'Crystal' ? -.14 : preset === 'Dark Glass' ? .17 : 0;
     const alpha = solid ? 1 : clamp(1-app.int('transparency')/100+bias, .36, .96);
     const base = Math.round(17+(78-app.int('darkness'))*.45);
     const rgba = k => 'rgba(' + [base,base+1,base+7,k.toFixed(2)].join(',') + ')';
-    const radius = mode === 'panel' ? 0 : app.int('corner');
+    const radius = app.int('corner');
     const light = app.bool('decoration') && !app.low ? app.int('reflection')/100 : 0;
-    if (mode !== 'desktop') {
-        actor.style = (actor.style ? actor.style.replace(/;?\s*$/, ';') : '') + 'background-color:'+rgba(alpha)+';border-radius: 0 0 '+radius+'px '+radius+
+    if (mode === 'panel') {
+        const opacity = solid ? 1 : Math.max(.12,alpha-.4);
+        const original = actor.style ? actor.style.replace(/;?\s*$/, ';') : '';
+        actor.style = original+'background-color:rgba(0,0,0,'+opacity.toFixed(2)+');border-width:0;box-shadow:none;height:28px;';
+    } else if (mode === 'island') {
+        actor.style = 'background-color:'+rgba(alpha)+';border-radius: 0 0 '+radius+'px '+radius+
             'px;border-width:0 0 1px 0;border-color:rgba(255,255,255,'+app.int('border')/100+');'+
             'box-shadow: inset 0 -2px 0 rgba(255,255,255,'+light+');';
     }
@@ -65,7 +69,8 @@ export function watchBackdrop(island,scope) {
 export function musicGlass(island,rgb,karaoke = false) {
     let style = island.glassStyle;
     if (rgb) {
-        const alpha = Math.max(.86,island.glassAlpha);
+        // Keep artwork readable while preserving the difference between glass presets.
+        const alpha = .6 + .4*island.glassAlpha;
         const level = Math.max(130,...rgb);
         const tone = strength => 'rgba('+rgb.map(c => Math.round(10+strength*c/level)).join(',')+','+alpha+')';
         style += 'background-gradient-direction:vertical;background-gradient-start:'+tone(karaoke ? 18 : 24)+
@@ -88,7 +93,6 @@ export function panelGlass(app, scope) {
         const panel = Main.panel;
         const original = panel.style;
         glass(app,panel,'panel');
-        panel.style += 'background-color:rgba(0,0,0,0.28);border-width:0;box-shadow:none;height:28px;';
         const applied = panel.style;
         panel.add_style_class_name('calio-panel');
         scope.cleanup.push(() => {

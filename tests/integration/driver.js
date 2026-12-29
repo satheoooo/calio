@@ -313,7 +313,7 @@ async function backdropChecks(app) {
     for (let x=420;x<860;x+=12)
         stripes.add_child(new St.Widget({x,width:6,height:800,style:'background-color:black;'}));
     // Sample the gap between header and body. No desktop or network information is saved.
-    async function measure(name,blur) {
+    async function measure(name,blur,opaque = false) {
         await pause(470);
         const pic = await pixels(550,60,180,4);
         const data = pic.get_pixels();
@@ -322,7 +322,8 @@ async function backdropChecks(app) {
         const effect = app.island.surface.get_effect('calio-blur');
         console.log('CALIO BLUR',name,contrast,Math.min(...band),!!effect?.enabled);
         check(blur ? effect?.enabled && contrast <= 5 && Math.min(...band)>30 :
-            !effect?.enabled && (app.low ? Math.max(...band)<25 : contrast>40),'Kabur latar '+name);
+            !effect?.enabled && (opaque ? Math.max(...band)<25 : contrast>25),'Kabur latar '+name);
+        return contrast;
     }
     try {
         app.island.open(true,'home');
@@ -344,7 +345,19 @@ async function backdropChecks(app) {
         await measure('lebar awal',true);
         const prefs = app.getSettings();
         prefs.set_boolean('low',true);
-        await measure('hemat',false);
+        const normal = await measure('hemat',false);
+        await pause(2000);
+        prefs.set_string('material','Crystal');
+        const crystal = await measure('Crystal hemat',false);
+        prefs.set_string('material','Dark Glass');
+        const dark = await measure('Dark Glass hemat',false);
+        check(crystal > normal && normal > dark,'Pilihan bahan saat mode hemat');
+        prefs.set_string('material','Solid');
+        await measure('Solid hemat',false,true);
+        prefs.set_string('material','Performance');
+        await measure('Performance',false,true);
+        prefs.reset('material');
+        check(await measure('Glass hemat',false) === normal,'Glass pulih setelah Performance');
         prefs.reset('low');
         await measure('hemat nonaktif',true);
         prefs.set_boolean('desktop-blur',true);

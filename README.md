@@ -16,7 +16,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/satheoooo/calio/releases/tag/v0.1.0"><strong>Unduh Calio 0.1.0</strong></a> ·
+  <a href="https://github.com/satheoooo/calio/releases/tag/v0.1.1-linux"><strong>Unduh Calio 0.1.1 · Linux</strong></a> ·
   <a href="#instalasi">Instalasi</a> ·
   <a href="#fitur">Fitur</a> ·
   <a href="#pengembangan">Pengembangan</a> ·
@@ -32,11 +32,11 @@
 
 Calio memerlukan **Linux dengan GNOME Shell 50**. Cek versi GNOME di Terminal dengan `gnome-shell --version`.
 
-1. [Unduh **calio-0.1.0.shell-extension.zip**](https://github.com/satheoooo/calio/releases/download/v0.1.0/calio-0.1.0.shell-extension.zip) dan simpan tanpa mengekstraknya.
+1. [Unduh **calio-0.1.1-linux.shell-extension.zip**](https://github.com/satheoooo/calio/releases/download/v0.1.1-linux/calio-0.1.1-linux.shell-extension.zip) dan simpan tanpa mengekstraknya.
 2. Buka folder tempat ZIP tersimpan. Klik kanan di ruang kosong, pilih **Buka di Terminal / Open in Terminal**, lalu jalankan perintah berikut.
 
    ```bash
-   gnome-extensions install ./calio-0.1.0.shell-extension.zip
+   gnome-extensions install ./calio-0.1.1-linux.shell-extension.zip
    ```
 
 3. Simpan pekerjaan. Klik menu sistem di kanan atas → ikon daya → **Log Out / Keluar**. Masuk kembali ke akun yang sama.
@@ -53,10 +53,10 @@ Jika muncul `does not exist` sebelum logout, lanjutkan ke langkah 3 dan 4. Mengu
 <details>
 <summary>Memperbarui, memeriksa status, atau menghapus Calio</summary>
 
-Jika Calio sudah terpasang, unduh ZIP dan buka Terminal di folder unduhan. Untuk mengganti versi lama dengan versi 0.1.0, jalankan perintah ini, lalu ikuti langkah 3 dan 4.
+Jika Calio sudah terpasang, unduh ZIP dan buka Terminal di folder unduhan. Untuk mengganti versi lama dengan versi 0.1.1, jalankan perintah ini, lalu ikuti langkah 3 dan 4.
 
 ```bash
-gnome-extensions install --force ./calio-0.1.0.shell-extension.zip
+gnome-extensions install --force ./calio-0.1.1-linux.shell-extension.zip
 ```
 
 - Cek status dengan `gnome-extensions info calio@satheoooo`.
@@ -71,7 +71,7 @@ Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringka
 
 Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integrasi desktop melalui D-Bus. Bahasa Indonesia menjadi pilihan awal, dengan dukungan bahasa Inggris dan format tanggal sistem.
 
-> **Prarilis 0.1.0.** Target saat ini GNOME Shell 50. Pengujian otomatis telah berjalan di sesi GNOME virtual. Kompatibilitas perangkat dan kestabilan penggunaan harian masih dalam tahap verifikasi.
+> **Prarilis 0.1.1.** Target saat ini GNOME Shell 50. Pengujian otomatis telah berjalan di sesi GNOME virtual. Kompatibilitas perangkat dan kestabilan penggunaan harian masih dalam tahap verifikasi.
 
 > **Privasi** · [Riwayat Clipboard](#clipboard) aktif otomatis di RAM. Salinan sensitif tanpa penanda bisa ikut tersimpan. Untuk mematikannya, buka **Preferensi → Widget → Clipboard**.
 
@@ -79,7 +79,7 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 
 - **Maskot yang ekspresif.** Mata mengikuti penunjuk, berkedip, dan bereaksi terhadap musik, fokus, daya serta kondisi sistem.
 - **Interaksi ringkas.** Hover untuk membuka, pin untuk mempertahankan tampilan, serta navigasi melalui gulir dan papan ketik.
-- **Tampilan yang bisa disesuaikan.** Lima preset material, aksen pastel, transparansi, blur native bila tersedia, dan pengaturan urutan tab.
+- **Tampilan yang bisa disesuaikan.** Lima pilihan bahan, aksen pastel, transparansi, dan pengaturan urutan tab. Mode hemat mempertahankan transparansi bahan dan mematikan blur.
 - **Pemantauan sesuai kebutuhan.** Pembacaan sistem asinkron, riwayat grafik terbatas, pembaruan berbasis sinyal, serta mode hemat sumber daya.
 
 | Tampilan | Fungsi |
@@ -246,7 +246,7 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 Pemeriksaan mencakup **33 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
 
-Pada pengukuran [versi Clipboard](https://github.com/satheoooo/calio/tree/checkpoint-2026-12-29-clipboard) tanggal 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **1,68 MiB di atas kondisi awal saat diam** dan **8,25 MiB lebih tinggi saat Sistem terbuka dengan blur**. Sampel singkat ini mencakup Shell, driver dan cache, dengan riwayat Clipboard kosong. Biaya Calio secara terpisah belum dapat ditentukan.
+Pada pengukuran [versi Clipboard](https://github.com/satheoooo/calio/tree/150c198210575f223808c4cc9687f4d7aebf727a) tanggal 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **1,68 MiB di atas kondisi awal saat diam** dan **8,25 MiB lebih tinggi saat Sistem terbuka dengan blur**. Sampel singkat ini mencakup Shell, driver dan cache, dengan riwayat Clipboard kosong. Biaya Calio secara terpisah belum dapat ditentukan.
 
 Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa](docs/PERFORMANCE.md) dan [catatan QA](docs/QA.md).
 
@@ -258,7 +258,7 @@ Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa
 - Sampul lokal mendukung PNG, JPEG dan WebP dengan batas sumber 2 MiB. Sampul untuk notch dan tab Musik dapat diminta melalui HTTPS dari `i.scdn.co`, `i.ytimg.com`, `i1.ytimg.com` atau `lh3.googleusercontent.com` sesuai metadata pemutar, termasuk saat island tertutup.
 - Lirik daring bersifat opsional dan dicari saat tab Musik digunakan. Metadata lagu dikirim ke `lrclib.net` setelah diaktifkan. Hasil lagu terakhir disimpan sementara di memori, tanpa cache lirik di disk; mematikan opsi membatalkan permintaan yang berjalan.
 - Calio tidak menyimpan isi notifikasi ke disk. Integrasi notifikasi mengikuti sesi Shell dan kondisi penguncian.
-- Berkas instalasi sudah diverifikasi pada GNOME Shell 50.1. Aktivasi setelah masuk ulang, pemutar nyata, multi-monitor, suspend dan penggunaan harian masih memerlukan verifikasi. Lihat rincian skenario pada [QA](docs/QA.md).
+- Berkas instalasi sudah diverifikasi pada GNOME Shell 50.1. Pemutar nyata, multi-monitor, suspend dan penggunaan harian masih memerlukan verifikasi. Lihat rincian skenario pada [QA](docs/QA.md).
 
 ## Dokumentasi
 
@@ -267,6 +267,7 @@ Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa
 | [Pengujian](docs/TESTING.md) | Tutorial pemula, checklist dan pemulihan desktop |
 | [Pemecahan masalah](docs/TROUBLESHOOTING.md) | Dependensi, sesi uji, sensor dan media |
 | [Pengembangan](docs/DEVELOPMENT.md) | Arsitektur, kepemilikan sumber daya dan penambahan widget |
+| [Rencana Linux dan macOS](docs/RENCANA-PLATFORM.md) | Tahapan aplikasi desktop, modul bersama dan rilis tiap OS |
 | [Desain](docs/DESIGN.md) | Maskot, warna, material kaca dan gerak |
 | [Lingkungan](docs/ENVIRONMENT.md) | Konteks perangkat serta versi saat pengujian |
 | [Riwayat perubahan](CHANGELOG.md) | Perubahan tiap versi |

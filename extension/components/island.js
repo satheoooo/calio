@@ -440,6 +440,8 @@ export class Island extends Scope {
         }}));
     }
     destroy() {
+        // Buttons can emit style-changed as their sibling blur surface is destroyed.
+        if (this.content) this.content._calioGlass = null;
         this.capture?.destroy();
         this.page?.destroy();
         super.destroy();

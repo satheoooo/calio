@@ -1,6 +1,12 @@
 # Riwayat
 
-## [0.1.0 · Prarilis GitHub](https://github.com/satheoooo/calio/releases/tag/v0.1.0)
+## [0.1.1 · Linux · GNOME Shell 50](https://github.com/satheoooo/calio/releases/tag/v0.1.1-linux)
+
+- Glass, Crystal dan Dark Glass mengikuti pilihan Bahan meskipun mode hemat aktif. Mode hemat tetap mematikan blur. Solid dan Performance memakai latar pekat.
+- Bilah atas dan gradasi sampul musik mengikuti tingkat transparansi bahan.
+- Saat menerapkan preferensi, Calio melepaskan referensi lapisan kaca sebelum membongkar panel lama.
+
+## [0.1.0 · Linux · GNOME Shell 50](https://github.com/satheoooo/calio/releases/tag/v0.1.0)
 
 - Paket ZIP untuk GNOME Shell 50 tersedia di GitHub Releases. [Panduan pemasangan](README.md#instalasi) mencakup aktivasi setelah masuk ulang dan pembaruan.
 - Seluruh kartu musik di Beranda disorot saat kursor melewati judul atau tombol pemutar.
