@@ -809,6 +809,21 @@ async function smoke(app,enable) {
     check(findActor(app.island.body,a => a.mapped && a.text === 'Latihan pukul 16.00'),'Notifikasi masuk ke dasbor');
     await shot('home-playing',Math.round(app.island.popup.height)+18);
     const pauseButton = findActor(app.island.body,a => a.accessible_name === 'Jeda');
+    const card = player.get_parent();
+    const pointer = Clutter.get_default_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const [cardX,cardY] = card.get_transformed_position();
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(),cardX-3,cardY+card.height/2);
+    await pause(100);
+    const idleTint = card.style;
+    for (const [actor,dx,dy] of [[card,4,card.height/2],[player,10,10],[pauseButton,8,8]]) {
+        const [ax,ay] = actor.get_transformed_position();
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(),ax+dx,ay+dy);
+        await pause(100);
+        check(card.hover && card.style !== idleTint,'Hover seluruh kartu musik');
+    }
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(),cardX-3,cardY+card.height/2);
+    await pause(100);
+    check(!card.hover && card.style === idleTint,'Warna kartu kembali setelah hover');
     pauseButton.emit('clicked',1);
     await pause(200);
     check(!app.media.info.playing && pauseButton.accessible_name === 'Putar','Jeda di dasbor');

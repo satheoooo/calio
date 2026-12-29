@@ -38,8 +38,18 @@ function homePlayer(app,scope) {
     const next = action(app,t('Berikutnya','Next'),'media-skip-forward',() => media.call('Next'));
     const controls = centered(box(false,'calio-row',prev,play,next));
     const card = box(true,'calio-dashboard calio-now',open,seek,controls);
+    card.reactive = true;
+    card.track_hover = true;
     open.y_expand = true;
     card.x_expand = true;
+    function updateTint() {
+        const lift = card.hover ? 20 : 0;
+        const rgb = (media.tint ?? [69,110,152]).map(v => Math.round(v*.58)+lift);
+        const bottom = card.hover ? '#242C38' : '#101824';
+        card.style = 'background-gradient-direction:vertical;background-gradient-start:rgb('+rgb.join(',')+');background-gradient-end:'+bottom+';';
+        redrawGlass(card);
+    }
+    scope.on(card,'notify::hover',updateTint);
     function tick() {
         const pos = media.position, len = media.info?.length;
         seek.visible = pos != null && len > 0;
@@ -56,8 +66,7 @@ function homePlayer(app,scope) {
         const song = media.info;
         const props = media.current?.props;
         cover.gicon = media.art ?? fallback;
-        const rgb = (media.tint ?? [69,110,152]).map(v => Math.round(v*.58));
-        card.style = 'background-gradient-direction:vertical;background-gradient-start:rgb('+rgb.join(',')+');background-gradient-end:#101824;';
+        updateTint();
         title.text = song?.title || t('Belum ada musik','No music playing');
         artist.text = song?.artist || island.names('music');
         album.text = song?.album ?? '';

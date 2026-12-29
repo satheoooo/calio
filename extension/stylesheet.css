@@ -78,5 +78,6 @@
 .calio-dashboard:hover { background-color: rgba(218,232,255,0.19); }
 .calio-dashboard:focus { border-color: #93C5FD; }
 .calio-now .calio-link { padding: 3px 0; }
+.calio-now .calio-link:hover { background-color: transparent; }
 .calio-mini-day, .calio-today { height: 18px; font-size: 12px; }
 .calio-today, .calio-count { background-color: #ff5448; color: white; font-weight: bold; border-radius: 10px; padding: 0 3px; }

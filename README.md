@@ -138,18 +138,22 @@ Untuk mengevaluasi Calio dari komputer Windows atau macOS, gunakan **mesin virtu
 
 ## Instalasi
 
-Setelah meninjau hasil pengujian, jalankan dari direktori proyek untuk memasang Calio pada akun pengguna saat ini. Instalasi lama dengan UUID yang sama akan dicadangkan.
+Di terminal desktop Linux dengan **GNOME Shell 50**, jalankan perintah berikut untuk memasang Calio pada akunmu. Jika repositori sudah ada, buka direktorinya dan jalankan `git pull --ff-only`, lalu `make install`.
 
 ```bash
+git clone https://github.com/satheoooo/calio.git
+cd calio
 make install
 ```
 
-Simpan pekerjaan dan masuk ulang secara manual bila GNOME belum mengenali ekstensi atau masih memuat kode lama. Aktifkan Calio, kemudian buka preferensinya.
+Pemasang mencadangkan versi lama dan menampilkan lokasi cadangannya. Simpan pekerjaan, keluar dari sesi GNOME, lalu masuk kembali agar Shell memuat kode terbaru. Aktifkan Calio dan periksa statusnya.
 
 ```bash
 gnome-extensions enable calio@satheoooo
-gnome-extensions prefs calio@satheoooo
+gnome-extensions info calio@satheoooo
 ```
+
+Arahkan penunjuk ke maskot di bilah atas untuk membuka Beranda. Kartu musik menyala di seluruh permukaannya saat disorot. Klik judul untuk membuka tab Musik, atau gunakan tombol pemutar di bagian bawah kartu. Untuk membuka preferensi, jalankan `gnome-extensions prefs calio@satheoooo`.
 
 Untuk menonaktifkan Calio dan mengeluarkannya dari direktori ekstensi, jalankan perintah berikut. Skrip menyimpan cadangan berkas dan mempertahankan preferensi.
 
@@ -231,7 +235,7 @@ Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa
 - Sampul lokal mendukung PNG, JPEG dan WebP dengan batas sumber 2 MiB. Sampul untuk notch dan tab Musik dapat diminta melalui HTTPS dari `i.scdn.co`, `i.ytimg.com`, `i1.ytimg.com` atau `lh3.googleusercontent.com` sesuai metadata pemutar, termasuk saat island tertutup.
 - Lirik daring bersifat opsional dan dicari saat tab Musik digunakan. Metadata lagu dikirim ke `lrclib.net` setelah diaktifkan. Hasil lagu terakhir disimpan sementara di memori, tanpa cache lirik di disk; mematikan opsi membatalkan permintaan yang berjalan.
 - Calio tidak menyimpan isi notifikasi ke disk. Integrasi notifikasi mengikuti sesi Shell dan kondisi penguncian.
-- Instalasi pada desktop utama, pemutar nyata, multi-monitor, suspend dan penggunaan harian masih memerlukan verifikasi. Lihat rincian skenario pada [QA](docs/QA.md).
+- Berkas instalasi sudah diverifikasi pada GNOME Shell 50.1. Aktivasi setelah masuk ulang, pemutar nyata, multi-monitor, suspend dan penggunaan harian masih memerlukan verifikasi. Lihat rincian skenario pada [QA](docs/QA.md).
 
 ## Dokumentasi
 
