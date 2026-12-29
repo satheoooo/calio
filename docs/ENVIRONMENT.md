@@ -2,7 +2,7 @@
 
 ## Menyiapkan komputer Anda
 
-Gunakan Linux dengan GNOME Shell **50**. Sesi interaktif `make dev` membutuhkan Wayland dan helper `mutter-devkit` yang sesuai versi Mutter. `make smoke` menggunakan monitor virtual tanpa jendela devkit. Windows, macOS dan desktop Linux tanpa GNOME Shell tidak dapat menjalankan Calio secara langsung.
+Panduan ini khusus untuk ekstensi Linux dengan GNOME Shell **50**. Sesi interaktif `make dev` membutuhkan Wayland dan helper `mutter-devkit` yang sesuai versi Mutter. `make smoke` menggunakan monitor virtual tanpa jendela devkit. Untuk Windows dan macOS, lihat [instalasi](../README.md#instalasi) dan [build desktop](../README.md#build-desktop).
 
 Unduh proyek mengikuti [panduan pengujian](TESTING.md), lalu jalankan `make doctor` dari folder hasil clone. Gunakan terminal dan editor pilihan Anda; lokasi folder proyek bebas.
 

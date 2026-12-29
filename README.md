@@ -6,29 +6,62 @@
 
 <p><strong>Your Little Desktop Companion.</strong></p>
 
-<p>Teman kecil di panel GNOME untuk memantau laptop, mengendalikan musik,<br>dan menjaga fokus sepanjang hari.</p>
+<p>Teman kecil di atas layar untuk mengontrol musik, memantau laptop<br>dan menjaga fokus di Windows, macOS dan Linux.</p>
 
 <p>
   <img src="https://img.shields.io/badge/GNOME-50-93C5FD?style=flat-square" alt="GNOME Shell 50">
-  <img src="https://img.shields.io/badge/GJS-native-A7F3D0?style=flat-square" alt="Dibangun dengan GJS">
+  <img src="https://img.shields.io/badge/Windows-x64-A7F3D0?style=flat-square" alt="Windows x64">
+  <img src="https://img.shields.io/badge/macOS-Universal-C4B5FD?style=flat-square" alt="macOS Universal">
   <img src="https://img.shields.io/badge/status-prarilis-FDBA9A?style=flat-square" alt="Status prarilis">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-C4B5FD?style=flat-square" alt="Lisensi GPL-3.0-or-later"></a>
 </p>
 
 <p>
-  <a href="https://github.com/satheoooo/calio/releases/tag/v0.1.1-linux"><strong>Unduh Calio 0.1.1 · Linux</strong></a> ·
-  <a href="#instalasi">Instalasi</a> ·
+  <a href="#instalasi"><strong>Unduh dan instal</strong></a> ·
   <a href="#fitur">Fitur</a> ·
   <a href="#pengembangan">Pengembangan</a> ·
   <a href="#dokumentasi">Dokumentasi</a> ·
   <a href="https://github.com/satheoooo/calio/issues">Laporkan masalah</a>
 </p>
 
-<img src="docs/screens/home.png" width="900" alt="Beranda Calio dengan maskot, sapaan, tanggal dan ringkasan sistem">
+<img src="docs/screens/desktop.png" width="900" alt="Pratinjau Calio Desktop dengan data contoh untuk pemutar, pemantau sistem dan kalender">
 
 </div>
 
 ## Instalasi
+
+| Sistem | Unduh langsung | Catatan rilis |
+| --- | --- | --- |
+| Windows 10/11 x64 | [Installer .exe](https://github.com/satheoooo/calio/releases/download/v0.2.0-windows/Calio-0.2.0-windows-x64-setup.exe) | [0.2.0 Windows](https://github.com/satheoooo/calio/releases/tag/v0.2.0-windows) |
+| macOS 12+ · Apple silicon dan Intel | [DMG universal](https://github.com/satheoooo/calio/releases/download/v0.2.0-macos/Calio-0.2.0-macos-universal.dmg) | [0.2.0 macOS](https://github.com/satheoooo/calio/releases/tag/v0.2.0-macos) |
+| Linux · GNOME Shell 50 | [Ekstensi .zip](https://github.com/satheoooo/calio/releases/download/v0.1.1-linux/calio-0.1.1-linux.shell-extension.zip) | [0.1.1 Linux](https://github.com/satheoooo/calio/releases/tag/v0.1.1-linux) |
+
+Pilih berkas pada kolom **Unduh langsung**. Arsip **Source code** berisi kode sumber untuk pengembangan.
+
+### Windows
+
+1. Unduh dan buka `Calio-0.2.0-windows-x64-setup.exe`. Ikuti pemasang untuk akun Anda. Biarkan koneksi internet aktif jika pemasang perlu mengambil WebView2.
+2. Jalankan **Calio** dari menu Start. Klik maskot di tengah atas layar atau ikon Calio di area notifikasi.
+
+Pemasang prarilis ini belum ditandatangani dengan sertifikat penerbit. Windows dapat menampilkan peringatan atau memblokirnya.
+
+### macOS
+
+1. Buka `Calio-0.2.0-macos-universal.dmg` dan seret **Calio** ke **Applications**.
+2. Buka **Applications → Calio**, lalu klik maskot atau ikon Calio di menu bar.
+3. Untuk mengontrol Spotify atau Music, izinkan akses **Automation** saat macOS memintanya.
+
+Aplikasi memakai tanda tangan ad hoc dan belum dinotarisasi Apple. Gatekeeper dapat memblokirnya. Jika diblokir, tersedia [panduan build lokal](#build-desktop) untuk pengembang.
+
+### Menggunakan Calio Desktop
+
+Tekan **Esc** untuk meringkas panel yang aktif. Klik ikon pin untuk membiarkannya terbuka. Pilih **Pengaturan → Keluar dari Calio** untuk menghentikan aplikasi.
+
+- **Musik** mengikuti sesi media Windows atau aplikasi Spotify dan Music di Mac. Saat **Karaoke** diaktifkan, lirik tampil di samping pemutar. Pencarian daring mati secara bawaan. Setelah Anda mengizinkannya, Calio mengirim judul dan, jika tersedia, artis ke [LRCLIB](https://lrclib.net). Sampul Spotify dapat dimuat langsung dari CDN pemutar.
+- **Clipboard** otomatis mencatat teks dan gambar baru di RAM, hingga 24 entri atau 8 MiB. Data sensitif tanpa penanda bisa ikut tercatat. Matikan **Pengaturan → Riwayat Clipboard di RAM** untuk menghapus riwayat dan menghentikan pencatatan.
+- **Notifikasi** menampilkan pengingat timer Calio. Kalender menampilkan tanggal tanpa agenda eksternal. Efek kaca memakai transparansi dan gradasi. [Cakupan dan batasan per platform](docs/RENCANA-PLATFORM.md) menjelaskan perbedaannya dengan GNOME.
+
+### Linux
 
 Calio memerlukan **Linux dengan GNOME Shell 50**. Cek versi GNOME di Terminal dengan `gnome-shell --version`.
 
@@ -65,7 +98,9 @@ gnome-extensions install --force ./calio-0.1.1-linux.shell-extension.zip
 
 </details>
 
-## Tentang Calio
+## Calio di GNOME
+
+<img src="docs/screens/home.png" width="900" alt="Beranda Calio di GNOME dengan ringkasan sistem dan pemutar mini">
 
 Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, notch hitam menampilkan maskot vektor putih, sampul dan judul lagu di kiri, serta indikator musik memanjang di kanan. Arahkan penunjuk ke maskot untuk membuka sepuluh tab. Panel terbuka selebar 840 px secara bawaan dan menyesuaikan diri dengan ruang layar.
 
@@ -76,6 +111,8 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 > **Privasi** · [Riwayat Clipboard](#clipboard) aktif otomatis di RAM. Salinan sensitif tanpa penanda bisa ikut tersimpan. Untuk mematikannya, buka **Preferensi → Widget → Clipboard**.
 
 ## Fitur
+
+Rincian berikut berlaku untuk ekstensi Linux. Untuk Windows dan macOS, lihat [Calio Desktop](#menggunakan-calio-desktop).
 
 - **Maskot yang ekspresif.** Mata mengikuti penunjuk, berkedip, dan bereaksi terhadap musik, fokus, daya serta kondisi sistem.
 - **Interaksi ringkas.** Hover untuk membuka, pin untuk mempertahankan tampilan, serta navigasi melalui gulir dan papan ketik.
@@ -116,7 +153,7 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 
 Tangkapan layar berasal dari GNOME Shell pada sesi pengujian virtual. Hasil dapat berbeda mengikuti tema, skala dan kemampuan perangkat.
 
-## Kompatibilitas
+## Kompatibilitas GNOME
 
 | Komponen | Dukungan |
 | --- | --- |
@@ -128,8 +165,6 @@ Tangkapan layar berasal dari GNOME Shell pada sesi pengujian virtual. Hasil dapa
 | Bahasa antarmuka | Indonesia, Inggris dan format lokal sistem |
 
 Integrasi jaringan memakai NetworkManager, informasi daya memakai UPower, dan musik memakai pemutar MPRIS pada bus sesi yang sama. Sensor suhu, GPU, agenda serta kemampuan seek mengikuti dukungan perangkat dan layanan yang tersedia.
-
-Calio adalah ekstensi GNOME Shell. Calio tidak berjalan langsung di Windows atau macOS, dan distro Linux selain Ubuntu 26.04.1 belum diverifikasi.
 
 Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Modul GI yang dibutuhkan meliputi GTK 4, Libadwaita, Gio, GdkPixbuf, Soup 3, NetworkManager dan UPower. Siapkan melalui pengelola paket distribusi, lalu jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda. Editor dan agen AI tidak diperlukan.
 
@@ -161,22 +196,9 @@ Jika `xterm` terpasang pada komputer utama, `make dev` otomatis membuka **Calio 
 
 Lihat [panduan pengujian](docs/TESTING.md) untuk penjelasan terminal utama, sesi uji dan langkah aktivasi. Panduan [HTML dengan checklist](docs/testing-guide.html) dapat dibuka secara lokal di peramban.
 
-### Jika menggunakan Windows atau macOS
+### Memasang ekstensi GNOME dari kode sumber
 
-Calio tidak memiliki build native untuk kedua sistem tersebut. Jangan mencoba menjalankan `make install` di PowerShell, Terminal macOS atau sesi WSL biasa.
-
-Untuk mengevaluasi Calio dari komputer Windows atau macOS, gunakan **mesin virtual Linux dengan desktop GNOME Shell 50** (misalnya Ubuntu 26.04.1 LTS). Pilih image dan arsitektur yang sesuai dengan perangkat, serta aktifkan dukungan grafis pada VM jika tersedia.
-
-1. Jalankan Linux di dalam VM dan selesaikan instalasi desktop GNOME.
-2. Buka terminal **di dalam Linux**, bukan terminal host. Periksa `gnome-shell --version` dan `echo "$XDG_SESSION_TYPE"`. Untuk pengembangan dan smoke test, gunakan sesi Wayland.
-3. Untuk memakai Calio di dalam VM, ikuti [langkah instalasi ZIP](#instalasi). Untuk menguji kode sumber, ikuti [panduan pengembangan](#mencoba-dari-kode-sumber).
-4. Jika pengujian grafis berhasil, coba `make dev` untuk interaksi di sesi uji terpisah. Jika VM tidak mendukung grafis atau Wayland yang diperlukan, gunakan mesin Linux GNOME fisik untuk pengujian antarmuka.
-
-> Alur VM ini adalah opsi pengujian, bukan dukungan native untuk Windows/macOS. Kompatibilitas Calio pada hypervisor tertentu dan arsitektur selain lingkungan uji yang tercatat belum diverifikasi.
-
-### Memasang dari kode sumber
-
-Di direktori proyek, jalankan `make install`, lalu ikuti [langkah 3 dan 4](#instalasi). Pemasang mencadangkan versi lama dan menampilkan lokasi cadangannya. Untuk memperbarui dari GitHub, jalankan `git pull --ff-only` sebelum `make install`.
+Di direktori proyek, jalankan `make install`, lalu ikuti [langkah 3 dan 4 untuk Linux](#linux). Pemasang mencadangkan versi lama dan menampilkan lokasi cadangannya. Untuk memperbarui dari GitHub, jalankan `git pull --ff-only` sebelum `make install`.
 
 Untuk menonaktifkan Calio dan mengeluarkannya dari direktori ekstensi, jalankan perintah berikut. Skrip menyimpan cadangan berkas dan mempertahankan preferensi.
 
@@ -223,6 +245,35 @@ Sampul dan lirik di atas dibuat untuk pengujian lokal. Lihat juga [contoh gradas
 
 ## Pengembangan
 
+### Build desktop
+
+Siapkan Git, Node.js 24, Rust stabil dan [prasyarat Tauri 2](https://v2.tauri.app/start/prerequisites/) pada OS tujuan. Windows memerlukan alat C++ MSVC dan WebView2. Di Mac, siapkan Xcode Command Line Tools. Dari direktori utama repo, jalankan perintah berikut.
+
+```sh
+cd apps/desktop
+npm ci
+npm run tauri -- dev
+```
+
+Hentikan mode pengembangan dengan **Ctrl+C** sebelum membuat installer. Jalankan perintah untuk OS Anda dari folder yang sama.
+
+**Windows x64** menghasilkan EXE di `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`.
+
+```powershell
+npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis
+```
+
+**macOS universal** menghasilkan DMG di `src-tauri/target/universal-apple-darwin/release/bundle/dmg/`.
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+npm run tauri -- build --target universal-apple-darwin --bundles dmg
+```
+
+Untuk membuat kedua paket sekaligus, jalankan [Calio Desktop](https://github.com/satheoooo/calio/actions/workflows/desktop.yml) melalui **Actions → Run workflow**. Unduh artefak `calio-windows` dan `calio-macos` setelah kedua pekerjaan berhasil. Penerbitan rilis dilakukan terpisah.
+
+### Pengembangan GNOME
+
 | Perintah | Kegunaan |
 | --- | --- |
 | `make help` | Menampilkan seluruh perintah |
@@ -236,6 +287,7 @@ Sampul dan lirik di atas dibuat untuk pengujian lokal. Lihat juga [contoh gradas
 | `make package` | Membuat `dist/calio@satheoooo.shell-extension.zip` |
 
 ```text
+apps/desktop/  Aplikasi Windows dan macOS dengan Tauri, Rust dan React
 extension/     Kode GJS, komponen, widget, layanan, skema dan aset
 scripts/       Pemeriksaan, pengujian, pengemasan dan instalasi
 tests/         Uji unit dan integrasi GNOME Shell
@@ -250,7 +302,7 @@ Pada pengukuran [versi Clipboard](https://github.com/satheoooo/calio/tree/150c19
 
 Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa](docs/PERFORMANCE.md) dan [catatan QA](docs/QA.md).
 
-## Batasan dan privasi
+## Batasan dan privasi GNOME
 
 - Dukungan saat ini terbatas pada GNOME 50 dan penempatan di monitor utama. Calio memakai beberapa API privat Shell yang perlu ditinjau saat versi GNOME berubah.
 - Kalender membaca agenda pada rentang yang sudah dimuat GNOME. Timer bertahan saat berganti tab, tetapi berhenti saat ekstensi dinonaktifkan. Perubahan jam sistem dapat memengaruhi sisa waktu.
@@ -267,16 +319,16 @@ Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa
 | [Pengujian](docs/TESTING.md) | Tutorial pemula, checklist dan pemulihan desktop |
 | [Pemecahan masalah](docs/TROUBLESHOOTING.md) | Dependensi, sesi uji, sensor dan media |
 | [Pengembangan](docs/DEVELOPMENT.md) | Arsitektur, kepemilikan sumber daya dan penambahan widget |
-| [Rencana Linux dan macOS](docs/RENCANA-PLATFORM.md) | Tahapan aplikasi desktop, modul bersama dan rilis tiap OS |
+| [Windows, macOS dan Linux](docs/RENCANA-PLATFORM.md) | Dukungan fitur, modul bersama dan rilis tiap OS |
 | [Desain](docs/DESIGN.md) | Maskot, warna, material kaca dan gerak |
 | [Lingkungan](docs/ENVIRONMENT.md) | Konteks perangkat serta versi saat pengujian |
 | [Riwayat perubahan](CHANGELOG.md) | Perubahan tiap versi |
 
 ## Kontribusi
 
-Laporan bug dan pull request diterima melalui [GitHub](https://github.com/satheoooo/calio). Untuk laporan bug, sertakan versi GNOME, distribusi, jenis sesi, langkah reproduksi dan log yang relevan. Hapus isi notifikasi, nama jaringan dan informasi pribadi sebelum membagikannya.
+Laporan bug dan pull request diterima melalui [GitHub](https://github.com/satheoooo/calio). Sertakan versi Calio, OS, arsitektur, langkah reproduksi dan log yang relevan. Di Linux, tambahkan versi GNOME, distribusi dan jenis sesi. Hapus isi notifikasi, nama jaringan dan informasi pribadi sebelum membagikannya.
 
-Sebelum mengirim perubahan, jalankan `make test check`. Untuk perubahan perilaku Shell, jalankan juga `make smoke` dan catat skenario yang diverifikasi.
+Untuk perubahan desktop, jalankan `npm run build` di `apps/desktop/` dan periksa paket pada OS sasaran. Untuk ekstensi GNOME, jalankan `make test check`. Untuk perubahan perilaku Shell, jalankan juga `make smoke` dan catat skenario yang diverifikasi.
 
 ## Lisensi
 
