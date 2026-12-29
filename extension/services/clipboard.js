@@ -9,6 +9,16 @@ import {clipType, remember, textClip} from '../core/clips.js';
 
 const clipboard = Meta.SelectionType.SELECTION_CLIPBOARD;
 
+export function loadImage(bytes,width,height,cancel,done) {
+    const stream = Gio.MemoryInputStream.new_from_bytes(bytes);
+    GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(stream,width,height,true,cancel,(_o,r) => {
+        let pix;
+        try { pix = GdkPixbuf.Pixbuf.new_from_stream_finish(r); }
+        catch { return; } // Unsupported or cancelled image.
+        if (!cancel.is_cancelled()) done(pix);
+    });
+}
+
 export class Clipboard extends Scope {
     items = [];
     constructor(app) {
@@ -53,15 +63,7 @@ export class Clipboard extends Scope {
                 const magic = format === 'image/png' ? [137,80,78,71,13,10,26,10] : [255,216,255];
                 const header = GLib.Bytes.new_from_bytes(bytes,0,Math.min(size,magic.length)).get_data();
                 if (!magic.every((value,i) => header[i] === value)) return;
-                const stream = Gio.MemoryInputStream.new_from_bytes(bytes);
-                GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(stream,160,96,true,cancel,(_o,r) => {
-                    try {
-                        const pix = GdkPixbuf.Pixbuf.new_from_stream_finish(r);
-                        if (cancel.is_cancelled()) return;
-                        const [ok,thumbnail] = pix.save_to_bufferv('png',[],[]);
-                        if (ok) add({kind:'image',text:'',bytes,preview:new Gio.BytesIcon({bytes:new GLib.Bytes(thumbnail)})});
-                    } catch { /* Unsupported or cancelled image. */ }
-                });
+                loadImage(bytes,160,96,cancel,preview => add({kind:'image',text:'',bytes,preview}));
             } catch { /* The clipboard owner can exit during a transfer. */ }
         });
     }

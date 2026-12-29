@@ -6,7 +6,7 @@ import {paint, ink} from './drawing.js';
 
 export function glass(app, actor, mode) {
     const preset = app.str('material');
-    const solid = preset === 'Solid' || preset === 'Performance';
+    const solid = preset === 'Solid' || app.low;
     const bias = preset === 'Crystal' ? -.14 : preset === 'Dark Glass' ? .17 : 0;
     const alpha = solid ? 1 : clamp(1-app.int('transparency')/100+bias, .36, .96);
     const base = Math.round(17+(78-app.int('darkness'))*.45);
@@ -19,16 +19,27 @@ export function glass(app, actor, mode) {
             'px; border:1px solid '+border+';border-top-width:0;'+(mode === 'panel' ? 'border-left-width:0;border-right-width:0;' : '')+
             'box-shadow: inset 0 1px 2px rgba(255,255,255,'+light+');';
     }
-    const blur = app.int('blur') * (app.bool('reduce-blur') ? .5 : 1);
-    const allowed = app.bool((mode === 'idle' ? 'island' : mode)+'-blur');
-    if (allowed && !app.low && !solid && blur > 0 && Shell.BlurEffect) {
-        try {
-            const effect = new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND,
-                radius: Math.round(blur * app.island.scale), brightness: 1});
-            actor.add_effect_with_name('calio-blur', effect);
-        } catch (e) { console.debug('Calio/blur',e.message); }
-    }
+    syncBlur(app,actor,mode);
     return alpha;
+}
+
+export function syncBlur(app,actor,mode) {
+    const radius = Math.round(app.int('blur')*app.island.scale*(app.bool('reduce-blur') ? .5 : 1));
+    const effect = actor.get_effect('calio-blur');
+    if (!app.bool(mode+'-blur') || app.low || app.str('material') === 'Solid' || !radius || !Shell.BlurEffect) {
+        if (effect) actor.remove_effect(effect);
+        return;
+    }
+    try {
+        if (effect) {
+            effect.radius = radius;
+            effect.enabled = true;
+            effect.queue_repaint();
+        } else {
+            actor.add_effect_with_name('calio-blur',
+                new Shell.BlurEffect({mode:Shell.BlurMode.BACKGROUND,radius,brightness:1}));
+        }
+    } catch (e) { console.debug('Calio/blur',e.message); }
 }
 
 export function musicGlass(island,rgb,karaoke = false) {

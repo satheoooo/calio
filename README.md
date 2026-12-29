@@ -46,14 +46,14 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 
 | Tampilan | Fungsi |
 | --- | --- |
-| **Beranda** | Sapaan, waktu lokal dan pintasan ke sistem, musik, fokus serta agenda |
+| **Beranda** | Dasbor CPU, RAM, suhu dan baterai. Klik angka, lagu aktif, timer atau kalender untuk membuka rinciannya |
 | **Musik** | Kontrol MPRIS, pilihan pemutar, kaca sewarna sampul, album, tahun, posisi dan Karaoke |
 | **Sistem** | Model prosesor, penggunaan per CPU logis, grafik CPU dan RAM, swap, penyimpanan root, suhu, GPU AMD dan waktu aktif |
 | **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju saat ini, puncak grafik dan total data per arah |
-| **Baterai** | Persentase, pengisian, estimasi waktu, energi dalam Wh, kesehatan dan profil daya bila tersedia |
+| **Baterai** | Persentase, pengisian, estimasi waktu, energi dalam Wh, daya dalam W, kesehatan dan profil daya. Tata letak mengikuti data yang tersedia |
 | **Kalender** | Navigasi bulan, agenda dalam rentang yang dimuat GNOME dan akses kalender asli |
 | **Fokus** | Sesi 25/5/15 menit, durasi khusus, jeda, lanjut, reset dan lewati |
-| **Clipboard** | Salin ulang teks, tautan, gambar dan referensi berkas. Cari, filter, sematkan atau hapus |
+| **Clipboard** | Perbesar gambar, salin ulang teks, tautan, gambar dan referensi berkas. Cari, filter, sematkan atau hapus |
 | **Notifikasi** | Pesan GNOME, jumlah, tindakan hapus dan Jangan Ganggu |
 | **Pengaturan** | Kontrol cepat serta preferensi GTK4 dan Libadwaita dengan penyimpanan GSettings |
 
@@ -73,6 +73,8 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
     <td width="50%" valign="top"><img src="docs/screens/focus.png" alt="Timer Fokus dengan cincin progres, maskot dan kontrol sesi"></td>
   </tr>
 </table>
+
+<img src="docs/screens/battery.png" width="900" alt="Status pengisian, kesehatan, energi, daya dan profil baterai dalam satu baris">
 
 Tangkapan layar berasal dari GNOME Shell pada sesi pengujian virtual. Hasil dapat berbeda mengikuti tema, skala dan kemampuan perangkat.
 
@@ -160,9 +162,13 @@ Reset preferensi tersedia secara terpisah melalui `bash scripts/uninstall.sh --r
 
 ## Clipboard
 
-Salin beberapa contoh di sesi tempat Calio aktif. Buka ikon papan klip, pilih **Clipboard** atau **Berkas**, lalu klik pratinjau untuk menyalin kembali. Tempel di aplikasi tujuan dengan **Ctrl+V**. Ikon kaca pembesar mencari teks dan nama berkas. Gunakan panah untuk berganti halaman.
+Salin beberapa contoh di sesi tempat Calio aktif. Buka ikon papan klip, pilih **Clipboard** atau **Berkas**, lalu klik teks, tautan atau nama berkas untuk menyalin kembali. Tempel di aplikasi tujuan dengan **Ctrl+V**. Ikon kaca pembesar mencari teks dan nama berkas. Gunakan panah untuk berganti halaman.
 
 <img src="docs/screens/clipboard.png" width="900" alt="Riwayat uji berisi catatan yang disematkan, tautan, gambar dan perintah dalam satu baris">
+
+**Klik gambar untuk memperbesarnya.** Isi Clipboard tetap sama sampai kamu menekan ikon salin di kartu atau di kanan atas pratinjau. Tekan **Esc** atau panah kembali untuk melihat daftar dengan filter yang sama.
+
+<img src="docs/screens/clipboard-preview.png" width="900" alt="Pratinjau gambar lebar dengan tombol kembali dan salin">
 
 - Calio mulai mencatat salinan baru saat aktif. Batas riwayat 24 item atau 8 MiB data sumber. Teks dan daftar berkas dibatasi 64 KiB per salinan, PNG atau JPEG 2 MiB. Berkas disimpan sebagai referensi lokasi. Calio tidak membuka isinya dan melewati tindakan potong yang dikenali.
 - Sematkan item agar tetap di depan. Tombol sampah meminta konfirmasi untuk menghapus semua item tanpa sematan di kedua bagian. Untuk menghapus juga sematan, matikan riwayat. Menghapus riwayat Calio tidak mengosongkan clipboard sistem atau riwayat aplikasi lain.
@@ -174,7 +180,7 @@ Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada ses
 
 <img src="docs/screens/music.png" width="900" alt="Pemutar dengan kaca hijau kebiruan mengikuti warna sampul uji">
 
-Tekan **Karaoke** untuk melihat pemutar di kiri dan lirik di kanan. Lebarnya 960 px atau mengikuti pilihan yang lebih lebar, dibatasi ruang monitor. Tekan **Kembali** atau pindah tab untuk memulihkan lebar semula.
+Tekan **Karaoke** untuk melihat pemutar di kiri dan lirik di kanan, langsung di atas gradasi warna sampul. Lebarnya 960 px atau mengikuti pilihan yang lebih lebar, dibatasi ruang monitor. Tekan **Kembali** atau pindah tab untuk memulihkan lebar semula.
 
 Di tampilan Karaoke, pilih **Aktifkan lirik** atau buka **Preferensi → Widget → Musik**. Saat aktif, Calio mengirim judul, artis, album dan durasi ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Fitur ini mati secara bawaan. Membuka Karaoke saja tidak mengaktifkan pengiriman metadata. Tekan ikon mata dicoret untuk mematikan lirik daring.
 

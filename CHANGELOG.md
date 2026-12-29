@@ -2,7 +2,10 @@
 
 ## Belum dirilis
 
-- Karaoke menampilkan lirik bergulir pada kaca bergradasi sesuai sampul. Baris aktif disorot dan bisa dipilih untuk melompat ke bagian lagu jika didukung pemutar.
+- Beranda menampilkan dasbor ringkas dengan pintasan ke Sistem, Baterai, lagu aktif, timer dan kalender. Tab Baterai menyesuaikan susunan dengan ruang dan sensor yang tersedia.
+- Klik miniatur di Clipboard untuk melihat gambar dengan proporsi asli. Ikon salin bekerja terpisah. Esc mengembalikan daftar.
+- Pengaturan awal dipulihkan sekaligus. Saat dibuka, Calio memeriksa ulang efek blur. Permukaan digambar ulang selama animasi tab dan saat petunjuk tombol berubah untuk mencegah bekas gelap.
+- Karaoke menampilkan lirik langsung di atas gradasi sampul tanpa lapisan kaca tambahan. Baris aktif disorot dan bisa dipilih untuk melompat ke bagian lagu jika didukung pemutar.
 
 - Clipboard mencatat salinan baru di RAM secara otomatis. Tab ini memiliki pencarian, filter, sematan, salin ulang dan pilihan untuk menghapus serta mematikan riwayat.
 - Panel selebar 840 px memakai dua kolom saat ruang cukup. Tombol ikon dilengkapi petunjuk dan nama aksesibel. Kalender menampilkan agenda di samping tanggal dan Fokus menampilkan sesi berikutnya.

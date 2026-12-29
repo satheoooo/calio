@@ -13,14 +13,14 @@ Saat tertutup, notch hitam bersudut bawah membulat menempatkan maskot putih 24 p
 
 |Ikon|Fitur dan petunjuk visual|
 |---|---|
-|Rumah|Beranda dengan sapaan, mata dan ringkasan yang dapat diklik|
+|Rumah|Sapaan dan dasbor dengan CPU, RAM, suhu, baterai serta pintasan ke lagu, timer dan kalender|
 |Nada|Musik dengan piringan dan batang dekoratif|
 |Denyut|Sistem dengan chip, modul RAM, disk, termometer dan grafik|
 |Gelombang|Jaringan dengan panah, awan saat putus|
-|Baterai|Isi sesuai persentase, petir, daun atau kilau|
+|Baterai|Isi sesuai persentase, petir, daun atau kilau. Data tersedia berjajar pada panel lebar dan tersusun ke bawah pada panel sempit|
 |Tanggal|Kalender dengan lingkaran hari ini dan tanda agenda|
 |Stopwatch|Fokus dengan cincin sisa waktu|
-|Papan klip|Clipboard dengan pratinjau horizontal, filter jenis dan pencarian|
+|Papan klip|Riwayat horizontal dengan pencarian dan filter. Klik gambar untuk memperbesar, klik ikon salin untuk menyalin|
 |Lonceng|Notifikasi, bulan saat kosong|
 |Penggeser|Pengaturan cepat dan akses ke jendela preferensi|
 
@@ -38,7 +38,7 @@ Animasi Clutter menggunakan ease-out cubic. Hover 175 ms, buka 320 ms dari titik
 
 Glass memakai dasar gelap 68% untuk menjaga kontras, Crystal lebih tembus, Dark Glass lebih gelap, Solid buram, Performance meniadakan efek mahal. Shell.BlurEffect mode BACKGROUND aktif pada panel dan island jika didukung. Layar penuh di belakang island hanya dikaburkan jika dipilih. CSS St memberi sorotan, garis halus dan radius. Bahu digambar Cairo. Aktor blur GNOME 50 berbentuk kotak sehingga bagian luar lengkung dapat berbeda tipis. Tidak ada gambar latar palsu. Gaya lama dan status jam disimpan. Hanya efek bernama calio-blur yang dilepas.
 
-Efek blur memakai aktor tersendiri di belakang konten. Saat GNOME hanya menggambar ulang area tombol atau grafik, warna latar pada area itu dapat berbeda. Calio meminta penggambaran ulang seluruh permukaan island saat gaya tombol, data, ekspresi atau indikator musik berubah. Permintaan ini mengikuti pembaruan yang sudah ada dan hanya berlaku saat blur island aktif.
+Efek blur memakai aktor tersendiri di belakang konten. Saat GNOME hanya menggambar ulang area tombol atau grafik, warna latar pada area itu dapat berbeda. Calio meminta penggambaran ulang seluruh permukaan saat animasi berjalan, petunjuk tombol muncul atau hilang, maupun saat data, posisi gulir dan ukuran konten berubah. Pembaruan ini mengikuti animasi dan sinyal yang sudah ada. Saat panel dibuka, Calio memeriksa ulang efek dan radiusnya. Mode hemat sumber daya memakai latar pekat.
 
 ## Sistem
 
@@ -48,6 +48,6 @@ Grafik CPU dan RAM berbagi lebar yang sama. Beban tiap CPU logis dihitung dari d
 
 Sampel 16 × 16 dari sampul yang sudah dimuat menentukan warna gradasi kaca gelap. Warna jenuh diberi bobot lebih besar. Lagu tanpa sampul dan tab lain memakai material dasar. Pada pemutar lebar, sampul dan informasi lagu berada di kiri, progres dan kontrol di kanan.
 
-Karaoke menempatkan pemutar di kiri dan lirik di kanan. Lebarnya 960 px atau mengikuti pilihan pengguna jika lebih lebar, dibatasi ruang monitor. Pada lebar kurang dari 700 px, lirik berada di bawah pemutar. Warna sampul menguat di bagian bawah panel dan terlihat melalui permukaan lirik. Teks tebal 23 px mempertahankan tinggi baris selama perpindahan sorotan. Baris aktif berwarna putih, sementara baris di sekitarnya lebih redup. Teks tanpa waktu dapat digulir secara manual.
+Karaoke menempatkan pemutar di kiri dan lirik di kanan. Lebarnya 960 px atau mengikuti pilihan pengguna jika lebih lebar, dibatasi ruang monitor. Pada lebar kurang dari 700 px, lirik berada di bawah pemutar. Lirik tampil langsung di atas gradasi sampul yang menguat di bagian bawah panel. Teks tebal 23 px mempertahankan tinggi baris selama perpindahan sorotan. Baris aktif berwarna putih, sementara baris di sekitarnya lebih redup. Teks tanpa waktu dapat digulir secara manual.
 
 Gulir otomatis menempatkan baris aktif di tengah jika ruang memungkinkan. Gulir manual memberi jeda empat detik untuk membaca. Perpindahan berlangsung seketika saat gerak dikurangi atau mode hemat aktif. Tombol Kembali, perpindahan tab dan penutupan panel memulihkan lebar pilihan. Mode Karaoke tidak mengubah persetujuan lirik daring.

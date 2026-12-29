@@ -5,7 +5,7 @@ import {Scope, monotonic} from '../core/scope.js';
 import {Alerts, tabs, ordered, duration} from '../core/model.js';
 import {box, label, button, icon, symbol, stack, move, center} from './ui.js';
 import {mascot, picture} from './drawing.js';
-import {glass, panelGlass, shoulder} from './glass.js';
+import {glass, panelGlass, shoulder, syncBlur} from './glass.js';
 import {home, system, network, battery} from '../widgets/status.js';
 import {calendar, focus, notifications, settings} from '../widgets/tools.js';
 import {music} from '../widgets/music.js';
@@ -144,8 +144,6 @@ export class Island extends Scope {
         const alpha = glass(app,this.surface,'island');
         this.glassStyle = this.surface.style;
         this.glassAlpha = alpha;
-        if (this.surface.get_effect('calio-blur'))
-            this.content._calioGlass = this.surface;
         const left = shoulder(false,alpha), right = shoulder(true,alpha);
         left.y_align = right.y_align = start;
         this.popup = box(false,'',left,stack(this.surface,this.content),right);
@@ -159,6 +157,10 @@ export class Island extends Scope {
             Main.layoutManager.addChrome(actor,{affectsStruts:false});
             this.cleanup.push(() => actor.destroy());
         }
+        const refresh = () => this.content._calioGlass?.queue_redraw();
+        this.on(this.tip,'notify::visible',refresh);
+        this.on(this.scroll.vadjustment,'notify::value',refresh);
+        this.on(this.body,'notify::allocation',refresh);
         for (const a of [this.popup,this.trigger]) {
             this.on(a, 'notify::hover',() => this.hover());
         }
@@ -249,7 +251,7 @@ export class Island extends Scope {
         const {t} = this.app.lang;
         this.pin.accessible_name = this.pinned ? t('Lepas sematan','Unpin') : t('Sematkan','Pin');
     }
-    open(pin = false, tab = null) {
+    open(pin = false, tab = null, restoring = false) {
         if (this.dead || (this.app.bool('fullscreen') && Main.layoutManager.primaryMonitor.inFullscreen) || this.dateMenu.menu.isOpen || Main.sessionMode.isLocked || Main.sessionMode.isGreeter) return;
         this.stop('hover');
         this.stop('alert');
@@ -260,11 +262,14 @@ export class Island extends Scope {
         this.syncPin();
         if (this.desktop) this.desktop.show();
         this.popup.show();
+        syncBlur(this.app,this.surface,'island');
+        this.content._calioGlass = this.surface.get_effect('calio-blur') ? this.surface : null;
         this.popup.reactive = true;
         this.trigger.opacity = 0;
         const key = this.app.str('start');
         this.select(tab ?? (key === 'last' ? this.app.str('last') : key));
-        move(this.app,this.popup,320,{opacity:255,scale_x:1,scale_y:1});
+        move(this.app,this.popup,restoring ? 0 : 320,{opacity:255,scale_x:1,scale_y:1,
+            onComplete:() => { if (!this.dead) this.content._calioGlass?.queue_redraw(); }});
         if (!this.capture) {
             this.capture = new Scope();
             this.capture.on(global.stage,'captured-event',(_stage,e) => this.event(e));
@@ -299,7 +304,11 @@ export class Island extends Scope {
             if (!src || (!this.popup.contains(src) && !this.trigger.contains(src))) this.close();
         } else if (e.type() === Clutter.EventType.KEY_PRESS) {
             const key = e.get_key_symbol();
-            if (key === Clutter.KEY_Escape) { this.close(); return Clutter.EVENT_STOP; }
+            if (key === Clutter.KEY_Escape) {
+                if (this.page?.back) this.page.back();
+                else this.close();
+                return Clutter.EVENT_STOP;
+            }
             const focus = global.stage.get_key_focus();
             if (focus && this.popup.contains(focus)) {
                 if ([Clutter.KEY_Right,Clutter.KEY_Left].includes(key) && !focus.has_style_class_name?.('slider') && !focus.editable) {

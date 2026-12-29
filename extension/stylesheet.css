@@ -32,13 +32,7 @@
 .calio-day:focus, .calio-day:hover { background-color: rgba(255,255,255,0.2); }
 .calio-hero { spacing: 16px; padding: 8px 4px; }
 .calio-rule { height: 1px; background-color: rgba(255,255,255,0.12); }
-.calio-lyrics {
-    spacing: 8px; padding: 10px 16px 16px; border-radius: 20px;
-    border: 1px solid rgba(255,255,255,0.18);
-    background-gradient-direction: vertical;
-    background-gradient-start: rgba(255,255,255,0.10);
-    background-gradient-end: rgba(0,0,0,0.25);
-}
+.calio-lyrics { spacing: 8px; }
 .calio-karaoke-scroll { height: 220px; -st-vfade-offset: 30px; }
 .calio-karaoke-scroll StScrollBar { min-width: 5px; }
 .calio-karaoke-scroll StScrollBar > .vhandle { border-width: 0; background-color: rgba(255,255,255,0.22); }

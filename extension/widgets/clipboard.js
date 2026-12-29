@@ -1,11 +1,23 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
-import {action, box, button, center, centered, label, redrawGlass, symbol} from '../components/ui.js';
+import {action, box, button, centered, label, redrawGlass, symbol} from '../components/ui.js';
 import {bytes} from '../core/model.js';
+import {loadImage} from '../services/clipboard.js';
 
-export function clipboard(app,body,scope) {
+function imageContent(pix) {
+    const content = St.ImageContent.new_with_preferred_size(pix.width,pix.height);
+    content.set_bytes(global.stage.context.get_backend().get_cogl_context(),pix.read_pixel_bytes(),
+        pix.has_alpha ? Cogl.PixelFormat.RGBA_8888 : Cogl.PixelFormat.RGB_888,pix.width,pix.height,pix.rowstride);
+    return content;
+}
+
+export function clipboard(app,container,scope) {
     const {t,locale} = app.lang, history = app.clipboard;
+    const body = box(true,'calio-section');
+    container.add_child(body);
     if (!history) {
         body.add_child(centered(symbol('edit-paste',34)));
         body.add_child(centered(label(t('Riwayat Clipboard nonaktif','Clipboard history is off'),'calio-heading')));
@@ -73,6 +85,41 @@ export function clipboard(app,body,scope) {
     body.add_child(box(false,'calio-row',message,pagination,stop));
     body.add_child(stopConfirm);
 
+    let selected, loading, changed;
+    scope.cleanup.push(() => loading?.cancel());
+    function enlarge(item,thumb,copy) {
+        const cancel = loading = new Gio.Cancellable();
+        selected = item;
+        changed = false;
+        const height = Math.min(360,Math.round((app.island.width-40)*item.preview.height/item.preview.width));
+        const image = new St.Widget({content:imageContent(item.preview),content_gravity:Clutter.ContentGravity.RESIZE_ASPECT,
+            style:'height:'+height+'px;',style_class:'calio-photo'});
+        const close = action(app,t('Kembali','Back'),'go-previous',() => scope.back());
+        const title = label(kinds.image[0]+'   ·   '+bytes(item.size),'calio-heading',true);
+        const again = action(app,t('Salin kembali','Copy again'),'edit-copy',() => { scope.back(); copy(); });
+        const view = box(true,'calio-row',box(false,'calio-row',close,title,again),image);
+        scope.back = () => {
+            cancel.cancel();
+            scope.back = selected = loading = null;
+            view.destroy();
+            body.show();
+            if (changed) {
+                show();
+                main.grab_key_focus();
+            } else thumb.grab_key_focus();
+            redrawGlass(body);
+        };
+        body.hide();
+        container.add_child(view);
+        close.grab_key_focus();
+        const scale = app.island.scale;
+        loadImage(item.bytes,(app.island.width-40)*scale,height*scale,cancel,pix => {
+            image.content = imageContent(pix);
+            redrawGlass(image);
+        });
+        redrawGlass(view);
+    }
+
     function card(item) {
         const [name,glyph] = kinds[item.kind];
         const pin = action(app,item.pinned ? t('Lepas sematan','Unpin') : t('Sematkan item','Pin item'),'view-pin',() => {
@@ -87,33 +134,47 @@ export function clipboard(app,body,scope) {
             show();
         },'calio-mini');
         const heading = box(false,'calio-tight',symbol(glyph,16),label(name,'calio-heading',true),pin,remove);
-        let content;
+        let preview;
         if (item.preview)
-            content = new St.Icon({gicon:item.preview,icon_size:90,x_align:center,y_align:center});
+            preview = new St.Widget({content:imageContent(item.preview),content_gravity:Clutter.ContentGravity.RESIZE_ASPECT,
+                style_class:'calio-preview',x_expand:true});
         else {
-            content = label(item.text.slice(0,480),'calio-clip-text');
+            const content = label(item.text.slice(0,480),'calio-clip-text');
             content.clutter_text.line_wrap = true;
             content.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
             content.y_align = Clutter.ActorAlign.START;
+            preview = new St.Bin({child:content,style_class:'calio-preview',clip_to_allocation:true});
         }
         const time = new Date(item.time).toLocaleTimeString(locale,{hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).replaceAll('.',':');
         const foot = box(false,'calio-row',label(time+'   '+bytes(item.size),'calio-sub',true),symbol('edit-copy',16));
-        const preview = new St.Bin({child:content,style_class:'calio-preview',clip_to_allocation:true});
-        const copy = button(t('Salin kembali','Copy again')+' · '+name+' '+time,() => {
+        const copy = () => {
             history.copy(item);
             if (!app.island.pinned) app.island.close();
             else {
                 scope.after('copied',80,() => { message.text = t('Disalin','Copied'); });
                 scope.after('restore',1600,show);
             }
-        },box(true,'calio-row',preview,foot),'calio-copy');
-        copy.child.x_expand = true;
-        const tile = box(true,'calio-clip',heading,copy);
+        };
+        const tile = box(true,'calio-clip',heading);
+        if (item.preview) {
+            const thumb = button(t('Pratinjau gambar','Preview image')+' '+time,() => enlarge(item,thumb,copy),preview,'calio-copy');
+            thumb.style = 'padding:5px 5px 0;';
+            tile.add_child(thumb);
+        }
+        const repeat = button(t('Salin kembali','Copy again')+' · '+name+' '+time,copy,
+            item.preview ? foot : box(true,'calio-row',preview,foot),'calio-copy');
+        repeat.child.x_expand = true;
+        tile.add_child(repeat);
         tile.x_expand = true;
         return tile;
     }
 
     function show() {
+        if (selected) {
+            changed = true;
+            if (!history.items.includes(selected)) scope.back();
+            return;
+        }
         confirm.hide();
         stopConfirm.hide();
         main.checked = !files;

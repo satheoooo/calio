@@ -17,39 +17,78 @@ export function home(app, body, scope) {
     const title = label('','calio-title'), date = label('','calio-sub');
     const hero = box(false,'calio-hero',mascot(app,scope,app.island.wide ? 84 : 68,'home'),
         box(true,'calio-row',title,date));
-    const shortcuts = box(true,'calio-tight');
-    columns(body,app.island.wide,hero,shortcuts);
-    const links = {};
-    for (const key of ['system','battery','music','focus','calendar']) {
-        if (!app.island.tabs.includes(key)) continue;
-        const l = label('','',true);
-        const b = button(app.island.names(key),() => app.island.select(key),
-            box(false,'calio-row',icon(app,key,19),l),'calio-link');
-        b.child.x_expand = true;
-        b.hide();
-        links[key] = (text = '') => {
-            b.visible = !!text;
-            l.text = text;
-            b.accessible_name = app.island.names(key)+' '+text;
-        };
-        shortcuts.add_child(b);
+    hero.get_last_child().y_align = Clutter.ActorAlign.CENTER;
+    const compact = app.island.width < 400;
+    const stats = box(false,'calio-tight'), shortcuts = box(compact,'calio-row');
+    stats.layout_manager.homogeneous = true;
+    shortcuts.layout_manager.homogeneous = true;
+    const dashboard = box(true,'calio-row',stats);
+    columns(body,app.island.wide,hero,dashboard);
+    function link(parent,key,child,style) {
+        const b = button(app.island.names(key),() => app.island.select(key),child,style);
+        b.x_expand = true;
+        parent.add_child(b);
+        return b;
     }
+    function metric(key,name,glyph,color) {
+        if (!app.island.tabs.includes(key)) return null;
+        const caption = label(name,'calio-sub');
+        caption.visible = !compact;
+        const value = label('','calio-title');
+        const b = link(stats,key,box(true,'calio-tight',centered(box(false,'calio-tight',glyph,caption)),centered(value)),'calio-link');
+        if (compact) b.style = 'padding:6px 0;';
+        return (text,warn,subtitle = name) => {
+            b.visible = !!text;
+            caption.text = subtitle;
+            value.text = text;
+            value.style = 'color:#'+(warn ? 'FBBF24' : color)+';';
+            b.accessible_name = name+' '+text+(subtitle === name ? '' : ' '+subtitle);
+        };
+    }
+    const cpu = metric('system','CPU',picture('cpu',18),'A7F3D0');
+    const ram = metric('system','RAM',picture('ram',18),'C4B5FD');
+    const heat = metric('system',t('Suhu','Temp'),picture('temp',18,() => app.monitor.temp),'FDBA9A');
+    const power = metric('battery',app.island.names('battery'),icon(app,'battery',18),'93C5FD');
+    const cover = icon(app,'music',30), fallback = cover.gicon;
+    function shortcut(parent,key,glyph) {
+        if (!app.island.tabs.includes(key)) return null;
+        const text = label('','calio-heading',true);
+        const row = box(false,'calio-row',glyph,text);
+        row.x_expand = true;
+        const b = link(parent,key,row,'calio-button');
+        return title => {
+            b.visible = !!title;
+            text.text = title;
+            b.accessible_name = app.island.names(key)+' '+title;
+        };
+    }
+    const music = shortcut(dashboard,'music',cover);
+    const focus = shortcut(shortcuts,'focus',icon(app,'focus'));
+    const agenda = shortcut(shortcuts,'calendar',icon(app,'calendar'));
+    if (focus || agenda) dashboard.add_child(shortcuts);
     const render = () => {
         const d = new Date(), h = d.getHours(), m = app.monitor;
         title.text = h < 5 ? t('Masih lembur?','Still up?') : h < 11 ? t('Selamat pagi.', 'Good morning.') :
             h < 15 ? t('Selamat siang.', 'Good afternoon.') : h < 19 ? t('Selamat sore.', 'Good evening.') :
                 t('Yuk, istirahat sebentar.', 'Time for a little break.');
         date.text = d.toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-        links.system?.('CPU  '+percent(m.cpu)+'     RAM  '+percent(m.ram?.pct)+(m.temp != null ? '     '+Math.round(m.temp)+' °C' : ''));
+        cpu?.(percent(m.cpu),app.flags.cpu);
+        ram?.(percent(m.ram?.pct),app.flags.ram);
+        heat?.(m.temp != null ? Math.round(m.temp)+' °C' : '',app.flags.hot);
         const song = app.media.info;
         const battery = m.battery;
-        links.battery?.(battery ? percent(battery.pct)+(battery.charging ? t('   Mengisi daya','   Charging') :
-            battery.time ? '   '+elapsed(battery.time,t) : '   '+t('Baterai','Battery')) : '');
-        links.music?.(song ? [song.title,song.artist].filter(Boolean).join(' · ') : '');
-        links.focus?.(app.timer.deadline !== null ? t('Sisa waktu  ','Remaining  ')+duration(Math.ceil(app.timer.remaining(Date.now())/1000)) :
-            (app.timer.left < app.timer.total ? t('Lanjutkan timer','Resume timer') : t('Timer fokus','Focus timer'))+'  '+duration(Math.ceil(app.timer.left/1000)));
+        power?.(battery ? percent(battery.pct) : '',app.flags.low,battery?.charging ? t('Mengisi','Charging') :
+            battery?.time ? elapsed(battery.time,t) : undefined);
+        cover.gicon = app.media.art ?? fallback;
+        music?.(song ? [song.title,song.artist].filter(Boolean).join(' · ') : '');
+        const timer = app.timer;
+        const mode = timer.deadline !== null ? t('Tersisa','Left') : timer.left < timer.total ?
+            t('Lanjut','Resume') : app.island.names('focus');
+        focus?.(mode+'  '+duration(Math.ceil(timer.remaining(Date.now())/1000)));
         const event = events(app,d,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))?.[0];
-        links.calendar?.(event?.summary || t('Lihat kalender','View calendar'));
+        agenda?.(event?.summary || app.island.names('calendar'));
+        stats.visible = stats.get_children().some(b => b.visible);
+        dashboard.visible = dashboard.get_children().some(b => b.visible);
     };
     scope.on(app.island.dateMenu._eventSource,'changed',render);
     return render;
@@ -246,19 +285,31 @@ export function network(app,body) {
 
 export function battery(app,body,scope) {
     const {t} = app.lang, m = app.monitor;
-    const status = label('','calio-title'), charge = label('','calio-metric');
-    const pic = picture('battery',92,() => ({...m.battery,low:app.flags.low,saving:m.profile === 'power-saver'}));
-    const info = box(true,'calio-tight',charge,status);
-    info.x_expand = true;
-    const main = box(true,'calio-row',box(false,'calio-hero',pic,info,mascot(app,scope,48,'battery')));
-    const details = box(true,'calio-section');
-    columns(body,app.island.wide,main,details);
-    const time = label();
-    main.add_child(time);
+    const wide = app.island.wide;
+    const status = label('','calio-heading'), charge = label('','calio-metric'), time = label('','calio-sub');
+    const pic = picture('battery',74,() => ({...m.battery,low:app.flags.low,saving:m.profile === 'power-saver'}));
+    const face = mascot(app,scope,52,'battery');
+    const main = centered(box(false,'calio-hero',pic,face,box(true,'calio-tight',charge,status,time)));
+    main.get_last_child().y_align = Clutter.ActorAlign.CENTER;
+    const details = box(!wide,'calio-section');
+    details.x_expand = true;
+    details.y_align = Clutter.ActorAlign.CENTER;
+    body.add_child(box(!wide,'calio-section',main,details));
     const detail = (title,glyph) => {
-        const text = label();
-        details.add_child(box(false,'calio-row',glyph,label(title,'calio-sub',true),text));
-        return text;
+        const text = label('','calio-heading');
+        const caption = box(false,'calio-tight',glyph,label(title,'calio-sub'));
+        caption.x_expand = !wide;
+        const cell = box(wide,'calio-row',caption,text);
+        if (wide) {
+            centered(caption);
+            centered(text);
+            cell.x_expand = true;
+        }
+        details.add_child(cell);
+        return value => {
+            cell.visible = !!value;
+            text.text = value ?? '';
+        };
     };
     const health = detail(t('Kesehatan','Health'),icon(app,'system'));
     const energy = detail(t('Energi','Energy'),symbol('battery'));
@@ -267,13 +318,18 @@ export function battery(app,body,scope) {
     return key => {
         if (key !== 'battery' && key !== 'init') return;
         const b = m.battery;
-        pic.visible = charge.visible = health.get_parent().visible = power.get_parent().visible = !!b;
+        pic.visible = charge.visible = !!b;
+        face.visible = !b;
         const device = m.displayBattery;
-        energy.get_parent().visible = !!b && device?.EnergyFull > 0 && Number.isFinite(device.Energy);
-        if (energy.get_parent().visible) energy.text = device.Energy.toFixed(1)+' / '+device.EnergyFull.toFixed(1)+' Wh';
-        time.visible = !!b?.time && b.time > 0;
-        profile.text = ({'power-saver':t('Hemat daya','Power saver'),balanced:t('Seimbang','Balanced'),
-            performance:t('Performa','Performance')})[m.profile] ?? m.profile ?? '—';
+        health(b?.health != null ? percent(b.health) : null);
+        energy(b && device?.EnergyFull > 0 && Number.isFinite(device.Energy) ?
+            device.Energy.toFixed(1)+' / '+device.EnergyFull.toFixed(1)+' Wh' : null);
+        power(b?.watts ? b.watts.toFixed(1)+' W' : null);
+        profile(({'power-saver':t('Hemat daya','Power saver'),balanced:t('Seimbang','Balanced'),
+            performance:t('Performa','Performance')})[m.profile] ?? m.profile);
+        details.visible = details.get_children().some(cell => cell.visible);
+        main.x_expand = !details.visible || !wide;
+        time.visible = b?.time > 0;
         if (!b) { status.text = t('Baterai tidak terdeteksi','No battery detected'); return; }
         pic.queue_repaint();
         if (app.decor && b.charging) { pic.opacity = 180; move(app,pic,750,{opacity:255}); }
@@ -282,7 +338,5 @@ export function battery(app,body,scope) {
             b.state === 2 ? t('Memakai baterai','On battery') : t('Siaga','Standby');
         time.text = (b.charging ? t('Penuh dalam ','Full in ') : t('Tersisa ','Remaining '))+
             elapsed(b.time,t);
-        health.text = percent(b.health);
-        power.text = b.watts ? b.watts.toFixed(1)+' W' : '—';
     };
 }

@@ -23,13 +23,13 @@ export function button(title, fn, child = null, style = 'calio-button') {
     return b;
 }
 // A partial redraw can feed already tinted pixels back into BACKGROUND blur.
+function glassBehind(actor) {
+    for (let a = actor; a?.mapped; a = a.get_parent())
+        if (a._calioGlass) return a._calioGlass;
+    return null;
+}
 export function redrawGlass(actor) {
-    for (let a = actor; a?.mapped; a = a.get_parent()) {
-        if (a._calioGlass) {
-            a._calioGlass.queue_redraw();
-            break;
-        }
-    }
+    glassBehind(actor)?.queue_redraw();
 }
 export function icon(app, name, size = 18) {
     return new St.Icon({gicon: new Gio.FileIcon({file: app.dir.resolve_relative_path('assets/icons/' + name + '.svg')}),
@@ -67,4 +67,16 @@ export function centered(actor) {
 export function move(app, actor, duration, props) {
     actor.ease({...props, duration: app.motion ? Math.round(duration * 100 / app.int('speed')) : 0,
         mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
+    const surface = glassBehind(actor);
+    if (!surface) return;
+    surface.queue_redraw();
+    // All properties in this ease share a timeline. Cover the frames after style-changed too.
+    for (const key of Object.keys(props)) {
+        const transition = actor.get_transition(key.replaceAll('_','-'));
+        if (transition) {
+            transition.connectObject('new-frame',() => surface.queue_redraw(),
+                'stopped',t => t.disconnectObject(surface),surface);
+            break;
+        }
+    }
 }

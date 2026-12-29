@@ -46,7 +46,13 @@ export default class CalioPreferences extends ExtensionPreferences {
         };
         const appearance = page(t('Tampilan','Appearance'),'applications-graphics-symbolic');
         options(appearance,'Calio','language material accent width corner seconds');
-        options(appearance,t('Kaca','Glass'),'panel panel-blur island-blur desktop-blur blur transparency darkness border reflection');
+        const glass = options(appearance,t('Kaca','Glass'),'panel panel-blur island-blur desktop-blur blur transparency darkness border reflection');
+        const saving = new Adw.ActionRow({title:t('Mode hemat sumber daya menonaktifkan blur','Low resource mode disables blur')});
+        s.bind('low',saving,'visible',Gio.SettingsBindFlags.GET);
+        const resume = new Gtk.Button({label:t('Matikan mode hemat','Turn off low resource mode'),valign:Gtk.Align.CENTER});
+        resume.connect('clicked',() => s.set_boolean('low',false));
+        saving.add_suffix(resume);
+        glass.add(saving);
         const actions = page(t('Interaksi','Interaction'),'input-mouse-symbolic');
         options(actions,t('Maskot','Mascot'),'mascot tracking blink expressions idle-motion sleep');
         options(actions,t('Interaksi','Interaction'),'hover collapse speed pin-click scroll fullscreen');
@@ -108,7 +114,9 @@ export default class CalioPreferences extends ExtensionPreferences {
             dialog.set_response_appearance('reset',Adw.ResponseAppearance.DESTRUCTIVE);
             dialog.connect('response',(_d,id) => {
                 if (id !== 'reset') return;
+                s.delay();
                 for (const key of schema.list_keys()) s.reset(key);
+                s.apply();
                 window.close();
             });
             dialog.present(window);

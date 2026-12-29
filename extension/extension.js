@@ -75,7 +75,7 @@ export default class Calio extends Extension {
             this.clipboard = null;
         }
         this.island.mount();
-        if (open) this.island.open(pinned, previous.tab);
+        if (open) this.island.open(pinned, previous.tab,true);
         else this.monitor.schedule();
         this.tick();
     }
