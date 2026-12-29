@@ -5,6 +5,7 @@ on:
   push:
     branches: [desktop-build]
     paths:
+      - '.github/workflows/desktop.yml'
       - 'apps/desktop/**'
       - 'extension/core/**'
       - 'extension/assets/icons/**'
@@ -23,7 +24,7 @@ jobs:
             target: x86_64-pc-windows-msvc
             bundle: nsis
             installer: exe
-          - os: macos-latest
+          - os: macos-26-intel
             platform: macos
             target: universal-apple-darwin
             bundle: dmg
