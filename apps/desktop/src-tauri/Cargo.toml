@@ -1,0 +1,30 @@
+[package]
+name = "calio"
+version = "0.2.0"
+description = "Calio desktop companion"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = { version = "0.37", default-features = false, features = ["system", "network", "disk"] }
+battery = { package = "starship-battery", version = "0.10" }
+arboard = "3"
+base64 = "0.22"
+png = "0.18"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Foundation", "Media_Control", "Storage_Streams", "Win32_System_StationsAndDesktops", "Win32_System_DataExchange"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSPasteboard"] }
+
+[profile.release]
+strip = true

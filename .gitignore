@@ -1,4 +1,8 @@
 /dist/
+/apps/desktop/node_modules/
+/apps/desktop/dist/
+/apps/desktop/src-tauri/target/
+/apps/desktop/src-tauri/gen/
 /extension/schemas/gschemas.compiled
 *.log
 __pycache__/
