@@ -9,15 +9,18 @@ import { Art, Bars, Music } from './Music'
 import { Calendar, Focus, Monitor, Stats, Clipboard } from './Widgets'
 import './style.css'
 
-const icons = import.meta.glob('../../../extension/assets/icons/*.svg', {
+const icons = import.meta.glob<string>('../../../extension/assets/icons/*.svg', {
   eager:true, import:'default', query:'?url'
 })
+const icon = (key:string) => icons['../../../extension/assets/icons/'+key+'.svg']
 const phases = {focus:1500, short:300, long:900}
 const materials = ['Glass','Crystal','Dark Glass','Solid','Performance']
 const sizes: Record<string,number> = {
   home:330, music:235, calendar:344, focus:318, system:310, battery:236,
   network:298, clipboard:328, settings:320, notifications:275,
-}
+} satisfies Record<keyof typeof tabs, number>
+if (import.meta.env.DEV)
+  for (const key of Object.keys(tabs)) console.assert(!!icon(key), key)
 
 function Mascot({playing}: {playing?:boolean}) {
   return <svg className="mascot" viewBox="0 0 100 104" aria-hidden>
@@ -48,6 +51,7 @@ function App() {
   const color = useTint(song?.art)
   const delay = useRef<number>(undefined)
   const focusPanel = useRef(false)
+  const hovering = useRef(false)
   const relocate = useRef(true)
   const [request, setRequest] = useState(0)
   const today = new Date(now)
@@ -63,10 +67,12 @@ function App() {
     setOpen(false)
     setPin(false)
     setKaraoke(false)
+    setTab(key => key === 'clipboard' ? 'home' : key)
   }, [])
   const show = useCallback((focus:boolean, move=false) => {
     clearTimeout(delay.current)
     focusPanel.current = focus
+    hovering.current = !focus
     relocate.current = move
     setOpen(true)
     setRequest(n => n+1)
@@ -127,14 +133,15 @@ function App() {
     <span className="alert" key={i}><AlarmClock/>{a}</span>) : <span className="muted">Belum ada notifikasi</span>}</>
   return <main className={'panel '+ (tab === 'music' && song ? 'tinted' : '')} data-material={material} style={style}
     onMouseEnter={() => clearTimeout(delay.current)}
-    onMouseLeave={() => { if (!pin && !focusPanel.current && !document.hasFocus()) delay.current = window.setTimeout(close, 450) }}>
+    onPointerDown={() => { hovering.current = false }}
+    onMouseLeave={() => { if (!pin && hovering.current) delay.current = window.setTimeout(close, 450) }}>
     <header className="toolbar">
       <button title="Beranda" onClick={() => select('home')}><Mascot playing={song?.playing}/></button>
       <span className="stamp">{date} <b>{time}</b></span>
       <nav>{Object.entries(tabs).map(([key, names]) =>
         <button key={key} title={names[0]} aria-label={names[0]} aria-pressed={tab === key}
           onClick={() => select(key)}>
-          <img alt="" src={icons['../../../extension/assets/icons/'+key+'.svg'] as string}/>
+          <img alt="" src={icon(key)}/>
           {key === 'notifications' && alerts.length > 0 && <i/>}
         </button>)}</nav>
       <button title={pin ? 'Lepas sematan' : 'Sematkan'} aria-pressed={pin} onClick={() => setPin(!pin)}><Pin/></button>

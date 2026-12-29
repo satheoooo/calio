@@ -36,7 +36,9 @@ fn layout(
         window.set_size(PhysicalSize::new(w, h))?;
         window.set_position(PhysicalPosition::new(x, area.position.y))?;
     }
-    window.show()?;
+    if !window.is_visible()? {
+        window.show()?;
+    }
     if focus {
         window.set_focus()?;
     }
