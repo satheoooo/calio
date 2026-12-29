@@ -10,14 +10,15 @@
 
 <p>
   <img src="https://img.shields.io/badge/GNOME-50-93C5FD?style=flat-square" alt="GNOME Shell 50">
-  <img src="https://img.shields.io/badge/Windows-x64-A7F3D0?style=flat-square" alt="Windows x64">
-  <img src="https://img.shields.io/badge/macOS-Universal-C4B5FD?style=flat-square" alt="macOS Universal">
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-A7F3D0?style=flat-square" alt="Windows 10 dan 11 x64">
+  <img src="https://img.shields.io/badge/macOS-12%2B%20Universal-C4B5FD?style=flat-square" alt="macOS 12 atau lebih baru, Universal">
   <img src="https://img.shields.io/badge/status-prarilis-FDBA9A?style=flat-square" alt="Status prarilis">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-C4B5FD?style=flat-square" alt="Lisensi GPL-3.0-or-later"></a>
 </p>
 
 <p>
   <a href="#instalasi"><strong>Unduh dan instal</strong></a> ·
+  <a href="#kompatibilitas">Spesifikasi</a> ·
   <a href="#fitur">Fitur</a> ·
   <a href="#pengembangan">Pengembangan</a> ·
   <a href="#dokumentasi">Dokumentasi</a> ·
@@ -28,13 +29,31 @@
 
 </div>
 
+## Kompatibilitas
+
+| Sistem | Versi yang ditargetkan | Prosesor | Kebutuhan tambahan |
+| --- | --- | --- | --- |
+| [Windows](#windows) | Windows 10 atau 11, 64-bit | Intel atau AMD x64 | [Microsoft Edge WebView2 Runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution). Kontrol musik memerlukan [Windows 10 versi 1809 (build 17763) atau lebih baru](https://learn.microsoft.com/en-us/uwp/api/windows.media.control.globalsystemmediatransportcontrolssessionmanager?view=winrt-26100). |
+| [macOS](#macos) | macOS 12.0 Monterey atau lebih baru | Apple silicon (arm64) atau Intel (x86_64) | Satu DMG untuk kedua jenis Mac. Izinkan **Automation** untuk mengontrol Spotify atau Music. |
+| [Linux](#linux) | GNOME Shell **50.x** | Diuji pada x86_64 | `gnome-extensions` untuk instalasi, NetworkManager untuk jaringan dan UPower untuk baterai. |
+
+**Cek perangkat sebelum mengunduh**
+
+- **Windows** — Buka **Settings → System → About**. Lihat **System type** dan **Windows specifications**. Belum tersedia paket Windows 32-bit atau ARM64 native.
+- **Mac** — Buka menu Apple → [About This Mac](https://support.apple.com/en-us/109033) untuk melihat versi macOS dan jenis chip atau prosesor.
+- **Linux** — Jalankan `gnome-shell --version` di Terminal. Hasilnya harus menunjukkan versi 50.x. Ekstensi ini belum mendukung versi GNOME lain, KDE Plasma atau Xfce.
+
+**Cakupan pengujian** — Ekstensi Linux sudah diuji di [Ubuntu 26.04.1 LTS dengan GNOME Shell 50.1 pada Wayland](docs/ENVIRONMENT.md#catatan-mesin-uji). Distribusi lain belum diverifikasi. Paket Windows dan macOS sudah diperiksa isinya, tetapi instalasi dan penggunaan di PC dan Mac fisik belum diuji.
+
+**RAM dan penyimpanan** — Kebutuhan minimum RAM dan ruang kosong untuk instalasi belum diukur. Ukuran di bawah hanya mencakup berkas unduhan. Pemasang Windows dapat mengunduh WebView2 secara terpisah.
+
 ## Instalasi
 
-| Sistem | Unduh langsung | Catatan rilis |
-| --- | --- | --- |
-| Windows 10/11 x64 | [Installer .exe](https://github.com/satheoooo/calio/releases/download/v0.2.0-windows/Calio-0.2.0-windows-x64-setup.exe) | [0.2.0 Windows](https://github.com/satheoooo/calio/releases/tag/v0.2.0-windows) |
-| macOS 12+ · Apple silicon dan Intel | [DMG universal](https://github.com/satheoooo/calio/releases/download/v0.2.0-macos/Calio-0.2.0-macos-universal.dmg) | [0.2.0 macOS](https://github.com/satheoooo/calio/releases/tag/v0.2.0-macos) |
-| Linux · GNOME Shell 50 | [Ekstensi .zip](https://github.com/satheoooo/calio/releases/download/v0.1.1-linux/calio-0.1.1-linux.shell-extension.zip) | [0.1.1 Linux](https://github.com/satheoooo/calio/releases/tag/v0.1.1-linux) |
+| Sistem | Unduh langsung | Ukuran | Catatan rilis |
+| --- | --- | ---: | --- |
+| Windows 10/11 x64 | [Installer .exe](https://github.com/satheoooo/calio/releases/download/v0.2.0-windows/Calio-0.2.0-windows-x64-setup.exe) | 2,12 MiB | [0.2.0 Windows](https://github.com/satheoooo/calio/releases/tag/v0.2.0-windows) |
+| macOS 12+ · Apple silicon dan Intel | [DMG universal](https://github.com/satheoooo/calio/releases/download/v0.2.0-macos/Calio-0.2.0-macos-universal.dmg) | 5,95 MiB | [0.2.0 macOS](https://github.com/satheoooo/calio/releases/tag/v0.2.0-macos) |
+| Linux · GNOME Shell 50 | [Ekstensi .zip](https://github.com/satheoooo/calio/releases/download/v0.1.1-linux/calio-0.1.1-linux.shell-extension.zip) | 64,9 KiB | [0.1.1 Linux](https://github.com/satheoooo/calio/releases/tag/v0.1.1-linux) |
 
 Pilih berkas pada kolom **Unduh langsung**. Arsip **Source code** berisi kode sumber untuk pengembangan.
 
@@ -43,7 +62,7 @@ Pilih berkas pada kolom **Unduh langsung**. Arsip **Source code** berisi kode su
 1. Unduh dan buka `Calio-0.2.0-windows-x64-setup.exe`. Ikuti pemasang untuk akun Anda. Biarkan koneksi internet aktif jika pemasang perlu mengambil WebView2.
 2. Jalankan **Calio** dari menu Start. Klik maskot di tengah atas layar atau ikon Calio di area notifikasi.
 
-[Kontrol musik Windows](https://learn.microsoft.com/en-us/uwp/api/windows.media.control.globalsystemmediatransportcontrolssessionmanager?view=winrt-26100) memerlukan Windows 10 versi 1809 atau lebih baru. Pemasang prarilis ini belum ditandatangani dengan sertifikat penerbit. Windows dapat menampilkan peringatan atau memblokirnya.
+Pemasang prarilis ini belum ditandatangani dengan sertifikat penerbit. Windows dapat menampilkan peringatan atau memblokirnya.
 
 ### macOS
 
@@ -62,8 +81,6 @@ Tekan **Esc** untuk meringkas panel yang aktif. Klik ikon pin untuk membiarkanny
 - **Notifikasi** menampilkan pengingat timer Calio. Kalender menampilkan tanggal tanpa agenda eksternal. Efek kaca memakai transparansi dan gradasi. [Cakupan dan batasan per platform](docs/RENCANA-PLATFORM.md) menjelaskan perbedaannya dengan GNOME.
 
 ### Linux
-
-Calio memerlukan **Linux dengan GNOME Shell 50**. Cek versi GNOME di Terminal dengan `gnome-shell --version`.
 
 1. [Unduh **calio-0.1.1-linux.shell-extension.zip**](https://github.com/satheoooo/calio/releases/download/v0.1.1-linux/calio-0.1.1-linux.shell-extension.zip) dan simpan tanpa mengekstraknya.
 2. Buka folder tempat ZIP tersimpan. Klik kanan di ruang kosong, pilih **Buka di Terminal / Open in Terminal**, lalu jalankan perintah berikut.
@@ -153,24 +170,13 @@ Rincian berikut berlaku untuk ekstensi Linux. Untuk Windows dan macOS, lihat [Ca
 
 Tangkapan layar berasal dari GNOME Shell pada sesi pengujian virtual. Hasil dapat berbeda mengikuti tema, skala dan kemampuan perangkat.
 
-## Kompatibilitas
+## Mencoba dari kode sumber
 
-Tabel ini khusus untuk ekstensi GNOME. Target Windows dan macOS tercantum di [panduan instalasi](#instalasi).
-
-| Komponen | Dukungan |
-| --- | --- |
-| Sistem operasi | **Linux** dengan GNOME Shell **50** |
-| Distribusi terverifikasi | Ubuntu 26.04.1 LTS, GNOME Shell 50.1 |
-| Distribusi lain | Belum diverifikasi. Distro harus menyediakan GNOME Shell 50 dan dependensi integrasi yang dipakai Calio |
-| Sesi pengembangan dan pengujian | Wayland |
-| Lingkungan yang diuji | GJS 1.88.0, GTK 4.22 dan Libadwaita 1.9 |
-| Bahasa antarmuka | Indonesia, Inggris dan format lokal sistem |
+Untuk Windows dan macOS, ikuti [build desktop](#build-desktop). Langkah di bawah berlaku untuk ekstensi Linux. [Lingkungan uji GNOME](docs/ENVIRONMENT.md) menggunakan GJS 1.88.0, GTK 4.22 dan Libadwaita 1.9.
 
 Integrasi jaringan memakai NetworkManager, informasi daya memakai UPower, dan musik memakai pemutar MPRIS pada bus sesi yang sama. Sensor suhu, GPU, agenda serta kemampuan seek mengikuti dukungan perangkat dan layanan yang tersedia.
 
 Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Modul GI yang dibutuhkan meliputi GTK 4, Libadwaita, Gio, GdkPixbuf, Soup 3, NetworkManager dan UPower. Siapkan melalui pengelola paket distribusi, lalu jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda. Editor dan agen AI tidak diperlukan.
-
-## Mencoba dari kode sumber
 
 Di terminal Linux biasa, ambil sumber ke direktori pilihan Anda, periksa lingkungan, lalu jalankan pengujian. Jalankan perintah `make` sebagai pengguna biasa dari folder yang berisi `Makefile`.
 
