@@ -62,7 +62,14 @@ Pilih berkas pada kolom **Unduh langsung**. Arsip **Source code** berisi kode su
 1. Unduh dan buka `Calio-0.2.0-windows-x64-setup.exe`. Ikuti pemasang untuk akun Anda. Biarkan koneksi internet aktif jika pemasang perlu mengambil WebView2.
 2. Jalankan **Calio** dari menu Start. Klik maskot di tengah atas layar atau ikon Calio di area notifikasi.
 
-Pemasang prarilis ini belum ditandatangani dengan sertifikat penerbit. Windows dapat menampilkan peringatan atau memblokirnya.
+Saat membuka pemasang, Anda mungkin melihat pesan **Penerbit tidak dikenal** dari Windows.
+
+<details>
+<summary>Tentang verifikasi penerbit</summary>
+
+Pemasang prarilis ini belum ditandatangani dengan sertifikat penerbit. Jika perangkat Anda hanya mengizinkan pemasang dari penerbit terverifikasi, instalasi Calio belum bisa dilanjutkan.
+
+</details>
 
 ### macOS
 
@@ -70,7 +77,14 @@ Pemasang prarilis ini belum ditandatangani dengan sertifikat penerbit. Windows d
 2. Buka **Applications → Calio**, lalu klik maskot atau ikon Calio di menu bar.
 3. Untuk mengontrol Spotify atau Music, izinkan akses **Automation** saat macOS memintanya.
 
-Aplikasi memakai tanda tangan ad hoc dan belum dinotarisasi Apple. Gatekeeper dapat memblokirnya. Jika diblokir, tersedia [panduan build lokal](#build-desktop) untuk pengembang.
+Saat pertama kali membuka Calio, Anda mungkin melihat pesan bahwa macOS belum dapat memverifikasi aplikasi ini.
+
+<details>
+<summary>Tentang verifikasi aplikasi</summary>
+
+Prarilis ini menggunakan tanda tangan ad hoc dan belum dinotarisasi Apple. Bergantung pada pengaturan keamanan Mac, Calio mungkin belum bisa dibuka. Pengembang dapat mengikuti [panduan build lokal](#build-desktop).
+
+</details>
 
 ### Menggunakan Calio Desktop
 
