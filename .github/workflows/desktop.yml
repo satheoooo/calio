@@ -1,0 +1,60 @@
+name: Calio Desktop
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop-build]
+    paths:
+      - 'apps/desktop/**'
+      - 'extension/core/**'
+      - 'extension/assets/icons/**'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+            installer: exe
+          - os: macos-latest
+            platform: macos
+            target: universal-apple-darwin
+            bundle: dmg
+            installer: dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: ${{ matrix.os }}-calio-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - run: npm run tauri -- build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: calio-${{ matrix.platform }}
+          path: apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle }}/*.${{ matrix.installer }}
+          if-no-files-found: error
