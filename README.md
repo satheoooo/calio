@@ -16,9 +16,10 @@
 </p>
 
 <p>
-  <a href="#fitur">Fitur</a> ·
-  <a href="#mulai-mencoba">Mulai mencoba</a> ·
+  <a href="https://github.com/satheoooo/calio/releases/tag/v0.1.0"><strong>Unduh Calio 0.1.0</strong></a> ·
   <a href="#instalasi">Instalasi</a> ·
+  <a href="#fitur">Fitur</a> ·
+  <a href="#pengembangan">Pengembangan</a> ·
   <a href="#dokumentasi">Dokumentasi</a> ·
   <a href="https://github.com/satheoooo/calio/issues">Laporkan masalah</a>
 </p>
@@ -26,6 +27,43 @@
 <img src="docs/screens/home.png" width="900" alt="Beranda Calio dengan maskot, sapaan, tanggal dan ringkasan sistem">
 
 </div>
+
+## Instalasi
+
+Calio memerlukan **Linux dengan GNOME Shell 50**. Cek versi GNOME di Terminal dengan `gnome-shell --version`.
+
+1. [Unduh **calio-0.1.0.shell-extension.zip**](https://github.com/satheoooo/calio/releases/download/v0.1.0/calio-0.1.0.shell-extension.zip) dan simpan tanpa mengekstraknya.
+2. Buka folder tempat ZIP tersimpan. Klik kanan di ruang kosong, pilih **Buka di Terminal / Open in Terminal**, lalu jalankan perintah berikut.
+
+   ```bash
+   gnome-extensions install ./calio-0.1.0.shell-extension.zip
+   ```
+
+3. Simpan pekerjaan. Klik menu sistem di kanan atas → ikon daya → **Log Out / Keluar**. Masuk kembali ke akun yang sama.
+4. Buka Terminal lagi dan aktifkan Calio.
+
+   ```bash
+   gnome-extensions enable calio@satheoooo
+   ```
+
+Arahkan kursor ke maskot di tengah bilah atas untuk membuka Beranda.
+
+Jika muncul `does not exist` sebelum logout, lanjutkan ke langkah 3 dan 4. Mengunci layar saja masih memakai sesi lama.
+
+<details>
+<summary>Memperbarui, memeriksa status, atau menghapus Calio</summary>
+
+Jika Calio sudah terpasang, unduh ZIP dan buka Terminal di folder unduhan. Untuk mengganti versi lama dengan versi 0.1.0, jalankan perintah ini, lalu ikuti langkah 3 dan 4.
+
+```bash
+gnome-extensions install --force ./calio-0.1.0.shell-extension.zip
+```
+
+- Cek status dengan `gnome-extensions info calio@satheoooo`.
+- Buka pengaturan dengan `gnome-extensions prefs calio@satheoooo`.
+- Hapus ekstensi dengan `gnome-extensions uninstall calio@satheoooo`.
+
+</details>
 
 ## Tentang Calio
 
@@ -46,7 +84,7 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 
 | Tampilan | Fungsi |
 | --- | --- |
-| **Beranda** | Pemutar mini, dua notifikasi terbaru dan kalender bulanan di kanan sapaan. Klik metrik atau timer untuk membuka rinciannya |
+| **Beranda** | Pemutar mini, dua notifikasi terbaru dan kalender bulanan di kanan sapaan. Klik judul lagu untuk membuka Musik atau gunakan tombol pemutar langsung di kartu |
 | **Musik** | Kontrol MPRIS, pilihan pemutar, kaca sewarna sampul, album, tahun, posisi dan Karaoke |
 | **Sistem** | Model prosesor, penggunaan per CPU logis, grafik CPU dan RAM, swap, penyimpanan root, suhu, GPU AMD dan waktu aktif |
 | **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju saat ini, puncak grafik dan total data per arah |
@@ -95,7 +133,7 @@ Calio adalah ekstensi GNOME Shell. Calio tidak berjalan langsung di Windows atau
 
 Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Modul GI yang dibutuhkan meliputi GTK 4, Libadwaita, Gio, GdkPixbuf, Soup 3, NetworkManager dan UPower. Siapkan melalui pengelola paket distribusi, lalu jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda. Editor dan agen AI tidak diperlukan.
 
-## Mulai mencoba
+## Mencoba dari kode sumber
 
 Di terminal Linux biasa, ambil sumber ke direktori pilihan Anda, periksa lingkungan, lalu jalankan pengujian. Jalankan perintah `make` sebagai pengguna biasa dari folder yang berisi `Makefile`.
 
@@ -131,37 +169,14 @@ Untuk mengevaluasi Calio dari komputer Windows atau macOS, gunakan **mesin virtu
 
 1. Jalankan Linux di dalam VM dan selesaikan instalasi desktop GNOME.
 2. Buka terminal **di dalam Linux**, bukan terminal host. Periksa `gnome-shell --version` dan `echo "$XDG_SESSION_TYPE"`. Untuk pengembangan dan smoke test, gunakan sesi Wayland.
-3. Ikuti langkah **Mulai mencoba** di atas: clone repo, pasang dependensi yang dilaporkan `make doctor`, jalankan `make test check`, kemudian `make smoke`.
+3. Untuk memakai Calio di dalam VM, ikuti [langkah instalasi ZIP](#instalasi). Untuk menguji kode sumber, ikuti [panduan pengembangan](#mencoba-dari-kode-sumber).
 4. Jika pengujian grafis berhasil, coba `make dev` untuk interaksi di sesi uji terpisah. Jika VM tidak mendukung grafis atau Wayland yang diperlukan, gunakan mesin Linux GNOME fisik untuk pengujian antarmuka.
 
 > Alur VM ini adalah opsi pengujian, bukan dukungan native untuk Windows/macOS. Kompatibilitas Calio pada hypervisor tertentu dan arsitektur selain lingkungan uji yang tercatat belum diverifikasi.
 
-## Instalasi
+### Memasang dari kode sumber
 
-Di terminal desktop Linux dengan **GNOME Shell 50**, jalankan perintah berikut untuk memasang Calio pada akunmu. Jika repositori sudah ada, buka direktorinya dan jalankan `git pull --ff-only`, lalu `make install`.
-
-```bash
-git clone https://github.com/satheoooo/calio.git
-cd calio
-make install
-```
-
-Pemasang mencadangkan versi lama dan menampilkan lokasi cadangannya. Jika sudah memiliki paket `.shell-extension.zip`, kamu juga bisa memasang Calio langsung dengan alat bawaan GNOME. Contoh berikut memakai ZIP yang dihasilkan oleh `make package`.
-
-```bash
-gnome-extensions install dist/calio@satheoooo.shell-extension.zip
-```
-
-Setelah memasang dengan salah satu cara di atas, simpan pekerjaan, pilih **Log Out / Keluar** di menu sistem GNOME, lalu masuk kembali ke akun yang sama. Mengunci layar atau membuka terminal baru tetap memakai sesi lama. Jika muncul `Extension “calio@satheoooo” does not exist` sebelum logout, lanjutkan ke login ulang tanpa mengulang instalasi.
-
-Di sesi baru, aktifkan Calio dan periksa statusnya.
-
-```bash
-gnome-extensions enable calio@satheoooo
-gnome-extensions info calio@satheoooo
-```
-
-Arahkan penunjuk ke maskot di bilah atas untuk membuka Beranda. Kartu musik menyala di seluruh permukaannya saat disorot. Klik judul untuk membuka tab Musik, atau gunakan tombol pemutar di bagian bawah kartu. Untuk membuka preferensi, jalankan `gnome-extensions prefs calio@satheoooo`.
+Di direktori proyek, jalankan `make install`, lalu ikuti [langkah 3 dan 4](#instalasi). Pemasang mencadangkan versi lama dan menampilkan lokasi cadangannya. Untuk memperbarui dari GitHub, jalankan `git pull --ff-only` sebelum `make install`.
 
 Untuk menonaktifkan Calio dan mengeluarkannya dari direktori ekstensi, jalankan perintah berikut. Skrip menyimpan cadangan berkas dan mempertahankan preferensi.
 

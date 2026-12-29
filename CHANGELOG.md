@@ -1,7 +1,9 @@
 # Riwayat
 
-## Belum dirilis
+## [0.1.0 · Prarilis GitHub](https://github.com/satheoooo/calio/releases/tag/v0.1.0)
 
+- Paket ZIP untuk GNOME Shell 50 tersedia di GitHub Releases. [Panduan pemasangan](README.md#instalasi) mencakup aktivasi setelah masuk ulang dan pembaruan.
+- Seluruh kartu musik di Beranda disorot saat kursor melewati judul atau tombol pemutar.
 - Garis tepian dan pantulan panel dipindahkan ke bawah agar ujung atas menyatu dengan lengkung di kedua sisi.
 - Indikator musik tetap bergerak ketika efek dekoratif dimatikan dan melambat saat mode hemat aktif. Pengurangan gerak tetap dihormati.
 
@@ -29,6 +31,6 @@
 - Sesi interaktif menunggu monitor siap, meneruskan socket PipeWire untuk devkit dan membuka terminal uji otomatis bila xterm tersedia.
 - Panduan pengujian dan pengembangan berlaku untuk terminal serta editor pilihan pengguna, dengan langkah clone dan kebutuhan lingkungan.
 
-## 0.1.0 · 28 Desember 2026
+### Versi uji pribadi · 28 Desember 2026
 
 Rilis uji pribadi untuk GNOME Shell 50. Menambahkan maskot vektor, sembilan tab, material kaca, layanan lokal, preferensi dwibahasa, pengujian Shell virtual dan kemasan ZIP. Lihat docs/QA.md untuk cakupan pengujian dan skenario tersisa.
