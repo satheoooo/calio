@@ -18,4 +18,5 @@ if ! mv -T "$tmp/new" "$destination"; then
     exit 1
 fi
 echo "Calio dipasang di $destination"
-echo "Saat siap, simpan pekerjaan lalu keluar dan masuk kembali. Aktifkan dengan gnome-extensions enable $uuid."
+echo "Simpan pekerjaan, pilih Log Out/Keluar di menu sistem GNOME, lalu masuk kembali ke akun yang sama."
+echo "Di sesi baru, jalankan: gnome-extensions enable $uuid"

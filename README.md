@@ -146,7 +146,15 @@ cd calio
 make install
 ```
 
-Pemasang mencadangkan versi lama dan menampilkan lokasi cadangannya. Simpan pekerjaan, keluar dari sesi GNOME, lalu masuk kembali agar Shell memuat kode terbaru. Aktifkan Calio dan periksa statusnya.
+Pemasang mencadangkan versi lama dan menampilkan lokasi cadangannya. Jika sudah memiliki paket `.shell-extension.zip`, kamu juga bisa memasang Calio langsung dengan alat bawaan GNOME. Contoh berikut memakai ZIP yang dihasilkan oleh `make package`.
+
+```bash
+gnome-extensions install dist/calio@satheoooo.shell-extension.zip
+```
+
+Setelah memasang dengan salah satu cara di atas, simpan pekerjaan, pilih **Log Out / Keluar** di menu sistem GNOME, lalu masuk kembali ke akun yang sama. Mengunci layar atau membuka terminal baru tetap memakai sesi lama. Jika muncul `Extension “calio@satheoooo” does not exist` sebelum logout, lanjutkan ke login ulang tanpa mengulang instalasi.
+
+Di sesi baru, aktifkan Calio dan periksa statusnya.
 
 ```bash
 gnome-extensions enable calio@satheoooo
