@@ -1,7 +1,7 @@
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
 import {Scope} from '../core/scope.js';
-import {lyricLines} from '../core/lyrics.js';
+import {lyricLines, lyricMatch, lyricQuery} from '../core/lyrics.js';
 
 export class Lyrics extends Scope {
     constructor(app) {
@@ -23,17 +23,20 @@ export class Lyrics extends Scope {
         this.matches = [];
     }
     load(info) {
-        if (!this.app.bool('lyrics-online') || !info?.title || !info?.artist) {
+        if (!this.app.bool('lyrics-online') || !info?.title?.trim()) {
             this.clear();
             if (this.app.bool('lyrics-online')) this.status = 'metadata';
             return;
         }
-        const key = JSON.stringify([info.title,info.artist,info.album,info.length]);
+        const key = JSON.stringify([info.title,info.artist,info.album,info.length,info.youtube]);
         if (key === this.key) return;
         this.clear();
         this.key = key;
         this.info = info;
-        const args = {track_name:info.title,artist_name:info.artist};
+        const {title,artist} = lyricQuery(info);
+        if (!title) { this.status = 'metadata'; return; }
+        if (!artist || info.youtube || title !== info.title) { this.search(true); return; }
+        const args = {track_name:title,artist_name:artist};
         if (info.album) args.album_name = info.album;
         if (info.length >= 1000000 && info.length <= 3600000000) args.duration = Math.round(info.length/1e6);
         this.request('/api/get',args,data => this.use(data));
@@ -45,12 +48,17 @@ export class Lyrics extends Scope {
         this.matches = [];
         this.app.update('lyrics');
     }
-    search() {
+    search(automatic = false) {
         if (!this.info) return;
-        this.request('/api/search',{track_name:this.info.title,artist_name:this.info.artist},data => {
-            this.matches = Array.isArray(data) ? data.filter(r => r && typeof r.trackName === 'string' &&
+        const {title,artist} = lyricQuery(this.info);
+        const args = {track_name:title};
+        if (!automatic && artist && !this.info.youtube && title === this.info.title) args.artist_name = artist;
+        this.request('/api/search',args,data => {
+            const results = Array.isArray(data) ? data.filter(r => r && typeof r.trackName === 'string' &&
                 ((typeof r.plainLyrics === 'string' && r.plainLyrics.trim()) ||
-                    (typeof r.syncedLyrics === 'string' && r.syncedLyrics.trim()))).slice(0,6) : [];
+                    (typeof r.syncedLyrics === 'string' && r.syncedLyrics.trim()))) : [];
+            if (automatic) { this.use(lyricMatch(this.info,results)); return; }
+            this.matches = results.slice(0,6);
             this.status = this.matches.length ? 'matches' : 'missing';
             this.app.update('lyrics');
         });
@@ -71,6 +79,7 @@ export class Lyrics extends Scope {
         this.app.update('lyrics');
         const fail = status => {
             scope.destroy();
+            if (path === '/api/get' && status === 'missing') { this.search(true); return; }
             this.status = status;
             this.app.update('lyrics');
         };

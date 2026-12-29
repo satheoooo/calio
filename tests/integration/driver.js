@@ -239,6 +239,72 @@ async function interactions(app) {
     console.log('CALIO INPUT PASS');
 }
 
+async function movingWindow(app) {
+    const child = Gio.Subprocess.new(['gjs','-c',`
+        imports.gi.versions.Gtk = '4.0';
+        const {Gtk,GLib} = imports.gi;
+        Gtk.init();
+        const area = new Gtk.DrawingArea({width_request:360,height_request:120});
+        const window = new Gtk.Window({title:'Calio Motion QA',decorated:false,child:area});
+        let frame = 0;
+        area.set_draw_func((_a,c) => {
+            c.setSourceRGB(1,1,1); c.paint();
+            c.setSourceRGB(0,0,1); c.rectangle(frame++%150,80,20,30); c.fill();
+        });
+        const click = new Gtk.GestureClick();
+        click.connect('pressed',() => window.title='Click through');
+        area.add_controller(click);
+        window.present();
+        GLib.timeout_add(0,40,() => { area.queue_draw(); return true; });
+        new GLib.MainLoop(null,false).run();
+    `],Gio.SubprocessFlags.NONE);
+    try {
+        await pause(1300);
+        const actor = global.get_window_actors().find(a => a.meta_window.get_title()==='Calio Motion QA');
+        check(actor,'Jendela bergerak');
+        const pointer = Clutter.get_default_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(),640,650);
+        await pause(450);
+        Main.overview.hide();
+        await pause(600);
+        actor.meta_window.move_frame(true,380,80);
+        let damage = 0, refreshed = 0;
+        const surface = app.island.surface;
+        const redraw = surface.queue_redraw.bind(surface);
+        surface.queue_redraw = () => { refreshed++; redraw(); };
+        let before = 0;
+        actor.connect('damaged',() => { before = refreshed; });
+        actor.connect_after('damaged',() => {
+            if (refreshed > before) damage++;
+        });
+        const island = app.island;
+        island.open(true,'home');
+        await pause(720);
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(),445,111);
+        await pause(120);
+        check(Math.abs(global.get_pointer()[0]-445)<2,'Penunjuk di atas panel '+global.get_pointer());
+        damage = refreshed = 0;
+        const click = async () => {
+            pointer.notify_button(GLib.get_monotonic_time(),1,Clutter.ButtonState.PRESSED);
+            await pause(60);
+            pointer.notify_button(GLib.get_monotonic_time(),1,Clutter.ButtonState.RELEASED);
+            await pause(350);
+        };
+        await click();
+        delete surface.queue_redraw;
+        console.log('CALIO MOTION',island.opened,Main.overview.visible,damage,refreshed,actor.meta_window.get_title(),actor.x,actor.y);
+        await shot('motion',Math.round(island.popup.height)+15);
+        check(damage >= 3 && refreshed >= damage,'Latar mengikuti jendela bergerak');
+        check(island.opened && actor.meta_window.get_title()==='Calio Motion QA','Klik tembus panel');
+        island.close(true);
+        await pause(250);
+        await click();
+        check(actor.meta_window.get_title()==='Click through','Klik mencapai jendela setelah panel ditutup');
+        console.log('CALIO MOTION PASS');
+    } finally { child.force_exit(); }
+    await pause(350);
+}
+
 async function backdropChecks(app) {
     const wall = new St.Widget({width:1280,height:800,style:'background-color:white;'});
     app.island.popup.get_parent().insert_child_below(wall,app.island.popup);
@@ -248,7 +314,7 @@ async function backdropChecks(app) {
         stripes.add_child(new St.Widget({x,width:6,height:800,style:'background-color:black;'}));
     // Sample the gap between header and body. No desktop or network information is saved.
     async function measure(name,blur) {
-        await pause(600);
+        await pause(470);
         const pic = await pixels(550,60,180,4);
         const data = pic.get_pixels();
         const band = Array.from({length:180},(_,i) => data[i*pic.n_channels]);
@@ -484,7 +550,7 @@ async function lyricChecks(app,title,player) {
     const server = new Soup.Server();
     server.add_handler(null,(_server,message,path,query) => {
         requests++;
-        check(query.track_name === title && query.artist_name === 'Calio','Metadata kueri lirik');
+        check(query.track_name === title && (query.artist_name === 'Calio' || path === '/api/search'),'Metadata kueri lirik');
         message.set_status(mode === 'missing' ? 404 : mode === 'rate' ? 429 : 200,null);
         if (mode === 'rate') message.get_response_headers().append('Retry-After','2');
         const value = path === '/api/search' ? [{trackName:'Kosong',plainLyrics:'',syncedLyrics:''},
@@ -545,7 +611,7 @@ async function lyricChecks(app,title,player) {
         check(lyricScroll.vadjustment.value > 0,'Gulir setelah seek '+JSON.stringify(lyricScroll.vadjustment.get_values()));
         check(centered(),'Baris aktif berada di tengah');
         await wheel(Clutter.ScrollDirection.UP);
-        await pause(800);
+        await pause(720);
         check(current()?.child?.text === song[5] && !centered(),'Gulir manual memberi waktu membaca');
         await pause(3450);
         check(centered(),'Kembali mengikuti lagu setelah gulir manual '+[app.media.position,current()?.y,lyricScroll.vadjustment.value]);
@@ -571,6 +637,15 @@ async function lyricChecks(app,title,player) {
         await pause(250);
         await wheel(Clutter.ScrollDirection.DOWN);
         check(app.island.tab === 'music' && lyricScroll.vadjustment.value > 0,'Gulir lirik tanpa berpindah tab');
+        const video = {title:'Calio - '+title+' (Official Video) | HD',artist:'Channel',youtube:true};
+        const prior = requests;
+        lyrics.load(video);
+        lyrics.load(video);
+        await pause(720);
+        check(lyrics.status === 'ready' && requests === prior+1,'Satu pencarian otomatis video');
+        lyrics.load({...video,title:'Artis lain - '+title});
+        await pause(720);
+        check(lyrics.status === 'missing','Hasil judul sama tanpa kecocokan artis atau durasi');
         for (const [next,status] of [['missing','missing'],['instrumental','instrumental'],['invalid','error'],
             ['oversized','error'],['rate','rate']]) {
             mode = next;
@@ -642,9 +717,10 @@ async function smoke(app,enable) {
     check(app.island.trigger.width < 340 && app.island.trigger.height <= 32,'Notch ringkas');
     await interactions(app);
     await backdropChecks(app);
+    await movingWindow(app);
     for (const key of app.island.tabs) {
         open(key);
-        await pause(key === 'network' ? 2450 : 550);
+        await pause(key === 'network' ? 1550 : 450);
         const {width,height} = app.island.popup;
         console.log('CALIO SIZE',key,width,height);
         check(width <= 868 && height <= 790,'Batas layar');
@@ -706,8 +782,21 @@ async function smoke(app,enable) {
     app.island.select('home');
     await pause(420);
     const player = findActor(app.island.body,a => a.accessible_name?.startsWith('Musik Ombak Pagi'));
-    check(player?.mapped && player.get_transformed_position()[0] > 640,'Lagu aktif di kanan Beranda');
+    check(player?.mapped && player.get_transformed_position()[0] > 430,'Lagu aktif di kanan Beranda');
+    const month = findActor(app.island.body,a => a.has_style_class_name?.('calio-today'));
+    check(month?.mapped && month.width >= 12 && month.get_transformed_position()[0] > 850,'Kalender di kanan');
+    Main.notify('Kalender','Latihan pukul 16.00');
+    await pause(180);
+    check(findActor(app.island.body,a => a.mapped && a.text === 'Latihan pukul 16.00'),'Notifikasi masuk ke dasbor');
     await shot('home-playing',Math.round(app.island.popup.height)+18);
+    const pauseButton = findActor(app.island.body,a => a.accessible_name === 'Jeda');
+    pauseButton.emit('clicked',1);
+    await pause(200);
+    check(!app.media.info.playing && pauseButton.accessible_name === 'Putar','Jeda di dasbor');
+    pauseButton.emit('clicked',1);
+    await pause(200);
+    check(app.media.info.playing,'Lanjut dari dasbor');
+    console.log('CALIO DASHBOARD PASS');
     player.emit('clicked',1);
     await pause(350);
     check(app.island.tab === 'music','Pintasan Musik di Beranda');
@@ -747,7 +836,7 @@ async function smoke(app,enable) {
     check(!app.motion && app.lang.en && app.island.overflow && !Main.panel.get_effect('calio-blur'),'Preferensi');
     for (const key of app.island.tabs) {
         app.island.select(key);
-        await pause(230);
+        await pause(180);
         check(app.island.popup.width <= 350 && app.island.popup.height <= 790,'Ukuran kecil '+key);
         if (['home','battery','calendar','system','settings','clipboard'].includes(key))
             await shot('small-'+key,Math.round(app.island.popup.height)+18);
@@ -775,7 +864,7 @@ async function smoke(app,enable) {
         await pause(150);
     }
     app.openPreferences();
-    await pause(3000);
+    await pause(2000);
     const windows = global.get_window_actors().map(a => a.meta_window.get_title());
     check(windows.some(w => w?.includes('Calio')),'Jendela preferensi');
 }

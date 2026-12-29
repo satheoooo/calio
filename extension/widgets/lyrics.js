@@ -133,9 +133,9 @@ export function lyricView(app,scope,seek) {
         const messages = {
             off:t('Lirik daring mengirim judul, artis, album dan durasi ke LRCLIB.',
                 'Online lyrics send title, artist, album and duration to LRCLIB.'),
-            metadata:t('Judul atau artis tidak tersedia.','Track title or artist unavailable.'),
+            metadata:t('Pratinjau lirik tidak tersedia.','Lyrics preview unavailable.'),
             loading:t('Mencari lirik…','Finding lyrics…'),
-            missing:t('Lirik belum ditemukan. Coba versi lain.','Lyrics not found. Try another version.'),
+            missing:t('Pratinjau lirik tidak tersedia. Coba versi lain.','Lyrics preview unavailable. Try another version.'),
             instrumental:t('Instrumental · tanpa lirik.','Instrumental · no lyrics.'),
             error:t('Lirik tidak dapat dimuat. Periksa koneksi.','Unable to load lyrics. Check your connection.'),
             rate:t('Penyedia sedang membatasi permintaan. Coba lagi nanti.','Provider is limiting requests. Try again later.'),

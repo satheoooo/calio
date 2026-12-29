@@ -5,7 +5,7 @@ import {Scope, monotonic} from '../core/scope.js';
 import {Alerts, tabs, ordered, duration} from '../core/model.js';
 import {box, label, button, icon, symbol, stack, move, center} from './ui.js';
 import {mascot, picture} from './drawing.js';
-import {glass, panelGlass, shoulder, syncBlur} from './glass.js';
+import {glass, panelGlass, shoulder, syncBlur, watchBackdrop} from './glass.js';
 import {home, system, network, battery} from '../widgets/status.js';
 import {calendar, focus, notifications, settings} from '../widgets/tools.js';
 import {music} from '../widgets/music.js';
@@ -154,7 +154,7 @@ export class Island extends Scope {
         this.toast.set_position(Math.round(centerX-160*size),monitor.y);
         this.toast.hide();
         for (const actor of [this.popup,this.toast,this.tip]) {
-            Main.layoutManager.addChrome(actor,{affectsStruts:false});
+            Main.layoutManager.addTopChrome(actor,{affectsStruts:false});
             this.cleanup.push(() => actor.destroy());
         }
         const refresh = () => this.content._calioGlass?.queue_redraw();
@@ -265,6 +265,7 @@ export class Island extends Scope {
         syncBlur(this.app,this.surface,'island');
         this.content._calioGlass = this.surface.get_effect('calio-blur') ? this.surface : null;
         this.popup.reactive = true;
+        this.surface.reactive = true;
         this.trigger.opacity = 0;
         const key = this.app.str('start');
         this.select(tab ?? (key === 'last' ? this.app.str('last') : key));
@@ -272,6 +273,7 @@ export class Island extends Scope {
             onComplete:() => { if (!this.dead) this.content._calioGlass?.queue_redraw(); }});
         if (!this.capture) {
             this.capture = new Scope();
+            watchBackdrop(this,this.capture);
             this.capture.on(global.stage,'captured-event',(_stage,e) => this.event(e));
         }
     }
@@ -337,6 +339,7 @@ export class Island extends Scope {
         this.blocked = this.trigger.hover;
         this.trigger.opacity = 255;
         this.popup.reactive = false;
+        this.surface.reactive = false;
         if (this.desktop) this.desktop.hide();
         this.page?.destroy();
         if (['notifications','clipboard'].includes(this.tab)) this.body.destroy_all_children();

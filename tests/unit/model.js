@@ -1,7 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import {Scope} from '../../extension/core/scope.js';
-import {lyricLines, lyricIndex} from '../../extension/core/lyrics.js';
+import {lyricLines, lyricIndex, lyricQuery, lyricMatch} from '../../extension/core/lyrics.js';
 import {clipType,remember,textClip} from '../../extension/core/clips.js';
 import {Alerts, Timer, batteryState, capacity, coverColor, cpuSample, cpuUsage, expression, high, mediaInfo, memory,
     monthGrid, ordered, speed, temperature, traffic, duration} from '../../extension/core/model.js';
@@ -72,6 +72,15 @@ for (let i=0;i<5;i++) remember(clips,{kind:'image',text:String(i),size:2097152})
 test('Riwayat maksimal 8 MiB',clips.length === 4 && clips[0].pinned);
 test('Metadata kosong dan pemutar berhenti',!mediaInfo({Metadata:{}}) && !mediaInfo({PlaybackStatus:'Stopped',Metadata:{x:true}}) && !mediaInfo(null));
 const lyrics = lyricLines('[ar:Calio]\n[00:03.50][00:08.500]Teks uji A\n[00:01.2]Teks uji B\n[00:06.00]\n[00:75]invalid');
+const video = {title:'Calio - Ombak Pagi (Official Music Video) | HD',artist:'Label',youtube:true,length:180000000};
+const track = {trackName:'Ombak Pagi',artistName:'Calio',duration:180};
+test('Judul video dan nama kanal',lyricQuery(video).title === track.trackName &&
+    lyricQuery(video).artist === 'Calio' && lyricQuery({title:'Ombak Pagi Song | Album'}).title === track.trackName &&
+    lyricMatch(video,[track]) === track);
+const unknown = {...video,title:'Ombak Pagi',artist:null};
+test('Tanpa artis perlu satu kecocokan durasi',lyricMatch(unknown,[track]) === track &&
+    !lyricMatch(unknown,[track,track]) && !lyricMatch(unknown,[{...track,duration:80}]) &&
+    !lyricMatch(unknown,[{...track,trackName:'Berbeda'}]));
 test('Parser lirik: urutan, stempel ganda, pecahan dan baris kosong',lyrics.length === 4 && lyrics[0].time === 1.2 &&
     lyrics[1].text === 'Teks uji A' && lyrics[2].text === '' && lyrics[3].time === 8.5);
 test('Lirik mengikuti posisi, jeda awal dan seek mundur',lyricIndex(lyrics,0) === -1 && lyricIndex(lyrics,3.5) === 1 &&

@@ -162,7 +162,8 @@ export function coverColor(pixels,channels) {
 export function mediaInfo(properties) {
     const meta = properties?.Metadata;
     if (!meta || !Object.keys(meta).length || properties.PlaybackStatus === 'Stopped') return null;
-    return {title: meta['xesam:title'], artist: meta['xesam:artist']?.join?.(', '),
+    return {youtube:/^https?:\/\/(?:[\w-]+\.)*(?:youtube\.com|youtu\.be)\//i.test(meta['xesam:url']),
+        title: meta['xesam:title'], artist: meta['xesam:artist']?.join?.(', '),
         album: meta['xesam:album'], art: meta['mpris:artUrl'], id: meta['mpris:trackid'],
         year: meta['xesam:contentCreated']?.match?.(/^\d{4}/)?.[0],
         length: meta['mpris:length'], playing: properties.PlaybackStatus === 'Playing'};

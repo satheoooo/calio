@@ -13,7 +13,7 @@ Saat tertutup, notch hitam bersudut bawah membulat menempatkan maskot putih 24 p
 
 |Ikon|Fitur dan petunjuk visual|
 |---|---|
-|Rumah|Sapaan dan dasbor dengan CPU, RAM, suhu, baterai serta pintasan ke lagu, timer dan kalender|
+|Rumah|Sapaan di kiri, kartu pemutar, notifikasi dan kalender di kanan. Baris bawah memuat CPU, RAM, suhu, baterai dan timer|
 |Nada|Musik dengan piringan dan batang dekoratif|
 |Denyut|Sistem dengan chip, modul RAM, disk, termometer dan grafik|
 |Gelombang|Jaringan dengan panah, awan saat putus|
@@ -38,7 +38,7 @@ Animasi Clutter menggunakan ease-out cubic. Hover 175 ms, buka 320 ms dari titik
 
 Glass memakai dasar gelap 68% untuk menjaga kontras, Crystal lebih tembus, Dark Glass lebih gelap, Solid buram, Performance meniadakan efek mahal. Shell.BlurEffect mode BACKGROUND aktif pada panel dan island jika didukung. Layar penuh di belakang island hanya dikaburkan jika dipilih. CSS St memberi sorotan, garis halus dan radius. Bahu digambar Cairo. Aktor blur GNOME 50 berbentuk kotak sehingga bagian luar lengkung dapat berbeda tipis. Tidak ada gambar latar palsu. Gaya lama dan status jam disimpan. Hanya efek bernama calio-blur yang dilepas.
 
-Efek blur memakai aktor tersendiri di belakang konten. Saat GNOME hanya menggambar ulang area tombol atau grafik, warna latar pada area itu dapat berbeda. Calio meminta penggambaran ulang seluruh permukaan saat animasi berjalan, petunjuk tombol muncul atau hilang, maupun saat data, posisi gulir dan ukuran konten berubah. Pembaruan ini mengikuti animasi dan sinyal yang sudah ada. Saat panel dibuka, Calio memeriksa ulang efek dan radiusnya. Mode hemat sumber daya memakai latar pekat.
+Efek blur memakai aktor tersendiri di belakang konten. Saat GNOME hanya menggambar ulang area tombol atau grafik, warna latar pada area itu dapat berbeda. Calio meminta penggambaran ulang seluruh permukaan saat animasi berjalan, petunjuk tombol muncul atau hilang, maupun saat data, posisi gulir dan ukuran konten berubah. Pembaruan ini mengikuti animasi dan sinyal yang sudah ada. Saat panel dibuka, Calio memeriksa ulang efek dan radiusnya. Saat Glass terbuka, perubahan gambar pada jendela di bawahnya memicu gambar ulang permukaan panel. Pemantauan berhenti saat panel ditutup. Mode hemat sumber daya memakai latar pekat.
 
 ## Sistem
 

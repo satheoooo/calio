@@ -46,7 +46,7 @@ Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integ
 
 | Tampilan | Fungsi |
 | --- | --- |
-| **Beranda** | Dasbor CPU, RAM, suhu dan baterai. Klik angka, lagu aktif, timer atau kalender untuk membuka rinciannya |
+| **Beranda** | Pemutar mini, dua notifikasi terbaru dan kalender bulanan di kanan sapaan. Klik metrik atau timer untuk membuka rinciannya |
 | **Musik** | Kontrol MPRIS, pilihan pemutar, kaca sewarna sampul, album, tahun, posisi dan Karaoke |
 | **Sistem** | Model prosesor, penggunaan per CPU logis, grafik CPU dan RAM, swap, penyimpanan root, suhu, GPU AMD dan waktu aktif |
 | **Jaringan** | Wi-Fi atau Ethernet, sinyal, VPN, laju saat ini, puncak grafik dan total data per arah |
@@ -184,6 +184,8 @@ Tekan **Karaoke** untuk melihat pemutar di kiri dan lirik di kanan, langsung di 
 
 Di tampilan Karaoke, pilih **Aktifkan lirik** atau buka **Preferensi → Widget → Musik**. Saat aktif, Calio mengirim judul, artis, album dan durasi ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Fitur ini mati secara bawaan. Membuka Karaoke saja tidak mengaktifkan pengiriman metadata. Tekan ikon mata dicoret untuk mematikan lirik daring.
 
+**YouTube** · Saat lirik daring aktif, buka tab Musik. Calio mencoba mengenali judul dari metadata pemutar, menghapus keterangan video yang umum, lalu mencari di LRCLIB. Calio tidak mengirim URL video. Kecocokan otomatis berdasarkan judul memerlukan artis yang sama atau satu rekaman dengan durasi yang terpaut paling banyak tiga detik. Bila belum yakin, Calio menampilkan **Pratinjau lirik tidak tersedia**. Pilih **Versi lain** untuk memeriksa hasil secara manual.
+
 Baris yang sedang dinyanyikan tampil putih tebal. Lirik bergulir otomatis mengikuti posisi lagu. Klik baris untuk melompat ke bagian itu jika pemutar mendukung perpindahan posisi. Gulir manual untuk membaca bagian lain. Bila waktu lirik atau posisi pemutar tidak tersedia, Calio menampilkan teks biasa.
 
 Tekan ikon daftar **Versi lain** untuk memilih rekaman lain. Ikon mikrofon menandai versi dengan waktu. Ketersediaan lirik bergantung pada katalog dan metadata rekaman. Calio tidak membaca langsung lirik dari akun Spotify.
@@ -215,7 +217,7 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 ### Verifikasi dan performa
 
-Pemeriksaan mencakup **31 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
+Pemeriksaan mencakup **33 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
 
 Pada pengukuran [versi Clipboard](https://github.com/satheoooo/calio/tree/checkpoint-2026-12-29-clipboard) tanggal 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **1,68 MiB di atas kondisi awal saat diam** dan **8,25 MiB lebih tinggi saat Sistem terbuka dengan blur**. Sampel singkat ini mencakup Shell, driver dan cache, dengan riwayat Clipboard kosong. Biaya Calio secara terpisah belum dapat ditentukan.
 

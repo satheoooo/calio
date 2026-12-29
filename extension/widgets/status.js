@@ -1,8 +1,10 @@
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {Scope} from '../core/scope.js';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
-import {bytes, percent, duration} from '../core/model.js';
-import {box, button, label, centered, columns, icon, move, symbol} from '../components/ui.js';
+import {monthGrid, bytes, percent, duration} from '../core/model.js';
+import {action, redrawGlass, box, button, label, centered, columns, icon, move, symbol} from '../components/ui.js';
 import {graph, mascot, picture, paint, ink, round} from '../components/drawing.js';
 
 export function events(app, from, to) {
@@ -12,18 +14,162 @@ export function events(app, from, to) {
         source._curRequestBegin > from || source._curRequestEnd < to) return null;
     return source.getEvents(from,to);
 }
+function homePlayer(app,scope) {
+    const {media,island,lang:{t}} = app;
+    const cover = icon(app,'music',38), fallback = cover.gicon;
+    const artist = label('','calio-heading',true), album = label('','calio-sub');
+    const title = label('','calio-title',true);
+    const text = box(true,'',artist,album);
+    text.y_align = Clutter.ActorAlign.CENTER;
+    text.x_expand = true;
+    const head = box(true,'calio-row',box(false,'calio-row',cover,text,picture('vinyl',34)),title);
+    head.x_expand = true;
+    const open = button(island.names('music'),() => island.select('music'),head,'calio-link');
+    const time = label('','calio-sub'), end = label('','calio-sub');
+    const progress = paint(0,8,(c,w,h) => {
+        const p = media.position/(media.info?.length || Infinity);
+        ink(c,'FFFFFF',.3); round(c,0,3,w,3,1.5); c.fill();
+        ink(c,'FFFFFF'); round(c,0,3,w*p,3,1.5); c.fill();
+        c.arc(4+(w-8)*p,h/2,4,0,Math.PI*2); c.fill();
+    });
+    const seek = box(false,'calio-tight',time,progress,end);
+    const prev = action(app,t('Sebelumnya','Previous'),'media-skip-backward',() => media.call('Previous'));
+    const play = action(app,'','media-playback-start',() => media.call('PlayPause'));
+    const next = action(app,t('Berikutnya','Next'),'media-skip-forward',() => media.call('Next'));
+    const controls = centered(box(false,'calio-row',prev,play,next));
+    const card = box(true,'calio-dashboard calio-now',open,seek,controls);
+    open.y_expand = true;
+    card.x_expand = true;
+    function tick() {
+        const pos = media.position, len = media.info?.length;
+        seek.visible = pos != null && len > 0;
+        time.text = duration(pos/1e6);
+        end.text = duration(len/1e6);
+        progress.queue_repaint();
+        redrawGlass(card);
+        scope.stop('position');
+        if (seek.visible && media.info.playing) scope.after('position',1000,tick);
+    }
+    function render(key) {
+        if (key === 'position') { tick(); return; }
+        if (!['init','media','art'].includes(key)) return;
+        const song = media.info;
+        const props = media.current?.props;
+        cover.gicon = media.art ?? fallback;
+        const rgb = (media.tint ?? [69,110,152]).map(v => Math.round(v*.58));
+        card.style = 'background-gradient-direction:vertical;background-gradient-start:rgb('+rgb.join(',')+');background-gradient-end:#101824;';
+        title.text = song?.title || t('Belum ada musik','No music playing');
+        artist.text = song?.artist || island.names('music');
+        album.text = song?.album ?? '';
+        album.visible = !!album.text;
+        open.accessible_name = island.names('music')+' '+title.text;
+        play.accessible_name = song?.playing ? t('Jeda','Pause') : t('Putar','Play');
+        play.child.icon_name = song?.playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
+        for (const [b,enabled] of [[prev,props?.CanGoPrevious],[next,props?.CanGoNext],[play,song?.playing ? props?.CanPause : props?.CanPlay]]) {
+            b.can_focus = b.reactive = !!(song && props?.CanControl && enabled);
+            b.opacity = b.reactive ? 255 : 85;
+        }
+        if (key === 'init' && song) media.sync();
+        tick();
+    }
+    return {card,render};
+}
+
+function homeInbox(app,scope) {
+    const tray = Main.messageTray, {t} = app.lang;
+    const count = label('','calio-count');
+    const rows = box(true,'calio-row');
+    const content = box(true,'calio-section',box(false,'calio-tight',icon(app,'notifications',16),
+        label(app.island.names('notifications'),'calio-heading',true),count),rows);
+    content.x_expand = true;
+    const card = button(app.island.names('notifications'),() => app.island.select('notifications'),content,'calio-dashboard');
+    let watches = new Scope();
+    scope.cleanup.push(() => watches.destroy());
+    const refresh = () => scope.after('inbox',50,render);
+    function render() {
+        watches.destroy();
+        watches = new Scope();
+        rows.destroy_all_children();
+        const sources = tray.getSources();
+        for (const s of sources) {
+            watches.on(s,'notification-added',refresh);
+            watches.on(s,'notification-removed',refresh);
+        }
+        const items = sources.flatMap(s => s.notifications ?? []).sort((a,b) =>
+            (b.datetime?.to_unix() ?? 0)-(a.datetime?.to_unix() ?? 0));
+        count.text = String(items.length);
+        count.visible = !!items.length;
+        if (!items.length) {
+            rows.add_child(centered(picture('bell',40)));
+            rows.add_child(centered(label(t('Semua sudah beres','All caught up'),'calio-sub')));
+        }
+        for (const n of items.slice(0,2))
+            rows.add_child(box(true,'',label(n.title ?? '','calio-heading'),label((n.body ?? '').replace(/\s+/g,' ').slice(0,90),'calio-sub')));
+        redrawGlass(card);
+    }
+    scope.on(tray,'source-added',refresh);
+    scope.on(tray,'source-removed',() => { watches.destroy(); refresh(); });
+    render();
+    return card;
+}
+
+function homeMonth(app) {
+    const now = new Date(), {locale} = app.lang;
+    const first = app.island.dateMenu._calendar?._weekStart ?? 1;
+    const month = now.toLocaleDateString(locale,{month:'long',year:'numeric'});
+    const heading = label(month,'calio-heading');
+    heading.style = 'color:#FFAC9E;';
+    const grid = box(true,'',heading);
+    grid.x_expand = true;
+    const dates = monthGrid(now.getFullYear(),now.getMonth(),first);
+    for (let i=-7;i<dates.length;i+=7) {
+        const row = box(false,'');
+        row.layout_manager.homogeneous = true;
+        for (let j=0;j<7;j++) {
+            const day = dates[i+j];
+            const name = i<0 ? new Date(2023,0,1+(j+first)%7).toLocaleDateString(locale,{weekday:'narrow'}) : String(day ?? '');
+            row.add_child(new St.Bin({x_expand:true,child:centered(label(name,day === now.getDate() ? 'calio-today' : 'calio-mini-day'))}));
+        }
+        grid.add_child(row);
+    }
+    return button(month,() => app.island.select('calendar'),grid,'calio-dashboard');
+}
+
 export function home(app, body, scope) {
     const {t,locale} = app.lang;
     const title = label('','calio-title'), date = label('','calio-sub');
-    const hero = box(false,'calio-hero',mascot(app,scope,app.island.wide ? 84 : 68,'home'),
-        box(true,'calio-row',title,date));
-    hero.get_last_child().y_align = Clutter.ActorAlign.CENTER;
-    const compact = app.island.width < 400;
-    const stats = box(false,'calio-tight'), shortcuts = box(compact,'calio-row');
+    title.clutter_text.line_wrap = true;
+    title.clutter_text.set_line_alignment(Pango.Alignment.CENTER);
+    const {island} = app;
+    const wide = island.wide;
+    const hero = centered(box(wide,'calio-row',centered(mascot(app,scope,wide ? 86 : 60,'home')),
+        box(true,'calio-tight',centered(title),centered(date))));
+    if (wide) hero.style = 'width:198px;';
+    const compact = island.width < 450;
+    const cards = box(!wide && island.width < 670,'calio-row');
+    const player = island.tabs.includes('music') ? homePlayer(app,scope) : null;
+    if (player) cards.add_child(player.card);
+    const side = box(compact,'calio-row');
+    side.layout_manager.homogeneous = true;
+    if (island.tabs.includes('notifications')) side.add_child(homeInbox(app,scope));
+    if (island.tabs.includes('calendar')) side.add_child(homeMonth(app));
+    if (side.get_n_children()) {
+        for (const card of side.get_children()) {
+            card.x_expand = true;
+            card.x_align = card.y_align = Clutter.ActorAlign.FILL;
+            card.child.y_align = Clutter.ActorAlign.CENTER;
+        }
+        if (cards.orientation === Clutter.Orientation.HORIZONTAL && player)
+            side.style = 'width:'+(side.get_n_children() * (wide && island.width < 820 ? 154 : 176))+'px;';
+        else side.x_expand = true;
+        cards.add_child(side);
+    }
+    const stats = box(false,'calio-tight'), shortcuts = box(compact,'calio-row',stats);
     stats.layout_manager.homogeneous = true;
-    shortcuts.layout_manager.homogeneous = true;
-    const dashboard = box(true,'calio-row',stats);
-    columns(body,app.island.wide,hero,dashboard);
+    stats.x_expand = true;
+    const dashboard = box(true,'calio-row',cards,shortcuts);
+    dashboard.x_expand = true;
+    body.add_child(box(!wide,'calio-section',hero,dashboard));
     function link(parent,key,child,style) {
         const b = button(app.island.names(key),() => app.island.select(key),child,style);
         b.x_expand = true;
@@ -49,24 +195,14 @@ export function home(app, body, scope) {
     const ram = metric('system','RAM',picture('ram',18),'C4B5FD');
     const heat = metric('system',t('Suhu','Temp'),picture('temp',18,() => app.monitor.temp),'FDBA9A');
     const power = metric('battery',app.island.names('battery'),icon(app,'battery',18),'93C5FD');
-    const cover = icon(app,'music',30), fallback = cover.gicon;
-    function shortcut(parent,key,glyph) {
-        if (!app.island.tabs.includes(key)) return null;
-        const text = label('','calio-heading',true);
-        const row = box(false,'calio-row',glyph,text);
-        row.x_expand = true;
-        const b = link(parent,key,row,'calio-button');
-        return title => {
-            b.visible = !!title;
-            text.text = title;
-            b.accessible_name = app.island.names(key)+' '+title;
-        };
+    const timerText = label('','calio-heading');
+    if (island.tabs.includes('focus')) {
+        const focus = link(shortcuts,'focus',box(false,'calio-tight',icon(app,'focus'),timerText),'calio-button');
+        focus.x_expand = false;
     }
-    const music = shortcut(dashboard,'music',cover);
-    const focus = shortcut(shortcuts,'focus',icon(app,'focus'));
-    const agenda = shortcut(shortcuts,'calendar',icon(app,'calendar'));
-    if (focus || agenda) dashboard.add_child(shortcuts);
-    const render = () => {
+    const render = key => {
+        player?.render(key);
+        if (key === 'position') return;
         const d = new Date(), h = d.getHours(), m = app.monitor;
         title.text = h < 5 ? t('Masih lembur?','Still up?') : h < 11 ? t('Selamat pagi.', 'Good morning.') :
             h < 15 ? t('Selamat siang.', 'Good afternoon.') : h < 19 ? t('Selamat sore.', 'Good evening.') :
@@ -75,20 +211,17 @@ export function home(app, body, scope) {
         cpu?.(percent(m.cpu),app.flags.cpu);
         ram?.(percent(m.ram?.pct),app.flags.ram);
         heat?.(m.temp != null ? Math.round(m.temp)+' °C' : '',app.flags.hot);
-        const song = app.media.info;
         const battery = m.battery;
         power?.(battery ? percent(battery.pct) : '',app.flags.low,battery?.charging ? t('Mengisi','Charging') :
             battery?.time ? elapsed(battery.time,t) : undefined);
-        cover.gicon = app.media.art ?? fallback;
-        music?.(song ? [song.title,song.artist].filter(Boolean).join(' · ') : '');
         const timer = app.timer;
         const mode = timer.deadline !== null ? t('Tersisa','Left') : timer.left < timer.total ?
             t('Lanjut','Resume') : app.island.names('focus');
-        focus?.(mode+'  '+duration(Math.ceil(timer.remaining(Date.now())/1000)));
-        const event = events(app,d,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))?.[0];
-        agenda?.(event?.summary || app.island.names('calendar'));
+        timerText.text = mode+'  '+duration(Math.ceil(timer.remaining(Date.now())/1000));
         stats.visible = stats.get_children().some(b => b.visible);
-        dashboard.visible = dashboard.get_children().some(b => b.visible);
+        shortcuts.visible = stats.visible || island.tabs.includes('focus');
+        cards.visible = !!cards.get_n_children();
+        dashboard.visible = cards.visible || shortcuts.visible;
     };
     scope.on(app.island.dateMenu._eventSource,'changed',render);
     return render;

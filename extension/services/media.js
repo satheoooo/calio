@@ -76,7 +76,7 @@ export class Media extends Scope {
         const list = this.list;
         this.current = list.find(p => p.name === this.selected) ?? list.find(p => p.info?.playing) ??
             list.find(p => p.info) ?? list[0];
-        if (this.current && this.app.island?.opened && this.app.island.tab === 'music') this.sync();
+        if (this.current && this.app.island?.opened && ['music','home'].includes(this.app.island.tab)) this.sync();
         this.app.update('media');
     }
     get list() { return [...this.players.values()].filter(p => p.proxy?.g_name_owner); }

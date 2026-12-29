@@ -1,6 +1,8 @@
 import Shell from 'gi://Shell';
 import St from 'gi://St';
+import Meta from 'gi://Meta';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {TransientSignalHolder} from 'resource:///org/gnome/shell/misc/signalTracker.js';
 import {clamp} from '../core/model.js';
 import {paint, ink} from './drawing.js';
 
@@ -40,6 +42,25 @@ export function syncBlur(app,actor,mode) {
                 new Shell.BlurEffect({mode:Shell.BlurMode.BACKGROUND,radius,brightness:1}));
         }
     } catch (e) { console.debug('Calio/blur',e.message); }
+}
+
+// A video frame may damage only a rectangle inside the blur sampling area.
+export function watchBackdrop(island,scope) {
+    const surface = island.content._calioGlass;
+    if (!surface) return;
+    const signals = new TransientSignalHolder(surface);
+    scope.cleanup.push(() => signals.destroy());
+    const repaint = actor => {
+        if (!actor.mapped || !surface.mapped) return;
+        const {x,y,width,height} = island.popup;
+        if (actor.x < x+width && actor.x+actor.width > x && actor.y < y+height && actor.y+actor.height > y)
+            surface.queue_redraw();
+    };
+    const watch = actor => {
+        if (actor instanceof Meta.WindowActor) actor.connectObject('damaged',repaint,signals);
+    };
+    global.get_window_actors().forEach(watch);
+    scope.on(global.window_group,'child-added',(_group,actor) => watch(actor));
 }
 
 export function musicGlass(island,rgb,karaoke = false) {

@@ -2,6 +2,10 @@
 
 ## Belum dirilis
 
+- Beranda menampilkan pemutar mini dengan kontrol, dua notifikasi terbaru dan kalender bulanan di kanan sapaan.
+- Glass menggambar ulang latar ketika jendela yang bertumpuk memperbarui gambarnya. Panel menerima klik di ruang kosong.
+- Saat lirik daring aktif, Calio mengenali format judul video yang umum dan mencoba pencarian judul di LRCLIB. Hasil meragukan bisa diperiksa melalui Versi lain.
+
 - Beranda menampilkan dasbor ringkas dengan pintasan ke Sistem, Baterai, lagu aktif, timer dan kalender. Tab Baterai menyesuaikan susunan dengan ruang dan sensor yang tersedia.
 - Klik miniatur di Clipboard untuk melihat gambar dengan proporsi asli. Ikon salin bekerja terpisah. Esc mengembalikan daftar.
 - Pengaturan awal dipulihkan sekaligus. Saat dibuka, Calio memeriksa ulang efek blur. Permukaan digambar ulang selama animasi tab dan saat petunjuk tombol berubah untuk mencegah bekas gelap.
