@@ -121,6 +121,19 @@ Jika `xterm` terpasang pada komputer utama, `make dev` otomatis membuka **Calio 
 
 Lihat [panduan pengujian](docs/TESTING.md) untuk penjelasan terminal utama, sesi uji dan langkah aktivasi. Panduan [HTML dengan checklist](docs/testing-guide.html) dapat dibuka secara lokal di peramban.
 
+### Jika menggunakan Windows atau macOS
+
+Calio tidak memiliki build native untuk kedua sistem tersebut. Jangan mencoba menjalankan `make install` di PowerShell, Terminal macOS atau sesi WSL biasa.
+
+Untuk mengevaluasi Calio dari komputer Windows atau macOS, gunakan **mesin virtual Linux dengan desktop GNOME Shell 50** (misalnya Ubuntu 26.04.1 LTS). Pilih image dan arsitektur yang sesuai dengan perangkat, serta aktifkan dukungan grafis pada VM jika tersedia.
+
+1. Jalankan Linux di dalam VM dan selesaikan instalasi desktop GNOME.
+2. Buka terminal **di dalam Linux**, bukan terminal host. Periksa `gnome-shell --version` dan `echo "$XDG_SESSION_TYPE"`. Untuk pengembangan dan smoke test, gunakan sesi Wayland.
+3. Ikuti langkah **Mulai mencoba** di atas: clone repo, pasang dependensi yang dilaporkan `make doctor`, jalankan `make test check`, kemudian `make smoke`.
+4. Jika pengujian grafis berhasil, coba `make dev` untuk interaksi di sesi uji terpisah. Jika VM tidak mendukung grafis atau Wayland yang diperlukan, gunakan mesin Linux GNOME fisik untuk pengujian antarmuka.
+
+> Alur VM ini adalah opsi pengujian, bukan dukungan native untuk Windows/macOS. Kompatibilitas Calio pada hypervisor tertentu dan arsitektur selain lingkungan uji yang tercatat belum diverifikasi.
+
 ## Instalasi
 
 Setelah meninjau hasil pengujian, jalankan dari direktori proyek untuk memasang Calio pada akun pengguna saat ini. Instalasi lama dengan UUID yang sama akan dicadangkan.
