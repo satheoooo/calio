@@ -58,7 +58,7 @@ export class Island extends Scope {
         const track = box(false,'calio-tight',this.cover,this.trackTitle);
         track.style = 'width:'+sideWidth+'px;';
         track.clip_to_allocation = true;
-        this.equalizer = picture('equalizer',18,() => app.media.info?.playing ? (app.decor ? monotonic()*4 : 1) : 0);
+        this.equalizer = picture('equalizer',18,() => app.media.info?.playing ? (app.motion ? monotonic()*4 : 1) : 0);
         this.equalizer.style = 'width:'+Math.min(80,sideWidth)+'px;height:18px;';
         this.equalizer.x_align = Clutter.ActorAlign.END;
         const meter = box(false,'',this.equalizer);
@@ -267,6 +267,7 @@ export class Island extends Scope {
         this.popup.reactive = true;
         this.surface.reactive = true;
         this.trigger.opacity = 0;
+        this.stop('notch-bars');
         const key = this.app.str('start');
         this.select(tab ?? (key === 'last' ? this.app.str('last') : key));
         move(this.app,this.popup,restoring ? 0 : 320,{opacity:255,scale_x:1,scale_y:1,
@@ -338,6 +339,7 @@ export class Island extends Scope {
         this.opened = this.pinned = false;
         this.blocked = this.trigger.hover;
         this.trigger.opacity = 255;
+        this.animateBars();
         this.popup.reactive = false;
         this.surface.reactive = false;
         if (this.desktop) this.desktop.hide();
@@ -398,8 +400,8 @@ export class Island extends Scope {
     animateBars() {
         this.stop('notch-bars');
         this.equalizer.queue_repaint();
-        if (this.app.decor && this.app.media.info?.playing && this.equalizer.mapped)
-            this.after('notch-bars',120,() => this.animateBars());
+        if (!this.opened && this.app.motion && this.app.media.info?.playing && this.equalizer.mapped)
+            this.after('notch-bars',this.app.low ? 160 : 80,() => this.animateBars());
     }
     update(key) {
         if (key === 'media' || key === 'art') {

@@ -362,6 +362,13 @@ async function backdropChecks(app) {
         const island = app.island;
         const pointer = Clutter.get_default_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
         const aim = (x,y) => pointer.notify_absolute_motion(GLib.get_monotonic_time(),x,y);
+        const [edge] = island.surface.get_transformed_position();
+        for (const x of [edge,edge+island.surface.width-1]) {
+            const band = await pixels(Math.round(x)-3,2,7,1);
+            const row = band.get_pixels();
+            check(Math.abs(row[3*band.n_channels]-row[(x === edge ? 6 : 0)*band.n_channels]) <= 4,
+                'Garis pemisah di bahu '+x);
+        }
         for (const tab of island.tabs) {
             island.select(tab);
             await pause(45);
@@ -760,6 +767,8 @@ async function smoke(app,enable) {
     console.log('CALIO NOTIFICATIONS PASS');
     app.island.close(true);
     const title = 'Uji MPRIS — '+ 'judul panjang '.repeat(15);
+    app.settings.set_boolean('low',true);
+    app.settings.set_boolean('decoration',false);
     const stop = fixture(title);
     await pause(800);
     check(app.island.trackTitle.text === title && !app.island.opened,'Judul diperbarui saat notch tertutup');
@@ -767,6 +776,16 @@ async function smoke(app,enable) {
         app.island.equalizer.width <= 80 && app.island.trigger.width < 340,'Judul dibatasi dan indikator memanjang');
     check(app.island.sources.has('notch-bars'),'Indikator bergerak saat bermain');
     await shot('notch-music',66);
+    const bars = app.island.equalizer;
+    const [x,y] = bars.get_transformed_position().map(Math.round);
+    const frame = async () => (await pixels(x,y,bars.width,bars.height)).copy().get_pixels();
+    const first = await frame();
+    await pause(240);
+    const second = await frame();
+    check(first.filter((v,i) => Math.abs(v-second[i])>24).length > 36,'Piksel indikator berubah di mode hemat');
+    app.settings.reset('low');
+    app.settings.reset('decoration');
+    await pause(250);
     open('music');
     await pause(800);
     check(app.media.info?.title === title && app.media.position >= 9000000,'MPRIS posisi');

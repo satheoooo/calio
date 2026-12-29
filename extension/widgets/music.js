@@ -118,12 +118,12 @@ export function music(app,body,scope) {
         redrawGlass(body);
     }
     function spin() {
-        if (scope.dead || !app.decor || !media.info?.playing || !body.mapped) return;
-        if (vinyl.visible) vinyl.rotation_angle_z = (monotonic() * 45) % 360;
+        if (scope.dead || !app.motion || !media.info?.playing || !body.mapped) return;
+        if (app.decor && vinyl.visible) vinyl.rotation_angle_z = (monotonic() * 45) % 360;
         phase = monotonic()*4;
         bars.queue_repaint();
         redrawGlass(body);
-        scope.after('spin',80,spin);
+        scope.after('spin',app.low ? 160 : 80,spin);
     }
     const art = () => {
         cover.gicon = media.art ?? fallback;
@@ -175,7 +175,7 @@ export function music(app,body,scope) {
         if (key === 'init') media.sync();
         updatePosition();
         vinyl.translation_x = cover.translation_x = 0;
-        phase = 0;
+        phase = data.playing ? 1 : 0;
         bars.queue_repaint();
         if (data.playing) scope.after('spin',80,spin);
         else if (app.decor) move(app,vinyl,500,{rotation_angle_z:vinyl.rotation_angle_z+12});

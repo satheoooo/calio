@@ -154,7 +154,7 @@ export function picture(kind, size, value = () => 0) {
             const count = Math.max(5,Math.round(w/h*5));
             const spacing = 100/count;
             for (let i=0;i<count;i++) {
-                const level = v ? 30 + 45 * Math.abs(Math.sin(i*7+v)) : 12;
+                const level = v ? 49 + 25*Math.sin(i*1.7+v*1.9) + 17*Math.sin(i*.63-v*2.6) : 12;
                 c.setLineWidth(spacing*.45);
                 line(c,(i+.5)*spacing,50-level/2,(i+.5)*spacing,50+level/2);
             }

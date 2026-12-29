@@ -13,13 +13,12 @@ export function glass(app, actor, mode) {
     const alpha = solid ? 1 : clamp(1-app.int('transparency')/100+bias, .36, .96);
     const base = Math.round(17+(78-app.int('darkness'))*.45);
     const rgba = k => 'rgba(' + [base,base+1,base+7,k.toFixed(2)].join(',') + ')';
-    const border = 'rgba(255,255,255,'+app.int('border')/100+')';
-    const radius = mode === 'panel' ? 0 : mode === 'idle' ? 15 : app.int('corner');
+    const radius = mode === 'panel' ? 0 : app.int('corner');
     const light = app.bool('decoration') && !app.low ? app.int('reflection')/100 : 0;
     if (mode !== 'desktop') {
         actor.style = (actor.style ? actor.style.replace(/;?\s*$/, ';') : '') + 'background-color:'+rgba(alpha)+';border-radius: 0 0 '+radius+'px '+radius+
-            'px; border:1px solid '+border+';border-top-width:0;'+(mode === 'panel' ? 'border-left-width:0;border-right-width:0;' : '')+
-            'box-shadow: inset 0 1px 2px rgba(255,255,255,'+light+');';
+            'px;border-width:0 0 1px 0;border-color:rgba(255,255,255,'+app.int('border')/100+');'+
+            'box-shadow: inset 0 -2px 0 rgba(255,255,255,'+light+');';
     }
     syncBlur(app,actor,mode);
     return alpha;

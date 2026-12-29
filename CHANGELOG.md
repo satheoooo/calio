@@ -2,6 +2,9 @@
 
 ## Belum dirilis
 
+- Garis tepian dan pantulan panel dipindahkan ke bawah agar ujung atas menyatu dengan lengkung di kedua sisi.
+- Indikator musik tetap bergerak ketika efek dekoratif dimatikan dan melambat saat mode hemat aktif. Pengurangan gerak tetap dihormati.
+
 - Beranda menampilkan pemutar mini dengan kontrol, dua notifikasi terbaru dan kalender bulanan di kanan sapaan.
 - Glass menggambar ulang latar ketika jendela yang bertumpuk memperbarui gambarnya. Panel menerima klik di ruang kosong.
 - Saat lirik daring aktif, Calio mengenali format judul video yang umum dan mencoba pencarian judul di LRCLIB. Hasil meragukan bisa diperiksa melalui Versi lain.
