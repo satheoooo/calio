@@ -534,6 +534,110 @@ async function clipboardChecks(app) {
     console.log('CALIO CLIPBOARD PASS');
 }
 
+async function pasteChecks(app) {
+    const island = app.island;
+    island.close(true);
+    Main.overview.hide();
+    const cb = St.Clipboard.get_default(), type = St.ClipboardType.CLIPBOARD;
+    const hit = name => {
+        const b = findActor(island.body,a => a instanceof St.Button && a.mapped && a.accessible_name?.startsWith(name));
+        check(b, 'Aksi Clipboard '+name);
+        b.emit('clicked',1);
+    };
+    for (const version of [4,3]) {
+        const value = version === 4 ? 'teks uji Calio' : 'https://example.org/test';
+        const child = Gio.Subprocess.new(['gjs','-c',`
+            imports.gi.versions.Gtk = '${version}.0';
+            const {Gtk, GLib} = imports.gi;
+            const modern = Gtk.MAJOR_VERSION === 4;
+            if (modern) Gtk.init(); else Gtk.init(null);
+            const win = new Gtk.Window({title:'Paste QA'});
+            const field = modern ? new Gtk.Entry() : new Gtk.TextView();
+            if (modern) win.set_child(field); else { win.add(field); win.show_all(); }
+            const buffer = field.get_buffer();
+            buffer.connect(modern ? 'notify::text' : 'changed', () => win.title = 'QA '+buffer.text);
+            if (modern) {
+                const Gdk = imports.gi.Gdk;
+                const keys = new Gtk.EventControllerKey({propagation_phase:Gtk.PropagationPhase.CAPTURE});
+                keys.connect('key-pressed',(_keys,sym,_code,mods) => {
+                    if (sym !== Gdk.KEY_v || !(mods & Gdk.ModifierType.CONTROL_MASK)) return false;
+                    const board = win.get_clipboard();
+                    const mime = ['image/png','text/uri-list','x-special/gnome-copied-files'].find(
+                        type => board.get_formats().contain_mime_type(type));
+                    if (!mime) return false;
+                    board.read_async([mime],0,null,(cb,result) => {
+                        const [stream,type] = cb.read_finish(result);
+                        stream.read_bytes_async(65536,0,null,(s,r) => {
+                            const bytes = s.read_bytes_finish(r);
+                            win.title = type+' '+GLib.compute_checksum_for_bytes(GLib.ChecksumType.SHA256,bytes);
+                        });
+                    });
+                    return true;
+                });
+                win.add_controller(keys);
+            }
+            win.present();
+            field.grab_focus();
+            new GLib.MainLoop(null,false).run();
+        `],Gio.SubprocessFlags.NONE);
+        try {
+            for (let i=0;i<30 && global.display.focus_window?.title !== 'Paste QA';i++) await pause(100);
+            const target = global.display.focus_window;
+            check(target?.title === 'Paste QA','Fokus target GTK'+version);
+            app.clipboard.clear();
+            cb.set_text(type,value);
+            await pause(220);
+            island.open(true,'clipboard');
+            await pause(360);
+            if (version === 4) {
+                hit('Cari');
+                await pause(120);
+                check(global.stage.get_key_focus()?.editable,'Fokus pencarian sebelum tempel');
+            }
+            hit('Salin dan tempel');
+            await pause(550);
+            check(!island.opened && global.display.focus_window === target && target.title === 'QA '+value,
+                'Tempel GTK'+version+' fokus='+global.display.focus_window?.title+' judul='+target.title);
+            console.log('CALIO PASTE GTK'+version+' PASS');
+            if (version === 4) {
+                const encode = str => new TextEncoder().encode(str);
+                for (const [mime,data] of [
+                    ['image/png',GLib.file_get_contents(cover(false,true).get_path())[1]],
+                    ['text/uri-list',encode('https://example.org/test\r\n')],
+                    ['x-special/gnome-copied-files',encode('copy\nfile:///tmp/Calio%20QA.pdf')],
+                ]) {
+                    const bytes = new GLib.Bytes(data);
+                    app.clipboard.clear();
+                    cb.set_content(type,mime,bytes);
+                    await pause(320);
+                    const original = app.clipboard.items[0];
+                    check(original?.mime === mime && original.bytes.equal(bytes),'Simpan format '+mime);
+                    island.open(true,'clipboard');
+                    await pause(300);
+                    if (original.kind === 'file') hit('Berkas');
+                    await pause(90);
+                    hit('Salin dan tempel');
+                    await pause(500);
+                    check(target.title === mime+' '+GLib.compute_checksum_for_bytes(GLib.ChecksumType.SHA256,bytes),
+                        'Format atau byte berubah saat menempel '+mime+' di GTK4');
+                }
+                const before = target.title;
+                cb.set_text(type,'A');
+                await pause(200);
+                island.open(true,'clipboard');
+                await pause(300);
+                hit('Salin dan tempel');
+                cb.set_text(type,'B');
+                await pause(400);
+                check(target.title === before,'Batal ketika clipboard berubah');
+                console.log('CALIO PASTE MIME PASS');
+            }
+        } finally { child.force_exit(); }
+        await pause(250);
+    }
+    app.clipboard.clear();
+}
+
 async function batteryChecks(app) {
     const {island,monitor} = app;
     const {battery,displayBattery,profile} = monitor;
@@ -595,6 +699,8 @@ async function lyricChecks(app,title,player) {
         const track = findActor(app.island.body,a => a.has_style_class_name?.('calio-music-track'));
         check(track.get_last_child().get_transformed_position()[0] > track.get_first_child().get_transformed_position()[0],
             'Judul dan sampul berdampingan');
+        const slider = findActor(app.island.body,a => a.has_style_class_name?.('calio-seek'));
+        check(slider?.get_theme_node().get_length('-barlevel-height') === 3*app.island.scale,'Progress musik tipis');
         await shot('music-playing',Math.round(app.island.popup.height)+18);
         findActor(app.island.body,a => a.accessible_name === 'Karaoke').emit('clicked',1);
         await pause(300);
@@ -748,6 +854,7 @@ async function smoke(app,enable) {
         if (key === 'battery') await batteryChecks(app);
     }
     await clipboardChecks(app);
+    await pasteChecks(app);
     open('focus');
     const focusChoices = findActor(app.island.body,a => a.has_style_class_name?.('calio-segments')).get_children();
     for (const i of [1,2,0,1,0]) focusChoices[i].emit('clicked',1);

@@ -9,10 +9,10 @@
 .calio-island, .calio-tip, .calio-toast { color: #fff; font-size: 14px; }
 .calio-header { spacing: 4px; padding: 10px 12px 8px; }
 .calio-nav { height: 38px; width: 34px; border-radius: 14px; }
-.calio-nav:hover, .calio-button:hover, .calio-link:hover { background-color: rgba(255,255,255,0.13); }
+.calio-nav:hover, .calio-button:hover, .calio-link:hover { background-color: rgba(147,197,253,0.19); }
 .calio-nav:focus, .calio-button:focus, .calio-link:focus, .calio-trigger:focus { box-shadow: inset 0 0 0 2px #93C5FD; }
-.calio-tip { font-size: 12px; background-color: #252633; border-radius: 10px; padding: 5px 9px; }
-.calio-toast { background-color: rgba(17,18,24,0.96); width: 288px; spacing: 12px; border-radius: 0 0 20px 20px; padding: 12px 16px; }
+.calio-tip { font-size: 12px; background-color: #252B36; border-radius: 10px; padding: 5px 9px; }
+.calio-toast { background-color: rgba(22,25,34,0.96); width: 288px; spacing: 12px; border-radius: 0 0 20px 20px; padding: 12px 16px; }
 .calio-body { spacing: 16px; padding: 12px 20px 24px; }
 .calio-cores { spacing: 10px; }
 .calio-charts { spacing: 20px; }
@@ -23,8 +23,8 @@
 .calio-metric { font-size: 23px; font-weight: 600; }
 .calio-sub { font-size: 13px; color: #E1E5EB; }
 .calio-button { color: white; font-size: 14px; background-color: rgba(255,255,255,0.09); border-radius: 12px; padding: 8px 12px; }
-.calio-button:active, .calio-link:active { background-color: rgba(167,243,208,0.22); }
-.calio-button:checked { background-color: #A7F3D0; color: #111218; }
+.calio-button:active, .calio-link:active { background-color: rgba(37,99,235,0.7); }
+.calio-button:checked { background-color: #2563EB; color: white; }
 .calio-link { padding: 6px 8px; border-radius: 10px; }
 .calio-timer { font-size: 39px; font-weight: bold; }
 .calio-cover { background-color: rgba(255,255,255,0.10); border-radius: 14px; padding: 4px; }
@@ -33,15 +33,15 @@
 .calio-hero { spacing: 16px; padding: 8px 4px; }
 .calio-rule { height: 1px; background-color: rgba(255,255,255,0.12); }
 .calio-lyrics { spacing: 8px; }
-.calio-karaoke-scroll { height: 220px; -st-vfade-offset: 30px; }
+.calio-karaoke-scroll { height: 232px; -st-vfade-offset: 38px; }
 .calio-karaoke-scroll StScrollBar { min-width: 5px; }
 .calio-karaoke-scroll StScrollBar > .vhandle { border-width: 0; background-color: rgba(255,255,255,0.22); }
 .calio-karaoke-scroll StScrollBar > .vhandle:hover { background-color: rgba(255,255,255,0.6); }
 .calio-verses { spacing: 6px; }
 .calio-lyric-message { font-size: 16px; padding: 12px 6px; }
-.calio-lyric-line, .calio-lyric-plain { padding: 5px 8px; font-size: 23px; font-weight: 700; color: rgba(255,255,255,0.59); }
+.calio-lyric-line, .calio-lyric-plain { padding: 5px 8px; font-size: 23px; font-weight: 600; color: rgba(255,255,255,0.59); }
 .calio-lyric-plain { color: #fff; font-size: 20px; }
-.calio-lyric-current .calio-lyric-line, .calio-lyric-line.calio-lyric-current { color: white; }
+.calio-lyric-current .calio-lyric-line, .calio-lyric-line.calio-lyric-current { color: white; font-weight: 800; }
 .calio-lyric-seek { border-radius: 10px; }
 .calio-lyric-seek:hover { background-color: rgba(255,255,255,0.09); }
 .calio-lyric-seek:hover .calio-lyric-line { color: white; }
@@ -49,23 +49,23 @@
 .calio-lyric-seek:active { background-color: rgba(255,255,255,0.16); }
 .calio-music-columns { spacing: 32px; }
 .calio-music-side { spacing: 18px; }
-.calio-music-controls { spacing: 12px; }
+.calio-music-controls { spacing: 10px; }
 .calio-music-track { spacing: 16px; }
-.calio-music-transport { spacing: 12px; }
+.calio-music-transport { spacing: 10px; }
 
 .calio-stamp { font-size: 16px; font-weight: 600; padding-left: 8px; }
 .calio-columns { spacing: 36px; }
 .calio-section { spacing: 16px; }
 .calio-action, .calio-mini, .calio-play { color: #fff; border-radius: 18px; width: 36px; height: 36px; }
 .calio-mini { width: 28px; height: 28px; border-radius: 12px; }
-.calio-play { color: #15232a; background-color: #F4FAFF; width: 46px; height: 46px; border-radius: 23px; }
-.calio-play:hover { background-color: #CFE8F5; }
-.calio-action:hover, .calio-mini:hover, .calio-segment:hover, .calio-copy:hover { background-color: rgba(255,255,255,0.12); }
-.calio-action:active, .calio-mini:active, .calio-copy:active, .calio-nav:active, .calio-segment:active { background-color: rgba(255,255,255,0.24); }
-.calio-play:active { background-color: #A7F3D0; }
+.calio-play { color: #15232a; background-color: #F4FAFF; width: 42px; height: 42px; border-radius: 21px; }
+.calio-play:hover { background-color: #93C5FD; }
+.calio-action:hover, .calio-mini:hover, .calio-segment:hover, .calio-copy:hover { background-color: rgba(147,197,253,0.19); }
+.calio-action:active, .calio-mini:active, .calio-copy:active, .calio-nav:active, .calio-segment:active { background-color: #2563EB; }
+.calio-play:active { background-color: #60A5FA; }
 .calio-segments { padding: 3px; spacing: 2px; border-radius: 20px; background-color: rgba(231,239,255,0.10); }
 .calio-segment { padding: 0 12px; height: 36px; color: #E1E5EB; border-radius: 17px; font-weight: 600; }
-.calio-action:checked, .calio-mini:checked, .calio-segment:checked { color: #fff; background-color: rgba(237,248,255,0.21); }
+.calio-action:checked, .calio-mini:checked, .calio-segment:checked { color: #fff; background-color: #2563EB; }
 .calio-action:focus, .calio-mini:focus, .calio-copy:focus, .calio-segment:focus, .calio-play:focus, .calio-search:focus { box-shadow: inset 0 0 0 2px #93C5FD; }
 .calio-clips { spacing: 12px; }
 .calio-clip { padding: 10px; spacing: 4px; border-radius: 15px; background-color: rgba(221,234,255,0.12); }
@@ -80,4 +80,4 @@
 .calio-now .calio-link { padding: 3px 0; }
 .calio-now .calio-link:hover { background-color: transparent; }
 .calio-mini-day, .calio-today { height: 18px; font-size: 12px; }
-.calio-today, .calio-count { background-color: #ff5448; color: white; font-weight: bold; border-radius: 10px; padding: 0 3px; }
+.calio-today, .calio-count { background-color: #2563EB; color: white; font-weight: bold; border-radius: 10px; padding: 0 3px; }

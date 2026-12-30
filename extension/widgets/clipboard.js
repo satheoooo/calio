@@ -85,6 +85,7 @@ export function clipboard(app,container,scope) {
     body.add_child(box(false,'calio-row',message,pagination,stop));
     body.add_child(stopConfirm);
 
+    const paste = item => action(app,t('Salin dan tempel','Copy and paste'),'edit-copy',() => history.paste(item),'calio-mini');
     let selected, loading, changed;
     scope.cleanup.push(() => loading?.cancel());
     function enlarge(item,thumb,copy) {
@@ -96,8 +97,8 @@ export function clipboard(app,container,scope) {
             style:'height:'+height+'px;',style_class:'calio-photo'});
         const close = action(app,t('Kembali','Back'),'go-previous',() => scope.back());
         const title = label(kinds.image[0]+'   ·   '+bytes(item.size),'calio-heading',true);
-        const again = action(app,t('Salin kembali','Copy again'),'edit-copy',() => { scope.back(); copy(); });
-        const view = box(true,'calio-row',box(false,'calio-row',close,title,again),image);
+        const again = action(app,t('Salin kembali','Copy again'),'edit-paste',() => { scope.back(); copy(); });
+        const view = box(true,'calio-row',box(false,'calio-row',close,title,again,paste(item)),image);
         scope.back = () => {
             cancel.cancel();
             scope.back = selected = loading = null;
@@ -146,7 +147,7 @@ export function clipboard(app,container,scope) {
             preview = new St.Bin({child:content,style_class:'calio-preview',clip_to_allocation:true});
         }
         const time = new Date(item.time).toLocaleTimeString(locale,{hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).replaceAll('.',':');
-        const foot = box(false,'calio-row',label(time+'   '+bytes(item.size),'calio-sub',true),symbol('edit-copy',16));
+        const foot = label(time+'   '+bytes(item.size),'calio-sub',true);
         const copy = () => {
             history.copy(item);
             if (!app.island.pinned) app.island.close();
@@ -161,10 +162,11 @@ export function clipboard(app,container,scope) {
             thumb.style = 'padding:5px 5px 0;';
             tile.add_child(thumb);
         }
-        const repeat = button(t('Salin kembali','Copy again')+' · '+name+' '+time,copy,
-            item.preview ? foot : box(true,'calio-row',preview,foot),'calio-copy');
-        repeat.child.x_expand = true;
-        tile.add_child(repeat);
+        const title = t('Salin kembali','Copy again')+' · '+name+' '+time;
+        if (!item.preview) tile.add_child(button(title,copy,preview,'calio-copy'));
+        const repeat = button(title,copy,foot,'calio-copy');
+        repeat.x_expand = true;
+        tile.add_child(box(false,'calio-tight',repeat,paste(item)));
         tile.x_expand = true;
         return tile;
     }

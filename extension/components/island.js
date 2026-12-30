@@ -2,7 +2,7 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Scope, monotonic} from '../core/scope.js';
-import {Alerts, tabs, ordered, duration} from '../core/model.js';
+import {blue, Alerts, tabs, ordered, duration} from '../core/model.js';
 import {box, label, button, icon, symbol, stack, move, center} from './ui.js';
 import {mascot, picture} from './drawing.js';
 import {glass, panelGlass, shoulder, syncBlur, watchBackdrop} from './glass.js';
@@ -102,7 +102,7 @@ export class Island extends Scope {
         this.buttons = [];
         const header = box(false,'calio-header',mini,this.stamp);
         const indicator = this.marker = new St.Widget({x_expand:true,x_align:start, y_align:center,
-            style:'width:'+(this.step-2)+'px;height:36px;border-radius:16px;background-color:rgba(255,255,255,0.18);'});
+            style:'width:'+(this.step-2)+'px;height:36px;border-radius:16px;background-color:'+blue.active+';'});
         const rail = stack(indicator,nav);
         rail.x_expand = true;
         rail.x_align = center;
@@ -207,7 +207,7 @@ export class Island extends Scope {
             this.stop('tip');
             this.tip.hide();
             this.tipOwner = b.hover ? b : null;
-            move(this.app,b.child,120,{scale_x:b.hover ? 1.1 : 1, scale_y:b.hover ? 1.1 : 1});
+            if (b.child && (!text || b.has_style_class_name?.('calio-nav'))) move(this.app,b.child,200,{scale_x:b.hover ? 1.1 : 1, scale_y:b.hover ? 1.1 : 1});
             if (b.hover) this.after('tip',400,() => {
                 const [x,y] = b.get_transformed_position();
                 this.tip.text = text ?? b.accessible_name;
@@ -247,7 +247,7 @@ export class Island extends Scope {
         }
     }
     syncPin() {
-        this.pin.style = this.pinned ? 'background-color:rgba(167,243,208,0.25);' : '';
+        this.pin.style = this.pinned ? 'background-color:'+blue.active+';' : '';
         const {t} = this.app.lang;
         this.pin.accessible_name = this.pinned ? t('Lepas sematan','Unpin') : t('Sematkan','Pin');
     }
@@ -257,6 +257,7 @@ export class Island extends Scope {
         this.stop('alert');
         this.toast.remove_all_transitions();
         this.toast.hide();
+        if (!this.opened) this.pasteTarget = global.display.focus_window;
         this.opened = true;
         this.pinned = pin;
         this.syncPin();
@@ -270,7 +271,7 @@ export class Island extends Scope {
         this.stop('notch-bars');
         const key = this.app.str('start');
         this.select(tab ?? (key === 'last' ? this.app.str('last') : key));
-        move(this.app,this.popup,restoring ? 0 : 320,{opacity:255,scale_x:1,scale_y:1,
+        move(this.app,this.popup,restoring ? 0 : 260,{opacity:255,scale_x:1,scale_y:1,
             onComplete:() => { if (!this.dead) this.content._calioGlass?.queue_redraw(); }});
         if (!this.capture) {
             this.capture = new Scope();
@@ -336,6 +337,7 @@ export class Island extends Scope {
         if (!this.opened) return;
         this.capture?.destroy();
         this.capture = null;
+        this.pasteTarget = null;
         this.opened = this.pinned = false;
         this.blocked = this.trigger.hover;
         this.trigger.opacity = 255;
@@ -374,7 +376,7 @@ export class Island extends Scope {
             b.child.opacity = i === index ? 255 : 178;
             b.accessible_name = this.names(this.tabs[i])+(i === index ? this.app.lang.t(', aktif',', active') : '');
         });
-        move(this.app,this.marker,180,{translation_x:Math.min(index,this.buttons.length)*this.step*this.scale});
+        move(this.app,this.marker,210,{translation_x:Math.min(index,this.buttons.length)*this.step*this.scale});
         this.scroll.vadjustment.value = 0;
         this.page = new Scope();
         this.render = null;
@@ -391,11 +393,11 @@ export class Island extends Scope {
         if (wasVisible && oldHeight > 0 && this.app.motion) {
             const target = this.scroll.get_preferred_height(this.content.width)[1];
             this.scroll.height = oldHeight;
-            move(this.app,this.scroll,190,{height:target,onComplete:() => { this.scroll.height = -1; }});
+            move(this.app,this.scroll,220,{height:target,onComplete:() => { this.scroll.height = -1; }});
         }
         this.body.opacity = 100;
         this.body.translation_y = -4;
-        move(this.app,this.body,190,{opacity:255,translation_y:0});
+        move(this.app,this.body,220,{opacity:255,translation_y:0});
     }
     animateBars() {
         this.stop('notch-bars');
@@ -420,7 +422,7 @@ export class Island extends Scope {
         }
     }
     notice(iconKey,text,priority,reason = iconKey) {
-        if (this.dead || !this.app.bool('alerts') || Main.sessionMode.isLocked || Main.overview.visible) return;
+        if (this.dead || (reason !== 'paste' && !this.app.bool('alerts')) || Main.sessionMode.isLocked || Main.overview.visible) return;
         this.alerts.push(reason,{iconKey,text},priority,Date.now());
         this.showNext();
     }

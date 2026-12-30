@@ -11,7 +11,7 @@ Pilih [installer sesuai OS](../README.md#instalasi). Calio Desktop 0.2.0 adalah 
 | Musik | Sesi media aktif Windows, termasuk peramban yang mendukungnya | Spotify dan Music melalui Automation, sampul dari Spotify | MPRIS, pilihan pemutar |
 | Karaoke | LRCLIB opsional | LRCLIB opsional | LRCLIB opsional dan pilihan versi lain |
 | Sistem | CPU, RAM, disk, lalu lintas jaringan, baterai | Sama seperti Windows | Termasuk informasi jaringan, suhu, profil daya dan GPU AMD jika tersedia |
-| Clipboard | Teks, tautan dan gambar | Teks, tautan dan gambar | Juga mendukung referensi berkas |
+| Clipboard | Teks, URL, gambar, berkas · Ctrl+V | Teks, URL, gambar, berkas · ⌘V | Teks, URL, gambar, berkas · Ctrl+V |
 | Kalender dan pesan | Kalender bulanan, pengingat fokus | Kalender bulanan, pengingat fokus | Agenda dan notifikasi GNOME |
 | Tampilan | Gradasi transparan atau solid | Gradasi transparan atau solid | Blur Shell jika tersedia |
 
@@ -19,7 +19,7 @@ Fitur pemutar, gambar sampul, posisi lagu, tombol seek dan sensor mengikuti data
 
 ### Data pribadi
 
-- Riwayat Clipboard aktif otomatis selama Calio berjalan. Batasnya 24 entri atau 8 MiB. Salinan teks dibatasi 64 KiB dan PNG hasil konversi 2 MiB. Klik gambar untuk memperbesar, lalu gunakan ikon salin untuk mengembalikannya ke clipboard sistem.
+- Riwayat Clipboard aktif otomatis selama Calio berjalan. Batasnya 24 entri atau 8 MiB. Salinan teks dibatasi 64 KiB dan PNG hasil konversi 2 MiB. Klik gambar untuk memperbesar. Klik isi teks untuk menyalin. Ikon salin memicu [tempel otomatis](../README.md#clipboard). Desktop memakai daftar lokasi berkas native dan mengubah gambar menjadi PNG di RAM. GNOME menyimpan byte dan MIME representasi yang dipilih.
 - Calio melewati penanda sensitif yang dikenali dan mengosongkan riwayat saat mendeteksi layar terkunci. Deteksi bergantung pada OS. Aplikasi lain bisa menyalin rahasia tanpa penanda. Matikan riwayat di Pengaturan sebelum menyalin data pribadi. Semua sematan Calio ikut terhapus.
 - Pencarian LRCLIB memerlukan persetujuan di Karaoke atau Pengaturan. Sampul yang disediakan lewat URL dapat diminta langsung dari layanan musik meski pencarian lirik mati.
 

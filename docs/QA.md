@@ -1,4 +1,14 @@
-# Catatan uji 0.1.0
+# Catatan uji Calio
+
+## 30 Desember 2026 · GNOME 0.1.1 dan Desktop 0.2.0
+
+- **GNOME Shell 50.1 di Wayland** · 36 uji unit dan pemeriksaan paket lulus. Sesi virtual 1280 × 800 menguji sepuluh tab, perpindahan bahan, blur saat latar bergerak, input, siklus buka-tutup dan pemulihan panel.
+- **Clipboard** · Dua aplikasi uji terpisah menerima teks di Gtk.Entry GTK 4 dan tautan di Gtk.TextView GTK 3. Uji GTK 4 dimulai dari pencarian riwayat. Penerima juga membandingkan MIME dan SHA-256 PNG, URI dan daftar berkas GNOME saat menerima pintasan. Perubahan clipboard selama jeda membatalkan pengiriman. Pengujian memakai data buatan tanpa memindahkan berkas.
+- **Musik** · Pemutar MPRIS dan respons LRCLIB lokal menguji garis posisi 3 px, perpindahan tampilan, pergantian sampul, sorotan lirik, gulir manual, seek dan kesalahan layanan. Tidak ada pemutaran audio atau permintaan ke akun Spotify.
+- **Desktop** · [Build native](https://github.com/satheoooo/calio/actions/runs/52666213985) menghasilkan aplikasi Windows x64 dan macOS universal. Uji antarmuka di Chromium memakai respons buatan untuk panggilan native dan lirik. Pemeriksaan mencakup sepuluh tab, kontrol putar, pindah lagu, seek dari lirik, filter keempat jenis salinan, pratinjau dan kedua cabang tempel.
+- **Batas pengujian** · Instalasi dan pintasan di aplikasi Windows atau Mac fisik, X11, layanan musik langsung, dan pengelola berkas nyata belum diuji. Aplikasi tujuan menentukan apakah pintasan diterima.
+
+## Arsip 0.1.0
 
 Pengujian 29 Desember 2026 pada GNOME Shell 50.1. Lingkungan uji memakai Wayland headless 1280 × 800 dan bus privat. Penggerak di tests/integration/driver.js hanya disisipkan pada salinan uji. Data pemantauan berasal dari mesin lokal. Gambar pada panduan berasal dari sesi virtual dan dapat berbeda dari tampilan tema Ubuntu sehari-hari.
 

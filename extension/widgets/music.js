@@ -4,7 +4,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
-import {clamp, duration} from '../core/model.js';
+import {clamp, duration, playerName} from '../core/model.js';
 import {action, box, button, centered, icon, label, move, stack, center, redrawGlass, symbol} from '../components/ui.js';
 import {musicGlass} from '../components/glass.js';
 import {mascot, picture} from '../components/drawing.js';
@@ -23,7 +23,9 @@ export function music(app,body,scope) {
     title.style = 'max-height:44px;';
     const empty = centered(box(true,'calio-row',centered(box(false,'calio-row',
         mascot(app,scope,50,'music'),picture('vinyl',56))),label(t('Belum ada musik yang diputar.','No music playing yet.'))));
-    const text = box(true,'calio-tight',title,artist,release);
+    const source = label('','calio-heading');
+    source.style = 'color:'+app.accent+';';
+    const text = box(true,'calio-tight',source,title,artist,release);
     text.x_expand = true;
     let phase = 0;
     const bars = picture('equalizer',28,() => phase);
@@ -37,7 +39,9 @@ export function music(app,body,scope) {
     const play = action(app,t('Putar','Play'),'media-playback-start',() => media.call('PlayPause'),'calio-play');
     const next = action(app,t('Berikutnya','Next'),'media-skip-forward',() => media.call('Next'));
     const slider = new Slider(0);
-    slider.style = 'color:white;-barlevel-active-background-color:white;-barlevel-background-color:rgba(255,255,255,0.25);';
+    slider.add_style_class_name('calio-seek');
+    slider.style = 'color:white;-barlevel-height:3px;-slider-handle-radius:5px;'+
+        '-barlevel-active-background-color:'+app.accent+';-barlevel-background-color:rgba(255,255,255,0.25);';
     slider.accessible_name = t('Posisi lagu','Track position');
     const position = label('—','calio-sub'), end = label('—','calio-sub');
     const progress = box(false,'calio-row',position,slider,end);
@@ -51,10 +55,13 @@ export function music(app,body,scope) {
     const karaokeButton = button('Karaoke',() => {
         karaoke = !karaoke;
         layout();
+        columns.opacity = 70;
+        move(app,columns,240,{opacity:255});
     },box(false,'calio-tight',karaokeIcon,karaokeName));
-    const actions = box(false,'calio-row',karaokeButton,player);
+    for (const b of [player,karaokeButton,slider]) island.tooltip(b);
+    const actions = box(false,'calio-row',karaokeButton,bars,player);
     const playback = box(true,'calio-music-controls',progress,
-        centered(box(false,'calio-music-transport',prev,play,next,bars)),centered(actions));
+        centered(box(false,'calio-music-transport',prev,play,next)),centered(actions));
     playback.x_expand = true;
     const musicSide = box(true,'calio-music-side',track,playback);
     musicSide.x_expand = true;
@@ -141,10 +148,12 @@ export function music(app,body,scope) {
         empty.visible = !data;
         track.visible = progress.visible = prev.get_parent().visible = !!data;
         columns.visible = !!data || media.list.length > 1;
-        karaokeButton.visible = !!data;
-        player.visible = !!p;
-        player.child.text = (p?.name.split('.').slice(3).join('.') ?? '')+(media.list.length > 1 ? '  ›' : '');
-        player.accessible_name = t('Pemutar ','Player ')+player.child.text;
+        karaokeButton.visible = bars.visible = !!data;
+        player.visible = media.list.length > 1;
+        source.text = playerName(p?.name);
+        source.visible = !!source.text && !player.visible;
+        player.child.text = source.text+'  ›';
+        player.accessible_name = t('Ganti pemutar · ','Switch player · ')+source.text;
         player.can_focus = player.reactive = media.list.length > 1;
         lyrics.load(data);
         verse.render();
@@ -178,6 +187,6 @@ export function music(app,body,scope) {
         phase = data.playing ? 1 : 0;
         bars.queue_repaint();
         if (data.playing) scope.after('spin',80,spin);
-        else if (app.decor) move(app,vinyl,500,{rotation_angle_z:vinyl.rotation_angle_z+12});
+        else if (app.decor) move(app,vinyl,260,{rotation_angle_z:vinyl.rotation_angle_z+12});
     };
 }

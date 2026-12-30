@@ -2,7 +2,7 @@ import St from 'gi://St';
 import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {monthGrid, duration} from '../core/model.js';
+import {blue, monthGrid, duration} from '../core/model.js';
 import {Scope} from '../core/scope.js';
 import {action, box, button, centered, columns, icon, label, move, stack, center, symbol} from '../components/ui.js';
 import {mascot, picture} from '../components/drawing.js';
@@ -17,7 +17,7 @@ export function calendar(app,body,scope) {
     const turn = amount => {
         date = new Date(date.getFullYear(),date.getMonth()+amount,1);
         grid.translation_x = amount*8;
-        move(app,grid,180,{translation_x:0});
+        move(app,grid,220,{translation_x:0});
         show();
     };
     const header = box(false,'calio-tight',title,action(app,t('Bulan lalu','Previous month'),'go-previous',() => turn(-1),'calio-mini'),
@@ -65,9 +65,9 @@ export function calendar(app,body,scope) {
             const d = new Date(y,m,day);
             const b = button(d.toLocaleDateString(locale),() => { date = d; show(); },label(String(day)),'calio-day');
             const dots = events(app,d,new Date(y,m,day+1))?.length;
-            b.style = (d.toDateString() === today ? 'background-color:'+app.accent+';color:#111218;' :
+            b.style = (d.toDateString() === today ? 'background-color:'+blue.active+';color:white;' :
                 day === date.getDate() ? 'background-color:rgba(255,255,255,0.18);' : '') +
-                (dots ? 'border-bottom:3px solid #FDBA9A;' : '');
+                (dots ? 'border-bottom:3px solid '+app.accent+';' : '');
             cell(centered(b));
         });
     }

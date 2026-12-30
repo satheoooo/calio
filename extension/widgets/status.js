@@ -3,7 +3,7 @@ import {Scope} from '../core/scope.js';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
-import {monthGrid, bytes, percent, duration} from '../core/model.js';
+import {blue, rgb, monthGrid, bytes, percent, duration} from '../core/model.js';
 import {action, redrawGlass, box, button, label, centered, columns, icon, move, symbol} from '../components/ui.js';
 import {graph, mascot, picture, paint, ink, round} from '../components/drawing.js';
 
@@ -26,10 +26,11 @@ function homePlayer(app,scope) {
     head.x_expand = true;
     const open = button(island.names('music'),() => island.select('music'),head,'calio-link');
     const time = label('','calio-sub'), end = label('','calio-sub');
+    island.tooltip(open,t('Buka musik','Open music'));
     const progress = paint(0,8,(c,w,h) => {
         const p = media.position/(media.info?.length || Infinity);
         ink(c,'FFFFFF',.3); round(c,0,3,w,3,1.5); c.fill();
-        ink(c,'FFFFFF'); round(c,0,3,w*p,3,1.5); c.fill();
+        ink(c,app.accent); round(c,0,3,w*p,3,1.5); c.fill();
         c.arc(4+(w-8)*p,h/2,4,0,Math.PI*2); c.fill();
     });
     const seek = box(false,'calio-tight',time,progress,end);
@@ -44,9 +45,9 @@ function homePlayer(app,scope) {
     card.x_expand = true;
     function updateTint() {
         const lift = card.hover ? 20 : 0;
-        const rgb = (media.tint ?? [69,110,152]).map(v => Math.round(v*.58)+lift);
-        const bottom = card.hover ? '#242C38' : '#101824';
-        card.style = 'background-gradient-direction:vertical;background-gradient-start:rgb('+rgb.join(',')+');background-gradient-end:'+bottom+';';
+        const tint = (media.tint ?? rgb(blue.primary)).map(v => Math.round(v*.48)+lift);
+        const bottom = card.hover ? blue.surface : blue.background;
+        card.style = 'background-gradient-direction:vertical;background-gradient-start:rgb('+tint.join(',')+');background-gradient-end:'+bottom+';';
         redrawGlass(card);
     }
     scope.on(card,'notify::hover',updateTint);
@@ -127,7 +128,7 @@ function homeMonth(app) {
     const first = app.island.dateMenu._calendar?._weekStart ?? 1;
     const month = now.toLocaleDateString(locale,{month:'long',year:'numeric'});
     const heading = label(month,'calio-heading');
-    heading.style = 'color:#FFAC9E;';
+    heading.style = 'color:'+app.accent+';';
     const grid = box(true,'',heading);
     grid.x_expand = true;
     const dates = monthGrid(now.getFullYear(),now.getMonth(),first);
@@ -196,14 +197,14 @@ export function home(app, body, scope) {
             b.visible = !!text;
             caption.text = subtitle;
             value.text = text;
-            value.style = 'color:#'+(warn ? 'FBBF24' : color)+';';
+            value.style = 'color:'+(warn ? '#FBBF24' : color)+';';
             b.accessible_name = name+' '+text+(subtitle === name ? '' : ' '+subtitle);
         };
     }
-    const cpu = metric('system','CPU',picture('cpu',18),'A7F3D0');
-    const ram = metric('system','RAM',picture('ram',18),'C4B5FD');
-    const heat = metric('system',t('Suhu','Temp'),picture('temp',18,() => app.monitor.temp),'FDBA9A');
-    const power = metric('battery',app.island.names('battery'),icon(app,'battery',18),'93C5FD');
+    const cpu = metric('system','CPU',picture('cpu',18),blue.primary);
+    const ram = metric('system','RAM',picture('ram',18),blue.hover);
+    const heat = metric('system',t('Suhu','Temp'),picture('temp',18,() => app.monitor.temp),blue.primary);
+    const power = metric('battery',app.island.names('battery'),icon(app,'battery',18),blue.hover);
     const timerText = label('','calio-heading');
     if (island.tabs.includes('focus')) {
         const focus = link(shortcuts,'focus',box(false,'calio-tight',icon(app,'focus'),timerText),'calio-button');
@@ -271,7 +272,7 @@ function coreGrid(app,body) {
                         ink(c,'FFFFFF',.12);
                         round(c,0,0,w,h,2); c.fill();
                         if (!(pct > 0)) return;
-                        ink(c,pct >= app.int('cpu-limit') ? 'FBBF24' : 'A7F3D0');
+                        ink(c,pct >= app.int('cpu-limit') ? '#FBBF24' : blue.primary);
                         round(c,0,0,w*pct/100,h,2); c.fill();
                     });
                     cell.meter = meter;
@@ -305,7 +306,7 @@ export function system(app,body) {
     charts.layout_manager.homogeneous = true;
     usage.add_child(charts);
     const metrics = ['cpu','ram'].map((kind,i) => {
-        const value = label('','calio-metric'), color = i ? 'C4B5FD' : 'A7F3D0';
+        const value = label('','calio-metric'), color = i ? blue.hover : blue.primary;
         const chart = graph(() => [m[kind+'Line']],[color],100);
         const group = box(true,'calio-tight',box(false,'calio-row',picture(kind,32),
             box(true,'',label(kind.toUpperCase(),'calio-sub'),value)),chart);
@@ -313,7 +314,7 @@ export function system(app,body) {
         charts.add_child(group);
         return pct => {
             value.text = percent(pct);
-            value.style = 'color:#'+(app.flags[kind] ? 'FBBF24' : color)+';';
+            value.style = 'color:'+(app.flags[kind] ? '#FBBF24' : color)+';';
             chart.queue_repaint();
         };
     });
@@ -327,7 +328,7 @@ export function system(app,body) {
         const bar = paint(0,9,(c,w,h) => {
             const pct = m[kind]?.pct;
             for (let i=0;i<32;i++) {
-                ink(c,pct >= 90 ? 'FBBF24' : color,i < Math.round(pct*.32) ? 1 : .16);
+                ink(c,pct >= 90 ? '#FBBF24' : color,i < Math.round(pct*.32) ? 1 : .16);
                 round(c,i*w/32,0,w/32-2,h,2); c.fill();
             }
         });
@@ -345,8 +346,8 @@ export function system(app,body) {
             available.text = bytes(data?.free)+t(' tersedia',' available');
         };
     };
-    const ram = capacity('RAM','ram','C4B5FD'), swap = capacity('Swap','swap','FDBA9A');
-    const storage = capacity(t('Penyimpanan  /','Storage  /'),'disk','93C5FD');
+    const ram = capacity('RAM','ram',blue.hover), swap = capacity('Swap','swap',blue.primary);
+    const storage = capacity(t('Penyimpanan  /','Storage  /'),'disk',blue.hover);
     const since = box(false,'calio-row',symbol('preferences-system-time',17),uptime);
     devices.add_child(since);
     return key => {
@@ -390,7 +391,7 @@ export function network(app,body) {
         rates.add_child(b);
         values[key] = {arrow,speed,total};
     }
-    const chart = graph(() => [m.downLine,m.upLine],['A7F3D0','93C5FD']);
+    const chart = graph(() => [m.downLine,m.upLine],[blue.primary,blue.hover]);
     const session = label('','calio-sub');
     const vpn = label('','calio-sub');
     const online = box(true,'calio-row');
@@ -412,7 +413,7 @@ export function network(app,body) {
             total.text = bytes(m.totals?.[direction]);
             if (app.decor && rate) {
                 arrow.translation_y = (direction === 'down' ? -1 : 1) * Math.min(8,Math.log10(1+rate));
-                move(app,arrow,450,{translation_y:0});
+                move(app,arrow,240,{translation_y:0});
             }
         }
         session.text = t('Total sejak dipantau  ','Total since monitoring began  ')+
@@ -474,7 +475,7 @@ export function battery(app,body,scope) {
         time.visible = b?.time > 0;
         if (!b) { status.text = t('Baterai tidak terdeteksi','No battery detected'); return; }
         pic.queue_repaint();
-        if (app.decor && b.charging) { pic.opacity = 180; move(app,pic,750,{opacity:255}); }
+        if (app.decor && b.charging) { pic.opacity = 180; move(app,pic,260,{opacity:255}); }
         charge.text = percent(b.pct);
         status.text = b.charging ? t('Mengisi daya','Charging') : b.full ? t('Penuh','Full') :
             b.state === 2 ? t('Memakai baterai','On battery') : t('Siaga','Standby');

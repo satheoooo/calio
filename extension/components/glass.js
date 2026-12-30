@@ -3,7 +3,7 @@ import St from 'gi://St';
 import Meta from 'gi://Meta';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {TransientSignalHolder} from 'resource:///org/gnome/shell/misc/signalTracker.js';
-import {clamp} from '../core/model.js';
+import {blue, clamp, rgb} from '../core/model.js';
 import {paint, ink} from './drawing.js';
 
 export function glass(app, actor, mode) {
@@ -11,8 +11,8 @@ export function glass(app, actor, mode) {
     const solid = preset === 'Solid' || preset === 'Performance';
     const bias = preset === 'Crystal' ? -.14 : preset === 'Dark Glass' ? .17 : 0;
     const alpha = solid ? 1 : clamp(1-app.int('transparency')/100+bias, .36, .96);
-    const base = Math.round(17+(78-app.int('darkness'))*.45);
-    const rgba = k => 'rgba(' + [base,base+1,base+7,k.toFixed(2)].join(',') + ')';
+    const base = rgb(blue.background).map(c => Math.round(c+(78-app.int('darkness'))*.45));
+    const rgba = k => 'rgba(' + [...base,k.toFixed(2)].join(',') + ')';
     const radius = app.int('corner');
     const light = app.bool('decoration') && !app.low ? app.int('reflection')/100 : 0;
     if (mode === 'panel') {
@@ -66,20 +66,21 @@ export function watchBackdrop(island,scope) {
     scope.on(global.window_group,'child-added',(_group,actor) => watch(actor));
 }
 
-export function musicGlass(island,rgb,karaoke = false) {
+export function musicGlass(island,cover,karaoke = false) {
     let style = island.glassStyle;
-    if (rgb) {
+    if (cover) {
         // Keep artwork readable while preserving the difference between glass presets.
         const alpha = .6 + .4*island.glassAlpha;
-        const level = Math.max(130,...rgb);
-        const tone = strength => 'rgba('+rgb.map(c => Math.round(10+strength*c/level)).join(',')+','+alpha+')';
-        style += 'background-gradient-direction:vertical;background-gradient-start:'+tone(karaoke ? 18 : 24)+
-            ';background-gradient-end:'+tone(karaoke ? 104 : 82)+';';
+        const level = Math.max(130,...cover);
+        const base = rgb(blue.background);
+        const tone = strength => 'rgba('+cover.map((c,i) => Math.round(base[i]+strength*c/level)).join(',')+','+alpha+')';
+        style += 'background-gradient-direction:vertical;background-gradient-start:'+tone(0)+
+            ';background-gradient-end:'+tone(karaoke ? 78 : 64)+';';
     }
     if (island.surface.style !== style) island.surface.style = style;
 }
 
-export function shoulder(right, alpha, color = '111218') {
+export function shoulder(right, alpha, color = blue.background) {
     return paint(14,16,(c,w,h) => {
         if (right) { c.translate(w,0); c.scale(-1,1); }
         ink(c,color,alpha);

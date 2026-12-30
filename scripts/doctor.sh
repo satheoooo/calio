@@ -21,6 +21,7 @@ check_version
 echo "✓ UUID $uuid dan GNOME $version"
 glib-compile-schemas --strict --dry-run extension/schemas
 gjs -c 'imports.gi.versions.Gtk="4.0"; imports.gi.versions.Soup="3.0"; for(let k of ["Adw","Gtk","Gio","GdkPixbuf","Soup","NM","UPowerGlib"])if(imports.gi[k])print("✓ GI "+k)'
+gjs -c 'imports.gi.versions.Gtk="3.0"; if(imports.gi.Gtk)print("✓ GTK 3 untuk uji tempel")' || echo '⚠ make smoke memerlukan GTK 3 untuk uji tempel'
 if [[ $(gnome-shell --help) == *--headless* ]]; then echo '✓ Monitor virtual untuk make smoke'; fi
 if [[ $(gnome-shell --help) == *--devkit* ]]; then
     if [[ -x /usr/libexec/mutter-devkit || -x /usr/lib/mutter-devkit ]] || command -v mutter-devkit >/dev/null; then

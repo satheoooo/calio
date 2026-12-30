@@ -1,11 +1,11 @@
 import Cairo from 'cairo';
 import St from 'gi://St';
-import {clamp} from '../core/model.js';
+import {blue,clamp} from '../core/model.js';
 import {center, move, redrawGlass} from './ui.js';
 
 const TAU = Math.PI * 2;
 export function ink(c, hex, alpha = 1) {
-    const rgb = hex.match(/../g).map(x => parseInt(x, 16) / 255);
+    const rgb = hex.match(/[0-9a-f]{2}/gi).map(x => parseInt(x, 16) / 255);
     c.setSourceRGBA(...rgb, alpha);
 }
 export function round(c, x, y, w, h, r) {
@@ -59,7 +59,7 @@ export function graph(series, colors, fixed = 0) {
                 x += step;
                 y = next;
             }
-            const rgb = colors[n].match(/../g).map(s => parseInt(s,16)/255);
+            const rgb = colors[n].match(/[0-9a-f]{2}/gi).map(s => parseInt(s,16)/255);
             c.setSourceRGB(...rgb);
             c.setLineWidth(2);
             c.strokePreserve();
@@ -82,12 +82,12 @@ export function picture(kind, size, value = () => 0) {
         c.scale(w/100,h/100);
         const v = value();
         c.setLineWidth(5);
-        ink(c,'A7F3D0');
+        ink(c,blue.primary);
         switch (kind) {
         case 'ring':
             ink(c,'ffffff',.12);
             c.arc(50,50,46,0,TAU); c.stroke();
-            ink(c,'A7F3D0');
+            ink(c,blue.primary);
             c.arc(50,50,46,-TAU/4,TAU*(v-.25)); c.stroke();
             break;
         case 'battery':
@@ -95,23 +95,23 @@ export function picture(kind, size, value = () => 0) {
             round(c,5,23,81,54,13); c.stroke();
             line(c,94,43,94,57);
             if (v?.pct > 0) {
-                ink(c,v.low ? 'FBBF24' : 'A7F3D0');
+                ink(c,v.low ? 'FBBF24' : blue.primary);
                 round(c,11,29,69*v.pct/100,42,8); c.fill();
             }
             if (v?.charging) {
-                ink(c,'FDE68A'); c.setLineWidth(8); line(c,52,30,37,52,55,52,42,70);
+                ink(c,blue.hover); c.setLineWidth(8); line(c,52,30,37,52,55,52,42,70);
             } else if (v?.saving) {
-                ink(c,'237755'); c.moveTo(35,59); c.curveTo(22,36,60,45,62,34);
+                ink(c,blue.background); c.moveTo(35,59); c.curveTo(22,36,60,45,62,34);
                 c.curveTo(66,64,36,70,35,59); c.fill();
             } else if (v?.full) {
-                ink(c,'FDE68A'); line(c,78,3,78,19); line(c,70,11,86,11);
+                ink(c,blue.hover); line(c,78,3,78,19); line(c,70,11,86,11);
             }
             break;
         case 'cloud':
-            ink(c,'93C5FD');
+            ink(c,blue.hover);
             c.moveTo(31,74); c.curveTo(3,72,3,40,22,39); c.curveTo(30,8,74,9,78,42);
             c.curveTo(100,44,96,75,75,74); c.closePath(); c.stroke();
-            ink(c,'FDBA9A'); line(c,19,14,83,87);
+            ink(c,blue.primary); line(c,19,14,83,87);
             break;
         case 'cpu':
             for (const i of [32,50,68]) {
@@ -120,35 +120,35 @@ export function picture(kind, size, value = () => 0) {
             round(c,21,21,58,58,12); c.stroke(); round(c,34,34,32,32,7); c.fill();
             break;
         case 'ram':
-            ink(c,'C4B5FD');
+            ink(c,blue.hover);
             round(c,5,26,90,45,8); c.stroke();
             for (const x of [16,36,56,76]) { round(c,x,36,10,22,3); c.fill(); line(c,x,71,x,79); }
             break;
         case 'disk':
-            ink(c,'93C5FD'); round(c,17,10,66,80,12); c.stroke();
+            ink(c,blue.hover); round(c,17,10,66,80,12); c.stroke();
             round(c,25,19,50,43,8); c.fill(); line(c,33,75,48,75);
             break;
         case 'temp':
-            ink(c, v >= 80 ? 'FCA5A5':'FDBA9A'); round(c,38,7,24,69,12); c.stroke();
+            ink(c, v >= 80 ? 'FCA5A5':blue.primary); round(c,38,7,24,69,12); c.stroke();
             c.arc(50,72,18,0,TAU); c.fill(); line(c,50,70,50,65-48*clamp(v/100));
             break;
         case 'vinyl':
-            ink(c,'15151F'); c.arc(50,50,49,0,TAU); c.fill();
+            ink(c,blue.background); c.arc(50,50,49,0,TAU); c.fill();
             for (let r=26;r<49;r+=5) {
                 ink(c,'ffffff',.15); c.setLineWidth(1); c.arc(50,50,r,0,TAU); c.stroke();
                 ink(c,'ffffff',.35); c.arc(50,50,r,1.3,1.95); c.stroke();
             }
-            ink(c,'C4B5FD'); c.arc(50,50,19,0,TAU); c.fill();
+            ink(c,blue.hover); c.arc(50,50,19,0,TAU); c.fill();
             ink(c,'22212A'); c.arc(50,50,5,0,TAU); c.fill();
             break;
         case 'bell':
-            ink(c,'C4B5FD'); c.moveTo(14,70); c.curveTo(33,57,7,17,48,17);
+            ink(c,blue.hover); c.moveTo(14,70); c.curveTo(33,57,7,17,48,17);
             c.curveTo(83,19,62,55,80,70); c.closePath(); c.fill();
             line(c,42,81,51,81);
-            ink(c,'FDE68A'); c.arc(80,20,15,-.6,4.2); c.arcNegative(87,13,13,3.4,.9); c.fill();
+            ink(c,blue.hover); c.arc(80,20,15,-.6,4.2); c.arcNegative(87,13,13,3.4,.9); c.fill();
             break;
         case 'down': case 'up':
-            if (kind === 'up') { c.translate(100,100); c.rotate(Math.PI); ink(c,'93C5FD'); }
+            if (kind === 'up') { c.translate(100,100); c.rotate(Math.PI); ink(c,blue.hover); }
             c.setLineWidth(10); line(c,50,15,50,82); line(c,19,52,50,83,81,52); break;
         case 'equalizer': {
             const count = Math.max(5,Math.round(w/h*5));
@@ -182,23 +182,23 @@ export function mascot(app, scope, size, role = 'idle') {
         c.fill();
         c.setLineWidth(6);
         if (face === 'sleeping') {
-            ink(c,'C4B5FD'); line(c,94,5,108,5,94,21,108,21);
+            ink(c,blue.hover); line(c,94,5,108,5,94,21,108,21);
         } else if (face === 'listening') {
-            ink(c,'93C5FD'); line(c,94,29,94,3,108,0);
+            ink(c,blue.hover); line(c,94,29,94,3,108,0);
             c.arc(89,28,7,0,TAU); c.fill();
         } else if (face === 'charging') {
-            ink(c,'FDE68A'); line(c,101,3,89,20,104,20,92,37);
+            ink(c,blue.hover); line(c,101,3,89,20,104,20,92,37);
         } else if (face === 'worried') {
-            ink(c,'93C5FD'); c.moveTo(96,20); c.curveTo(88,37,82,49,96,49);
+            ink(c,blue.hover); c.moveTo(96,20); c.curveTo(88,37,82,49,96,49);
             c.curveTo(110,49,104,37,96,20); c.fill();
         } else if (face === 'hot') {
-            ink(c,'FDBA9A'); c.setLineWidth(4);
+            ink(c,blue.primary); c.setLineWidth(4);
             for (const x of [43,56]) {
                 c.moveTo(x,17); c.curveTo(x-9,6,x+10,8,x,phase-5); c.stroke();
             }
         } else if (role === 'home') {
             const hour = new Date().getHours();
-            ink(c,'FDE68A');
+            ink(c,blue.hover);
             if (hour >= 5 && hour < 11) {
                 c.arc(102,8,7,0,TAU); c.fill(); c.setLineWidth(2);
                 for (let j=0;j<8;j++) { c.save(); c.translate(102,8); c.rotate(j*TAU/8); line(c,9,0,12,0); c.restore(); }
@@ -245,9 +245,9 @@ export function mascot(app, scope, size, role = 'idle') {
         let repaint = next !== face;
         if (repaint) {
             face = next;
-            move(app,head,180,{rotation_angle_z: face === 'curious' ? -6 : 0,
+            move(app,head,210,{rotation_angle_z: face === 'curious' ? -6 : 0,
                 translation_y: ['happy','surprised'].includes(face) ? -2 : 0});
-            if (['happy','surprised'].includes(face)) scope.after(key+'bounce',200,() => move(app,head,190,{translation_y:0}));
+            if (['happy','surprised'].includes(face)) scope.after(key+'bounce',200,() => move(app,head,210,{translation_y:0}));
         }
         for (const [axis,d] of [['x',dx],['y',dy]]) {
             const goal = tracking ? d / Math.max(130,distance) * 8 : 0;

@@ -1,6 +1,7 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
+import {duration} from '../core/model.js';
 import {lyricIndex} from '../core/lyrics.js';
 import {action, box, button, centered, label, redrawGlass, symbol} from '../components/ui.js';
 
@@ -21,6 +22,7 @@ export function lyricView(app,scope,seek) {
     const header = box(false,'calio-row',symbol('audio-input-microphone',16),status,versions,disable);
     const message = wrapped('','calio-lyric-message');
     const enable = centered(button(t('Aktifkan lirik','Enable lyrics'),() => app.settings.set_boolean('lyrics-online',true)));
+    app.island.tooltip(enable);
     const lines = box(true,'calio-verses');
     const scroll = new St.ScrollView({child:lines,overlay_scrollbars:true,reactive:true,track_hover:true,
         hscrollbar_policy:St.PolicyType.NEVER,vscrollbar_policy:St.PolicyType.AUTOMATIC,
@@ -97,6 +99,7 @@ export function lyricView(app,scope,seek) {
                     scope.stop('browse');
                     seek.to(time*1e6);
                 },line,'calio-lyric-seek');
+                app.island.tooltip(row,t('Putar dari ','Seek to ')+duration(time));
                 row.x_expand = true;
                 row.connect('key-focus-in',() => {
                     adjustment.clamp_page(row.y,row.y+row.height);
@@ -153,9 +156,11 @@ export function lyricView(app,scope,seek) {
         status.text = state === 'matches' ? t('Pilih versi lirik','Choose lyrics version') : t('Lirik','Lyrics');
         for (const match of lyrics.matches) {
             const name = [match.trackName,match.artistName,match.albumName].filter(v => typeof v === 'string').join(' · ');
-            lines.add_child(button(name,() => lyrics.use(match),box(false,'calio-row',
+            const choice = button(name,() => lyrics.use(match),box(false,'calio-row',
                 symbol(match.syncedLyrics ? 'audio-input-microphone' : 'text-x-generic',16),
-                label(name.slice(0,200),'calio-sub',true))));
+                label(name.slice(0,200),'calio-sub',true)));
+            app.island.tooltip(choice,t('Pakai versi ini','Use this version'));
+            lines.add_child(choice);
         }
     }
     return {panel,render,sync};

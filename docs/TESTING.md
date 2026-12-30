@@ -60,7 +60,7 @@ Jika sukses, hasil unit menyebut jumlah uji lulus. Berikutnya jalankan pengujian
 make smoke
 ```
 
-Cari `CALIO MOTION PASS`, `CALIO DASHBOARD PASS`, `CALIO INPUT PASS`, `CALIO BACKDROP PASS`, `CALIO TABS PASS`, `CALIO CLIPBOARD PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS`. Buka folder `dist/` untuk melihat hasil dari GNOME uji. Pemeriksaan latar menggunakan bidang polos untuk mendeteksi bekas kotak dan pola garis untuk mengukur blur.
+Cari `CALIO MOTION PASS`, `CALIO DASHBOARD PASS`, `CALIO INPUT PASS`, `CALIO BACKDROP PASS`, `CALIO TABS PASS`, `CALIO CLIPBOARD PASS`, `CALIO PASTE GTK4 PASS`, `CALIO PASTE MIME PASS`, `CALIO PASTE GTK3 PASS`, `CALIO NOTIFICATIONS PASS` dan `CALIO PASS`. Buka folder `dist/` untuk melihat hasil dari GNOME uji. Pemeriksaan latar menggunakan bidang polos untuk mendeteksi bekas kotak dan pola garis untuk mengukur blur.
 
 ![Calio saat tertutup](screens/idle.png)
 
@@ -118,6 +118,7 @@ Untuk X11, gunakan mesin virtual atau akun uji terpisah dengan sesi GNOME 50 Way
 - [ ] **Baterai** · Cocokkan persentase dan kondisi saat mencolokkan atau melepas pengisi daya secara normal. Periksa profil daya dan peringatan. Periksa apakah kolom tanpa data hilang. Coba juga perangkat tanpa baterai bila tersedia.
 - [ ] **Kalender** · Pindah Desember ke Januari, coba Februari 2024 dan tombol hari ini. Lihat agenda bila ada, lalu buka kalender GNOME.
 - [ ] **Fokus** · Pilih durasi singkat, mulai, jeda, lanjut, pindah tab, lihat jam ringkas, atur ulang dan lewati. Coba bangun dari suspend hanya saat memang dijadwalkan. Periksa pemberitahuan akhir.
+- [ ] **Tempel otomatis** · Letakkan kursor di tengah kalimat di aplikasi uji, lalu buka Calio. Cari item dan klik ikon salin. Pastikan panel tertutup dan teks muncul sekali di posisi kursor. Ulangi dengan URL, gambar di editor gambar dan berkas di folder kosong. Uji perubahan fokus dan aplikasi yang menolak tempel. Pastikan data tetap bisa disalin tanpa laporan sukses palsu.
 - [ ] **Clipboard** · Gunakan data buatan saja. Salin gambar lebar lalu teks. Klik gambar dan pastikan proporsinya tetap. Tempel di aplikasi uji untuk memastikan teks masih tersalin. Tekan **Esc** untuk kembali, lalu coba ikon salin gambar. Periksa pencarian, filter dan **Berkas**. Sematkan satu item dan bersihkan sisanya. Matikan riwayat melalui **Widget → Clipboard**. Saat diaktifkan lagi, riwayat harus kosong.
 - [ ] **Notifikasi** · Gunakan pesan percobaan di sesi uji. Periksa jumlah, tutup satu, hapus semua pesan yang bisa dihapus, hidupkan lalu matikan Jangan Ganggu. Periksa privasi sesudah mengunci dan membuka sesi uji jika didukung.
 - [ ] **Pengaturan** · Pilih lima preset bergantian. Periksa blur atas, island dan latar, transparansi, warna, sudut, mode hemat serta kedua bahasa. Ubah urutan, sembunyikan satu tab, perkecil lebar sampai menu tambahan terlihat. Buka kembali preferensi untuk menguji penyimpanan di sesi yang sama.

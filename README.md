@@ -51,11 +51,11 @@
 
 | Sistem | Unduh langsung | Ukuran | Catatan rilis |
 | --- | --- | ---: | --- |
-| Windows 10/11 x64 | [Installer .exe](https://github.com/satheoooo/calio/releases/download/v0.2.0-windows/Calio-0.2.0-windows-x64-setup.exe) | 2,12 MiB | [0.2.0 Windows](https://github.com/satheoooo/calio/releases/tag/v0.2.0-windows) |
-| macOS 12+ · Apple silicon dan Intel | [DMG universal](https://github.com/satheoooo/calio/releases/download/v0.2.0-macos/Calio-0.2.0-macos-universal.dmg) | 5,95 MiB | [0.2.0 macOS](https://github.com/satheoooo/calio/releases/tag/v0.2.0-macos) |
-| Linux · GNOME Shell 50 | [Ekstensi .zip](https://github.com/satheoooo/calio/releases/download/v0.1.1-linux/calio-0.1.1-linux.shell-extension.zip) | 64,9 KiB | [0.1.1 Linux](https://github.com/satheoooo/calio/releases/tag/v0.1.1-linux) |
+| Windows 10/11 x64 | [Installer .exe](https://github.com/satheoooo/calio/releases/download/v0.2.0-windows/Calio-0.2.0-windows-x64-setup.exe) | 2,13 MiB | [0.2.0 Windows](https://github.com/satheoooo/calio/releases/tag/v0.2.0-windows) |
+| macOS 12+ · Apple silicon dan Intel | [DMG universal](https://github.com/satheoooo/calio/releases/download/v0.2.0-macos/Calio-0.2.0-macos-universal.dmg) | 5,97 MiB | [0.2.0 macOS](https://github.com/satheoooo/calio/releases/tag/v0.2.0-macos) |
+| Linux · GNOME Shell 50 | [Ekstensi .zip](https://github.com/satheoooo/calio/releases/download/v0.1.1-linux/calio-0.1.1-linux.shell-extension.zip) | 66,7 KiB | [0.1.1 Linux](https://github.com/satheoooo/calio/releases/tag/v0.1.1-linux) |
 
-Pilih berkas pada kolom **Unduh langsung**. Arsip **Source code** berisi kode sumber untuk pengembangan.
+Pilih berkas pada kolom **Unduh langsung**. Untuk kode pembaruan yang sesuai dengan setiap unduhan, ikuti tautan **Sumber paket** di catatan rilis. Arsip otomatis **Source code** mengikuti tag awal.
 
 ### Windows
 
@@ -91,7 +91,7 @@ Prarilis ini menggunakan tanda tangan ad hoc dan belum dinotarisasi Apple. Berga
 Tekan **Esc** untuk meringkas panel yang aktif. Klik ikon pin untuk membiarkannya terbuka. Pilih **Pengaturan → Keluar dari Calio** untuk menghentikan aplikasi.
 
 - **Musik** mengikuti sesi media Windows atau aplikasi Spotify dan Music di Mac. Saat **Karaoke** diaktifkan, lirik tampil di samping pemutar. Pencarian daring mati secara bawaan. Setelah Anda mengizinkannya, Calio mengirim judul dan, jika tersedia, artis ke [LRCLIB](https://lrclib.net). Sampul Spotify dapat dimuat langsung dari CDN pemutar.
-- **Clipboard** otomatis mencatat teks dan gambar baru di RAM, hingga 24 entri atau 8 MiB. Data sensitif tanpa penanda bisa ikut tercatat. Matikan **Pengaturan → Riwayat Clipboard di RAM** untuk menghapus riwayat dan menghentikan pencatatan.
+- **Clipboard** otomatis mencatat teks, URL, gambar dan referensi berkas baru di RAM, hingga 24 entri atau 8 MiB. Data sensitif tanpa penanda bisa ikut tercatat. Matikan **Pengaturan → Riwayat Clipboard di RAM** untuk menghapus riwayat dan menghentikan pencatatan.
 - **Notifikasi** menampilkan pengingat timer Calio. Kalender menampilkan tanggal tanpa agenda eksternal. Efek kaca memakai transparansi dan gradasi. [Cakupan dan batasan per platform](docs/RENCANA-PLATFORM.md) menjelaskan perbedaannya dengan GNOME.
 
 ### Linux
@@ -147,7 +147,7 @@ Rincian berikut berlaku untuk ekstensi Linux. Untuk Windows dan macOS, lihat [Ca
 
 - **Maskot yang ekspresif.** Mata mengikuti penunjuk, berkedip, dan bereaksi terhadap musik, fokus, daya serta kondisi sistem.
 - **Interaksi ringkas.** Hover untuk membuka, pin untuk mempertahankan tampilan, serta navigasi melalui gulir dan papan ketik.
-- **Tampilan yang bisa disesuaikan.** Lima pilihan bahan, aksen pastel, transparansi, dan pengaturan urutan tab. Mode hemat mempertahankan transparansi bahan dan mematikan blur.
+- **Tampilan yang bisa disesuaikan.** Lima pilihan bahan, lima nuansa biru, transparansi, dan pengaturan urutan tab. Mode hemat mempertahankan transparansi bahan dan mematikan blur.
 - **Pemantauan sesuai kebutuhan.** Pembacaan sistem asinkron, riwayat grafik terbatas, pembaruan berbasis sinyal, serta mode hemat sumber daya.
 
 | Tampilan | Fungsi |
@@ -159,7 +159,7 @@ Rincian berikut berlaku untuk ekstensi Linux. Untuk Windows dan macOS, lihat [Ca
 | **Baterai** | Persentase, pengisian, estimasi waktu, energi dalam Wh, daya dalam W, kesehatan dan profil daya. Tata letak mengikuti data yang tersedia |
 | **Kalender** | Navigasi bulan, agenda dalam rentang yang dimuat GNOME dan akses kalender asli |
 | **Fokus** | Sesi 25/5/15 menit, durasi khusus, jeda, lanjut, reset dan lewati |
-| **Clipboard** | Perbesar gambar, salin ulang teks, tautan, gambar dan referensi berkas. Cari, filter, sematkan atau hapus |
+| **Clipboard** | Perbesar gambar, salin atau langsung tempel teks, tautan, gambar dan referensi berkas. Cari, filter, sematkan atau hapus |
 | **Notifikasi** | Pesan GNOME, jumlah, tindakan hapus dan Jangan Ganggu |
 | **Pengaturan** | Kontrol cepat serta preferensi GTK4 dan Libadwaita dengan penyimpanan GSettings |
 
@@ -190,7 +190,7 @@ Untuk Windows dan macOS, ikuti [build desktop](#build-desktop). Langkah di bawah
 
 Integrasi jaringan memakai NetworkManager, informasi daya memakai UPower, dan musik memakai pemutar MPRIS pada bus sesi yang sama. Sensor suhu, GPU, agenda serta kemampuan seek mengikuti dukungan perangkat dan layanan yang tersedia.
 
-Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Modul GI yang dibutuhkan meliputi GTK 4, Libadwaita, Gio, GdkPixbuf, Soup 3, NetworkManager dan UPower. Siapkan melalui pengelola paket distribusi, lalu jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda. Editor dan agen AI tidak diperlukan.
+Alat pengembangan mencakup Git, Make, Bash, GJS, Python 3, GLib, D-Bus, `gnome-extensions`, `zip`, `unzip` dan Node.js untuk memeriksa sintaks. Modul GI yang dibutuhkan meliputi GTK 4, Libadwaita, Gio, GdkPixbuf, Soup 3, NetworkManager dan UPower. Uji tempel di `make smoke` juga memakai GTK 3. Siapkan melalui pengelola paket distribusi, lalu jalankan `make doctor` untuk memeriksa kebutuhan di komputer Anda. Editor dan agen AI tidak diperlukan.
 
 Di terminal Linux biasa, ambil sumber ke direktori pilihan Anda, periksa lingkungan, lalu jalankan pengujian. Jalankan perintah `make` sebagai pengguna biasa dari folder yang berisi `Makefile`.
 
@@ -233,11 +233,23 @@ Reset preferensi tersedia secara terpisah melalui `bash scripts/uninstall.sh --r
 
 ## Clipboard
 
-Salin beberapa contoh di sesi tempat Calio aktif. Buka ikon papan klip, pilih **Clipboard** atau **Berkas**, lalu klik teks, tautan atau nama berkas untuk menyalin kembali. Tempel di aplikasi tujuan dengan **Ctrl+V**. Ikon kaca pembesar mencari teks dan nama berkas. Gunakan panah untuk berganti halaman.
+1. Letakkan kursor di aplikasi tujuan. Untuk berkas, buka folder tujuan.
+2. Buka **Clipboard** di Calio. Pilih jenis item atau cari namanya.
+3. Klik **ikon salin di kanan bawah kartu**. Calio menyalin item, menutup panel meski disematkan, lalu mencoba menempel di aplikasi asal.
+
+**Hanya ingin menyalin?** Klik isi kartu atau pilih **Salin** di pratinjau gambar. Untuk gambar pada GNOME, klik waktu di bawah miniatur.
+
+Kalau belum tertempel, periksa tujuan sebelum menekan **Ctrl+V** atau **⌘V** di Mac. Calio tidak bisa memastikan aplikasi menerima perintah. Jika fokus berubah, izin kurang atau aplikasi memakai pintasan khusus, gunakan menu **Tempel** aplikasi tersebut. Berkas perlu aplikasi yang menerima referensi berkas.
+
+Di Mac, tempel otomatis bersifat opsional dan memerlukan izin **Accessibility** untuk Calio di **Privacy & Security**. Izin ini berbeda dari **Automation** untuk pemutar. Di Windows, aplikasi dengan hak akses lebih tinggi dapat menolak pintasan.
+
+### Riwayat di GNOME
+
+Calio menggunakan menu Tempel manual di terminal yang dikenali karena Ctrl+V dapat memiliki fungsi lain. Pilih **Clipboard** atau **Berkas**. Ikon kaca pembesar mencari teks dan nama berkas. Gunakan panah untuk berganti halaman.
 
 <img src="docs/screens/clipboard.png" width="900" alt="Riwayat uji berisi catatan yang disematkan, tautan, gambar dan perintah dalam satu baris">
 
-**Klik gambar untuk memperbesarnya.** Isi Clipboard tetap sama sampai kamu menekan ikon salin di kartu atau di kanan atas pratinjau. Tekan **Esc** atau panah kembali untuk melihat daftar dengan filter yang sama.
+**Klik gambar untuk memperbesarnya.** Membuka pratinjau tidak mengubah isi Clipboard. Tekan **Esc** atau panah kembali untuk melihat daftar dengan filter yang sama.
 
 <img src="docs/screens/clipboard-preview.png" width="900" alt="Pratinjau gambar lebar dengan tombol kembali dan salin">
 
@@ -247,7 +259,7 @@ Salin beberapa contoh di sesi tempat Calio aktif. Buka ikon papan klip, pilih **
 
 ## Lirik musik
 
-Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada sesi yang sama. Buka **Musik**. Warna kaca diambil dari sampul jika tersedia. Pemutar tanpa sampul memakai warna dasar.
+Putar lagu di Spotify atau pemutar lain yang menyediakan metadata MPRIS pada sesi yang sama. Buka **Musik** untuk melihat nama pemutar, judul, artis dan album. Sorot tombol untuk membaca fungsinya. Garis posisi setebal 3 px bisa digeser jika pemutar mendukungnya. Gradasi biru gelap mengikuti warna sampul saat tersedia.
 
 <img src="docs/screens/music.png" width="900" alt="Pemutar dengan kaca hijau kebiruan mengikuti warna sampul uji">
 
@@ -318,9 +330,9 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 ### Verifikasi dan performa
 
-Pemeriksaan mencakup **33 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
+Pemeriksaan mencakup **36 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
 
-Pada pengukuran [versi Clipboard](https://github.com/satheoooo/calio/tree/150c198210575f223808c4cc9687f4d7aebf727a) tanggal 29 Desember 2026, RSS proses GNOME Shell virtual tercatat **1,68 MiB di atas kondisi awal saat diam** dan **8,25 MiB lebih tinggi saat Sistem terbuka dengan blur**. Sampel singkat ini mencakup Shell, driver dan cache, dengan riwayat Clipboard kosong. Biaya Calio secara terpisah belum dapat ditentukan.
+Pada [pengukuran 30 Desember 2026](docs/BENCHMARK.md), RSS proses GNOME Shell virtual naik **2,08 MiB saat diam**, **9,52 MiB saat Sistem terbuka dengan blur** dan **15,40 MiB setelah 50 siklus buka-tutup** dibandingkan kondisi awal. Setelah Calio dimatikan, selisihnya masih 14,67 MiB. Sampel singkat ini mencakup Shell, driver dan cache dengan riwayat Clipboard kosong. Selisih tersebut belum menunjukkan pemakaian memori Calio secara terpisah.
 
 Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa](docs/PERFORMANCE.md) dan [catatan QA](docs/QA.md).
 
