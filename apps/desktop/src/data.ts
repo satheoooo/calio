@@ -131,7 +131,7 @@ export function useTint(art?: string | null) {
   return tint
 }
 
-interface Sample {sequence: number; text?: string; image?: string}
+interface Sample {sequence: number; files?: string; text?: string; image?: string}
 export interface Clip {id: number; kind: string; text: string; pinned: boolean; size: number}
 export function useHistory(enabled: boolean) {
   const [clips, setClips] = useState<Clip[]>([])
@@ -147,7 +147,8 @@ export function useHistory(enabled: boolean) {
       return
     }
     previous.current = item.sequence
-    const value = item.image ? {kind:'image', text:item.image} : textClip('text/plain', item.text ?? '')
+    const value = item.files ? {kind:'file', text:item.files} :
+      item.image ? {kind:'image', text:item.image} : textClip('text/plain', item.text ?? '')
     if (!value) return
     const clip = {...value, pinned:false, id:Date.now(), size:new TextEncoder().encode(value.text).length}
     setClips(old => {

@@ -3,6 +3,7 @@
 mod clipboard;
 mod media;
 mod metrics;
+mod paste;
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -46,6 +47,7 @@ fn layout(
 }
 
 fn open_panel(app: &AppHandle) {
+    paste::remember_target();
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.emit("open-panel", ());
     }
@@ -96,7 +98,9 @@ fn main() {
             metrics::snapshot,
             media::player,
             clipboard::read_clip,
-            clipboard::copy_clip
+            clipboard::copy_clip,
+            paste::remember_target,
+            paste::finish_paste
         ])
         .run(tauri::generate_context!())
         .expect("Calio gagal dimulai");

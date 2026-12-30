@@ -14,7 +14,7 @@ export function Calendar({today, open}: {today:Date; open?:()=>void}) {
     <header>
       {!open && <button title="Bulan sebelumnya" onClick={() => change(offset-1)}><ChevronLeft/></button>}
       <strong>{month}</strong>
-      {!open && <button onClick={() => change(0)}>Hari ini</button>}
+      {!open && <button title="Kembali ke hari ini" onClick={() => change(0)}>Hari ini</button>}
       {!open && <button title="Bulan berikutnya" onClick={() => change(offset+1)}><ChevronRight/></button>}
     </header>
     <div className="days">
@@ -22,7 +22,7 @@ export function Calendar({today, open}: {today:Date; open?:()=>void}) {
       {days.map((d,i) => <span key={i} className={!offset && d === today.getDate() ? 'today' : ''}>{d}</span>)}
     </div>
   </>
-  return open ? <button className="calendar tile" onClick={open}>{content}</button> :
+  return open ? <button title="Buka kalender" className="calendar tile" onClick={open}>{content}</button> :
     <section className="month"><div><h1>{today.getDate()}</h1>
       <h2>{today.toLocaleDateString('id-ID',{weekday:'long'})}</h2>
       <p>{today.toLocaleDateString('id-ID',{month:'long', year:'numeric'})}</p>
@@ -37,7 +37,7 @@ export function Focus({timer, left, refresh}: {timer:Timer; left:number; refresh
       <div><strong>{duration(Math.ceil(left/1000))}</strong><small>{timer.rounds} sesi selesai</small></div>
     </div>
     <div className="phases">{Object.entries(phases).map(([key, name]) =>
-      <button key={key} className={key === timer.mode ? 'selected' : ''} onClick={() => {
+      <button key={key} title={name} className={key === timer.mode ? 'selected' : ''} onClick={() => {
         timer.mode = key; timer.reset(); refresh()
       }}>{name}<small>{timer.seconds(key)/60} m</small></button>)}
       <div className="transport">
@@ -95,40 +95,47 @@ export function Monitor({stats, history, tab}:ReturnType<typeof useMetrics> & {t
 
 export function Stats({stats, select}: {stats?:Metrics; select:(key:string)=>void}) {
   return <div className="stats">
-    <button onClick={() => select('system')}><Cpu/>CPU <b>{percent(stats?.cpu)}</b></button>
-    <button onClick={() => select('system')}><MemoryStick/>RAM <b>{stats && percent(stats.memory/stats.total*100)}</b></button>
-    {stats?.battery ? <button onClick={() => select('battery')}><Battery/>{percent(stats.battery.charge)}</button> :
-      <button onClick={() => select('network')}><Wifi/>{bytes(stats?.download)}/s</button>}
+    <button title="Buka sistem" onClick={() => select('system')}><Cpu/>CPU <b>{percent(stats?.cpu)}</b></button>
+    <button title="Buka sistem" onClick={() => select('system')}><MemoryStick/>RAM <b>{stats && percent(stats.memory/stats.total*100)}</b></button>
+    {stats?.battery ? <button title="Buka baterai" onClick={() => select('battery')}><Battery/>{percent(stats.battery.charge)}</button> :
+      <button title="Buka jaringan" onClick={() => select('network')}><Wifi/>{bytes(stats?.download)}/s</button>}
   </div>
 }
 
-type ClipProps = ReturnType<typeof useHistory> & {enabled:boolean; toggle:()=>void}
-export function Clipboard({clips, setClips, enabled, toggle}: ClipProps) {
+type ClipProps = ReturnType<typeof useHistory> & {enabled:boolean; toggle:()=>void; onPaste:(ready:boolean)=>void}
+export function Clipboard({clips, setClips, enabled, toggle, onPaste}: ClipProps) {
+  const [kind, setKind] = useState('')
   const [search, setSearch] = useState('')
   const [view, setView] = useState<number>()
   const [result, setResult] = useState('')
   const preview = clips.find(item => item.id === view)
-  const copy = async (clip:Clip) => {
+  const copy = async (clip:Clip, paste=false) => {
     try {
-      await invoke('copy_clip',{content:clip.text, image:clip.kind === 'image'})
+      const ready = await invoke<boolean>('copy_clip',{content:clip.text, kind:clip.kind, paste})
+      if (paste) return onPaste(ready)
       setResult('Disalin')
     } catch { setResult('Gagal menyalin') }
     setTimeout(() => setResult(''), 1500)
   }
   if (preview) return <section className="preview">
     <button title="Kembali" onClick={() => setView(undefined)}><ArrowLeft/></button>
-    <img src={preview.text} alt="Pratinjau"/><button title="Salin" onClick={() => copy(preview)}><Copy/>{result}</button>
+    <img src={preview.text} alt="Pratinjau"/><button title="Salin" onClick={() => copy(preview)}>{result || "Salin"}</button>
+    <button title="Salin dan tempel" onClick={() => copy(preview,true)}><Copy/></button>
   </section>
-  const items = clips.filter(c => !search || (c.kind === 'image' ? 'gambar' : c.text.toLowerCase()).includes(search.toLowerCase()))
+  const items = clips.filter(c => !kind || c.kind === kind).filter(c => !search || (c.kind === 'image' ? 'gambar' : c.text.toLowerCase()).includes(search.toLowerCase()))
   return <section className="clips">
     <header>
       <input type="search" value={search} placeholder="Cari salinan" aria-label="Cari salinan" onChange={e => setSearch(e.target.value)}/>
+      <select value={kind} aria-label="Format" onChange={e => setKind(e.target.value)}>
+        <option value="">Semua</option><option value="text">Teks</option><option value="link">Tautan</option>
+        <option value="image">Gambar</option><option value="file">Berkas</option>
+      </select>
       <small role="status">{result || clips.length+' item di RAM'}</small>
-      <button className="pill" onClick={toggle}>{enabled ? 'Matikan riwayat' : 'Aktifkan riwayat'}</button>
+      <button className="pill" title="Ubah pencatatan Clipboard" onClick={toggle}>{enabled ? 'Matikan riwayat' : 'Aktifkan riwayat'}</button>
       <button title="Hapus semua kecuali sematan" disabled={!clips.length} onClick={() => setClips(old => old.filter(c => c.pinned))}><Trash2/></button>
     </header>
     <div className="clipList">
-      {!items.length && <div className="empty">{!enabled ? 'Riwayat dimatikan' : search ? 'Tidak ada hasil' : 'Salinan baru akan muncul di sini'}</div>}
+      {!items.length && <div className="empty">{!enabled ? 'Riwayat dimatikan' : search || kind ? 'Tidak ada hasil' : 'Salinan baru akan muncul di sini'}</div>}
       {items.map(clip => <article key={clip.id} className="tile"><header>
         <small>{new Date(clip.id).toLocaleTimeString('id-ID',{hour:'2-digit', minute:'2-digit'})}</small>
         <button className={clip.pinned ? 'active' : ''} title={clip.pinned ? 'Lepas sematan' : 'Sematkan'}
@@ -137,8 +144,9 @@ export function Clipboard({clips, setClips, enabled, toggle}: ClipProps) {
         <button title="Hapus" onClick={() => setClips(old => old.filter(c => c.id !== clip.id))}><X/></button>
       </header>
       {clip.kind === 'image' ? <button title="Pratinjau" onClick={() => setView(clip.id)}><img src={clip.text} alt="Gambar"/></button>
-        : <button className="clipText" onClick={() => copy(clip)} title="Salin">{clip.text}</button>}
-      <button className="copy" title="Salin" onClick={() => copy(clip)}><Copy/></button></article>)}
+        : <button className="clipText" onClick={() => copy(clip)} title="Salin">{clip.kind === 'file'
+          ? JSON.parse(clip.text).map((path:string) => path.split(/[\\/]/).pop()).join('\n') : clip.text}</button>}
+      <button className="copy" title="Salin dan tempel" onClick={() => copy(clip,true)}><Copy/></button></article>)}
     </div>
   </section>
 }

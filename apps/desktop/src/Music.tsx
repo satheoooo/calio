@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ChevronLeft, Mic2, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
-import { duration } from '../../../extension/core/model.js'
+import { duration, playerName } from '../../../extension/core/model.js'
 import { lyricIndex, lyricLines, lyricMatch, lyricQuery } from '../../../extension/core/lyrics.js'
 import { Track, usePlayer } from './data'
 
@@ -22,12 +22,21 @@ export function Art({song}: {song:Track | null}) {
 type Player = ReturnType<typeof usePlayer>
 type Verse = {time:number; text:string}
 
-function Lyrics({song, position, control, enabled, enable}: {
-  song:Track; position:number; control:Player['control']; enabled:boolean; enable:()=>void
+function Lyrics({song, drag, control, enabled, enable}: {
+  song:Track; drag?:number; control:Player['control']; enabled:boolean; enable:()=>void
 }) {
   const [lines, setLines] = useState<Verse[]>([])
   const [status, setStatus] = useState('')
+  const [, tick] = useState(0)
+  const position = drag ?? song.position + (song.playing ? (Date.now()-song.updated)/1000 : 0)
   const active = lyricIndex(lines, position)
+  const next = lines[active+1]?.time
+  const browsing = useRef(0)
+  useEffect(() => {
+    if (!song.playing || drag != null || !Number.isFinite(next)) return
+    const timeout = setTimeout(() => tick(t => t+1), Math.max(10,(next-position)*1000))
+    return () => clearTimeout(timeout)
+  }, [song, drag, next, position])
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!enabled) return
@@ -55,13 +64,17 @@ function Lyrics({song, position, control, enabled, enable}: {
     return () => { current = false; clearTimeout(timeout); controller.abort() }
   }, [song.id, enabled])
   useEffect(() => {
-    list.current?.children[active]?.scrollIntoView({block:'center'})
+    const line = list.current?.children[active]
+    if (!line) return
+    const timer = setTimeout(() => line.scrollIntoView({block:'center'}), Math.max(0,browsing.current-Date.now()))
+    return () => clearTimeout(timer)
   }, [active])
   if (!enabled) return <div className="empty"><Mic2/><p>Judul dan nama artis akan dikirim ke LRCLIB untuk mencari lirik.</p>
-    <button className="pill" onClick={enable}>Aktifkan lirik</button></div>
-  return <div ref={list} className="lyrics">
+    <button className="pill" title="Aktifkan LRCLIB" onClick={enable}>Aktifkan lirik</button></div>
+  return <div ref={list} className="lyrics" onWheel={() => { browsing.current = Date.now()+3500 }}>
     {!lines.length && <p>{status}</p>}
     {lines.map((line,i) => <button key={i} disabled={!song.seek || !Number.isFinite(line.time)}
+      title={song.seek && Number.isFinite(line.time) ? 'Putar dari '+duration(line.time) : undefined}
       className={i === active ? 'current' : ''} onClick={() => control('seek', line.time)}>
       {line.text || '•••'}
     </button>)}
@@ -86,7 +99,8 @@ export function Music({song, control, error, now, open, karaoke, toggleLyrics, e
   if (!song && !open) return <div className="empty"><Music2/><h2>Belum ada musik</h2>
     <p>{error || 'Putar lagu di Spotify atau pemutar yang tersedia.'}</p></div>
   const info = <><Art song={song}/><span className="track">
-    <strong>{song?.title || 'Belum ada musik'}</strong>
+    {!open && song?.source && <span className="source">{playerName(song.source)}</span>}
+    <strong title={song?.title}>{song?.title || 'Belum ada musik'}</strong>
     <span>{song?.artist || 'Musik'}</span>
     {!open && song?.album && <span>{song.album}</span>}
   </span></>
@@ -98,11 +112,12 @@ export function Music({song, control, error, now, open, karaoke, toggleLyrics, e
     <button disabled={!song?.next} title="Berikutnya" onClick={() => control('next')}><SkipForward/></button>
   </div>
   return <section className={open ? 'album tile' : karaoke && song ? 'music karaoke' : 'music'}>
-    <div className="player">
-      {open ? <button className="trackInfo" onClick={open}>{info}</button> : <div className="trackInfo">{info}</div>}
+    <div key={String(karaoke)} className="player">
+      {open ? <button className="trackInfo" title="Buka musik" onClick={open}>{info}</button> : <div className="trackInfo">{info}</div>}
       <div className="playback">
         {total > 0 && <div className="seek"><span>{duration(pos)}</span>
-          <input type="range" min={0} max={total} value={pos} disabled={!song?.seek} aria-label="Posisi lagu"
+          <input type="range" title="Posisi lagu" style={{'--position':100*pos/total+'%'} as CSSProperties}
+            min={0} max={total} value={pos} disabled={!song?.seek} aria-label="Posisi lagu"
             onInput={e => setDrag(e.currentTarget.valueAsNumber)}
             onPointerUp={e => {control('seek', e.currentTarget.valueAsNumber); setDrag(undefined)}}
             onKeyUp={e => {if (drag != null) {control('seek', e.currentTarget.valueAsNumber); setDrag(undefined)}}}
@@ -111,12 +126,12 @@ export function Music({song, control, error, now, open, karaoke, toggleLyrics, e
         </div>}
         {controls}
         {!open && <div className="karaokeActions">
-          <button className="pill" onClick={toggleLyrics}>{karaoke ? <ChevronLeft/> : <Mic2/>}{karaoke ? 'Kembali' : 'Karaoke'}</button>
+          <button className="pill" title={karaoke ? 'Kembali' : 'Karaoke'} onClick={toggleLyrics}>{karaoke ? <ChevronLeft/> : <Mic2/>}{karaoke ? 'Kembali' : 'Karaoke'}</button>
           <Bars playing={song?.playing}/>
         </div>}
         {!open && error && <small>{error}</small>}
       </div>
     </div>
-    {karaoke && song && !open && <Lyrics song={song} position={pos} control={control} enabled={enabled} enable={enable}/>}
+    {karaoke && song && !open && <Lyrics song={song} drag={drag} control={control} enabled={enabled} enable={enable}/>}
   </section>
 }

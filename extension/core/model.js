@@ -4,7 +4,24 @@ export const tabs = {
     focus: ['Fokus', 'Focus'], clipboard: ['Clipboard', 'Clipboard'],
     notifications: ['Notifikasi', 'Notifications'], settings: ['Pengaturan', 'Settings'],
 };
-export const accents = {Mint: '#A7F3D0', Lavender: '#C4B5FD', Sky: '#93C5FD', Peach: '#FDBA9A', Sun: '#FDE68A'};
+export const blue = {
+    primary:'#60A5FA', hover:'#93C5FD', active:'#2563EB', surface:'#252B36', background:'#161922',
+};
+export const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+// Keep persisted preference keys readable across upgrades.
+export const accents = {Mint:blue.primary, Lavender:'#82AFFF', Sky:blue.hover, Peach:'#78C2FF', Sun:'#B5D7FF'};
+export const accentNames = {Mint:'Calio', Lavender:'Azure', Sky:'Sky', Peach:'Glacier', Sun:'Ice'};
+
+export function playerName(source) {
+    const name = (source || '').replace(/^org\.mpris\.MediaPlayer2\./i,'').replace(/\.instance[-_.\d\w]*$/i,'');
+    for (const [pattern,display] of [
+        [/brave/i,'Brave'],[/spotify/i,'Spotify'],[/firefox/i,'Firefox'],[/chromium/i,'Chromium'],
+        [/chrome/i,'Chrome'],[/msedge|microsoftedge/i,'Microsoft Edge'],[/vlc/i,'VLC'],
+        [/applemusic|^music$/i,'Apple Music'],[/rhythmbox/i,'Rhythmbox'],[/mpv/i,'mpv'],
+    ]) if (pattern.test(name)) return display;
+    const short = name.replace(/\.exe$/i,'').split(/[.!/\\]/).pop().replace(/[_-]+/g,' ');
+    return short.charAt(0).toUpperCase()+short.slice(1,31);
+}
 export const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 export const percent = n => Number.isFinite(n) ? Math.round(n) + '%' : '—';
 export const pad = n => String(n).padStart(2, '0');

@@ -3,6 +3,7 @@ import GLib from 'gi://GLib';
 import {Scope} from '../../extension/core/scope.js';
 import {lyricLines, lyricIndex, lyricQuery, lyricMatch} from '../../extension/core/lyrics.js';
 import {clipType,remember,textClip} from '../../extension/core/clips.js';
+import * as model from '../../extension/core/model.js';
 import {Alerts, Timer, batteryState, capacity, coverColor, cpuSample, cpuUsage, expression, high, mediaInfo, memory,
     monthGrid, ordered, speed, temperature, traffic, duration} from '../../extension/core/model.js';
 let count = 0;
@@ -11,6 +12,12 @@ function test(name, condition) {
     print('✓ '+name);
     count++;
 }
+test('Nama aplikasi MPRIS dan Windows', model.playerName?.('org.mpris.MediaPlayer2.brave.instance158712') === 'Brave' &&
+    model.playerName('org.mpris.MediaPlayer2.firefox.instance29') === 'Firefox' &&
+    model.playerName('SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify') === 'Spotify' &&
+    model.playerName('org.mpris.MediaPlayer2.vlc') === 'VLC' && model.playerName('') === '');
+test('Aksen biru baku dan tema gelap', model.blue?.primary === '#60A5FA' && model.blue.hover === '#93C5FD' &&
+    model.blue.active === '#2563EB' && model.blue.surface === '#252B36' && model.blue.background === '#161922');
 const a = cpuSample('cpu  10 0 10 50 10 0 0 0 0 0');
 const b = cpuSample('cpu  15 0 15 75 15 0 0 0 8 0');
 test('CPU delta tanpa menghitung guest dua kali',cpuUsage(a,b) === 25);
@@ -61,6 +68,10 @@ test('Clipboard menghindari penanda rahasia',!clipType(['text/plain','x-kde-pass
 test('Tipe tautan dan nama berkas',textClip('text/plain','https://example.org').kind === 'link' &&
     textClip('text/uri-list','file:///tmp/a%20b.png\r\n').text === 'a b.png' &&
     !textClip('x-special/gnome-copied-files','cut\nfile:///tmp/x') && !textClip('text/plain','\0'));
+const urls = [];
+for (const mime of ['text/plain','text/uri-list'])
+    remember(urls,{kind:'link',mime,text:'https://example.org',size:19});
+test('Riwayat membedakan format dengan teks sama', urls.length === 2);
 const clips = [];
 remember(clips,{kind:'text',text:'pin',size:3});
 clips[0].pinned = true;

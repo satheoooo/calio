@@ -2,7 +2,7 @@ import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 import Gio from 'gi://Gio';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
-import {tabs, ordered} from './core/model.js';
+import {tabs, ordered, accentNames} from './core/model.js';
 import {language} from './core/language.js';
 
 export default class CalioPreferences extends ExtensionPreferences {
@@ -14,7 +14,7 @@ export default class CalioPreferences extends ExtensionPreferences {
             window.add(result);
             return result;
         };
-        const names = {id:'Bahasa Indonesia',en:'English',system:t('Sistem','System'),last:t('Tab terakhir','Last tab')};
+        const names = {...accentNames,id:'Bahasa Indonesia',en:'English',system:t('Sistem','System'),last:t('Tab terakhir','Last tab')};
         const options = (parent,title,keys) => {
             const group = new Adw.PreferencesGroup({title});
             parent.add(group);

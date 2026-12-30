@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { AlarmClock, Bell, ChevronDown, Pin, Power, Trash2 } from 'lucide-react'
-import { accents, tabs, Timer, duration } from '../../../extension/core/model.js'
+import { blue, rgb, accents, accentNames, tabs, Timer, duration } from '../../../extension/core/model.js'
 import { preference, useHistory, useMetrics, usePlayer, useTint } from './data'
 import { Art, Bars, Music } from './Music'
 import { Calendar, Focus, Monitor, Stats, Clipboard } from './Widgets'
@@ -74,6 +74,7 @@ function App() {
     focusPanel.current = focus
     hovering.current = !focus
     relocate.current = move
+    setNow(Date.now())
     setOpen(true)
     setRequest(n => n+1)
   }, [])
@@ -100,6 +101,7 @@ function App() {
     }
   }, [close, show, pin])
   useEffect(() => {
+    if (!open && !timer.deadline) return
     const interval = window.setInterval(() => {
       const stamp = Date.now()
       if (timer.deadline && timer.remaining(stamp) === 0) {
@@ -111,16 +113,21 @@ function App() {
       setNow(stamp)
     }, 1000)
     return () => clearInterval(interval)
-  }, [timer])
+  }, [timer, open, !!timer.deadline])
   useEffect(() => {
     if (!summary) return
     const id = setTimeout(() => setSummary(''), 6500)
     return () => clearTimeout(id)
   }, [summary])
 
-  const style = {'--accent':accents[accent], '--tone':color || '37,80,105'} as CSSProperties
+  const style = {
+    '--accent':accents[accent] || blue.primary, '--hover':blue.hover, '--active':blue.active,
+    '--background':rgb(blue.background).join(','), '--surface':rgb(blue.surface).join(','),
+    '--tone':color || rgb(blue.surface).join(','),
+  } as CSSProperties
   if (!open) return <button className="notch" style={style} onClick={() => show(true)}
     title="Buka Calio" aria-label="Buka Calio" onMouseEnter={() => {
+      invoke('remember_target').catch(console.warn)
       if (hover) delay.current = window.setTimeout(() => show(false), 220)
     }} onMouseLeave={() => clearTimeout(delay.current)}>
     <span>{song && !summary && <Art song={song}/>}<strong>{summary || song?.title}</strong></span>
@@ -147,16 +154,16 @@ function App() {
       <button title={pin ? 'Lepas sematan' : 'Sematkan'} aria-pressed={pin} onClick={() => setPin(!pin)}><Pin/></button>
       <button title="Tutup panel" onClick={close}><ChevronDown/></button>
     </header>
-    <div className="body">
+    <div className="body" key={tab}>
       {tab === 'home' && <section className="home">
         <div className="greeting"><Mascot playing={song?.playing}/><h2>Selamat {greeting}.</h2>
           <p>{today.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</p>
-          <button className="pill" onClick={() => select('focus')}><AlarmClock/>Fokus {mini}</button>
+          <button className="pill" title="Buka fokus" onClick={() => select('focus')}><AlarmClock/>Fokus {mini}</button>
         </div>
         <div className="dashboard">
           <Stats stats={stats} select={select}/>
           <Music {...music} open={() => select('music')}/>
-          <button className="inbox tile" onClick={() => select('notifications')}><strong><Bell/>Notifikasi</strong>{notes}</button>
+          <button className="inbox tile" title="Buka notifikasi" onClick={() => select('notifications')}><strong><Bell/>Notifikasi</strong>{notes}</button>
           <Calendar today={today} open={() => select('calendar')}/>
         </div>
       </section>}
@@ -164,7 +171,14 @@ function App() {
       {['system', 'network', 'battery'].includes(tab) && <Monitor tab={tab} stats={stats} history={history}/>}
       {tab === 'calendar' && <Calendar today={today}/>}
       {tab === 'focus' && <Focus timer={timer} left={left} refresh={() => setNow(Date.now())}/>}
-      {tab === 'clipboard' && <Clipboard {...clipboard} enabled={record} toggle={() => setRecord(!record)}/>}
+      {tab === 'clipboard' && <Clipboard {...clipboard} onPaste={async ready => {
+        close()
+        const shortcut = navigator.platform.startsWith('Mac') ? '⌘V' : 'Ctrl+V'
+        setSummary('Disalin · '+shortcut)
+        if (!ready) return
+        await new Promise(resolve => setTimeout(resolve, 140))
+        if (await invoke('finish_paste').catch(() => false)) setSummary('Disalin · cek tujuan')
+      }} enabled={record} toggle={() => setRecord(!record)}/>}
       {tab === 'notifications' && <section className="notices">
         <header><h2><Bell/>Notifikasi Calio</h2><button title="Hapus semua" onClick={() => setAlerts([])}><Trash2/></button></header>{notes}
       </section>}
@@ -173,13 +187,13 @@ function App() {
           <label>Bahan<select value={material} onChange={e => setMaterial(e.target.value)}>
             {materials.map(m => <option key={m}>{m}</option>)}</select></label>
           <label>Aksen<select value={accent} onChange={e => setAccent(e.target.value as keyof typeof accents)}>
-            {Object.keys(accents).map(m => <option key={m}>{m}</option>)}</select></label>
+            {Object.entries(accentNames).map(([m,name]) => <option key={m} value={m}>{name}</option>)}</select></label>
           <label>Buka saat disorot<input type="checkbox" checked={hover} onChange={() => setHover(!hover)}/></label>
         </div>
         <div><h2>Calio · 0.2.0</h2>
           <label>Riwayat Clipboard di RAM<input type="checkbox" checked={record} onChange={() => setRecord(!record)}/></label>
           <label>Lirik daring melalui LRCLIB<input type="checkbox" checked={lyrics} onChange={() => setLyrics(!lyrics)}/></label>
-          <button className="pill" onClick={() => invoke('quit')}><Power/>Keluar dari Calio</button>
+          <button className="pill" title="Keluar dari Calio" onClick={() => invoke('quit')}><Power/>Keluar dari Calio</button>
         </div>
       </section>}
     </div>

@@ -9,7 +9,7 @@ const PREFIX: &str = "data:image/png;base64,";
 
 // None means the session cannot access the interactive desktop.
 #[cfg(windows)]
-fn sequence() -> Option<(i64, bool)> {
+pub(super) fn sequence() -> Option<(i64, bool)> {
     use windows::{
         core::w,
         Win32::System::{DataExchange::*, StationsAndDesktops::*},
@@ -33,7 +33,7 @@ fn sequence() -> Option<(i64, bool)> {
 }
 
 #[cfg(target_os = "macos")]
-fn sequence() -> Option<(i64, bool)> {
+pub(super) fn sequence() -> Option<(i64, bool)> {
     use core_foundation::{
         base::{CFType, TCFType},
         boolean::CFBoolean,
@@ -81,7 +81,13 @@ pub fn read_clip(previous: Option<i64>) -> Value {
     let Ok(mut board) = Clipboard::new() else {
         return json!({"sequence":previous});
     };
-    if let Ok(text) = board.get_text() {
+    if let Ok(paths) = board.get().file_list() {
+        if let Ok(encoded) = serde_json::to_string(&paths) {
+            if !paths.is_empty() && encoded.len() <= TEXT_LIMIT {
+                result["files"] = Value::String(encoded);
+            }
+        }
+    } else if let Ok(text) = board.get_text() {
         if text.len() <= TEXT_LIMIT {
             result["text"] = Value::String(text);
         }
@@ -117,13 +123,29 @@ fn encode_image(image: ImageData<'_>) -> Option<String> {
 }
 
 #[tauri::command]
-pub fn copy_clip(content: String, image: bool) -> Result<(), String> {
+pub fn copy_clip(content: String, kind: String, paste: bool) -> Result<bool, String> {
+    write_clip(content, &kind)?;
+    Ok(paste && crate::paste::prepare())
+}
+
+fn write_clip(content: String, kind: &str) -> Result<(), String> {
     let fail = "Gagal menyalin";
     let mut board = Clipboard::new().map_err(|_| fail)?;
-    if !image && content.len() <= TEXT_LIMIT {
+    if kind == "file" && content.len() <= TEXT_LIMIT {
+        let paths: Vec<String> = serde_json::from_str(&content).map_err(|_| fail)?;
+        if paths.is_empty()
+            || paths
+                .iter()
+                .any(|s| s.contains('\0') || !std::path::Path::new(s).is_absolute())
+        {
+            return Err(fail.into());
+        }
+        return board.set().file_list(&paths).map_err(|_| fail.into());
+    }
+    if matches!(kind, "link" | "text") && content.len() <= TEXT_LIMIT {
         return board.set_text(content).map_err(|_| fail.into());
     }
-    if !image || content.len() > IMAGE_LIMIT * 2 {
+    if kind != "image" || content.len() > IMAGE_LIMIT * 2 {
         return Err(fail.into());
     }
     let data = STANDARD

@@ -35,7 +35,7 @@ export function textClip(mime,text) {
 }
 
 export function remember(items,item) {
-    const same = items.find(old => old.kind === item.kind && (item.bytes ?
+    const same = items.find(old => old.kind === item.kind && old.mime === item.mime && (item.bytes ?
         old.bytes?.equal(item.bytes) : old.text === item.text));
     if (same) items.splice(items.indexOf(same),1);
     item.pinned = same?.pinned ?? false;
