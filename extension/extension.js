@@ -30,24 +30,7 @@ export default class Calio extends Extension {
             this.monitor = new Monitor(this);
             this.media = new Media(this);
             this.build();
-            this.scope.on(this.settings, 'changed', (_s, key) => {
-                if (key === 'last') return;
-                if (key === 'clipboard-history' && !this.bool(key)) {
-                    this.clipboard?.destroy();
-                    this.clipboard = null;
-                    if (this.island?.tab === 'clipboard') this.island.select('clipboard');
-                    return;
-                }
-                if (key === 'cache-generation') { this.media.clearArt(); this.update('art'); return; }
-                if (key === 'lyrics-online') {
-                    this.media.lyrics.clear();
-                    this.update('media');
-                    return;
-                }
-                if (key === this.timer.mode && this.timer.deadline === null && this.timer.left === this.timer.total)
-                    this.timer.reset();
-                this.scope.after('rebuild', 80, () => this.build());
-            });
+            this.scope.on(this.settings, 'changed', (_settings, key) => this.onSettingChanged(key));
             this.scope.on(this.animations, 'notify::enable-animations', () => this.build());
             this.scope.on(Main.layoutManager, 'monitors-changed', () => this.scope.after('display', 200, () => this.build()));
             this.scope.on(Main.sessionMode, 'updated', () => {
@@ -58,7 +41,39 @@ export default class Calio extends Extension {
             });
             this.watchAlerts();
             console.log('Calio enabled');
-        } catch (e) { this.disable(); throw e; }
+        } catch (error) {
+            this.disable();
+            throw error;
+        }
+    }
+
+    onSettingChanged(key) {
+        if (key === 'last') return;
+        if (key === 'clipboard-history' && !this.bool(key)) {
+            this.stopClipboard();
+            if (this.island?.tab === 'clipboard') this.island.select('clipboard');
+            return;
+        }
+        if (key === 'cache-generation') {
+            this.media.clearArt();
+            this.update('art');
+            return;
+        }
+        if (key === 'lyrics-online') {
+            this.media.lyrics.clear();
+            this.update('media');
+            return;
+        }
+
+        const {timer} = this;
+        if (key === timer.mode && timer.deadline === null && timer.left === timer.total)
+            timer.reset();
+        this.scope.after('rebuild', 80, () => this.build());
+    }
+
+    stopClipboard() {
+        this.clipboard?.destroy();
+        this.clipboard = null;
     }
 
     build() {
@@ -70,12 +85,10 @@ export default class Calio extends Extension {
         this.island = new Island(this);
         if (this.bool('clipboard-history') && this.island.tabs.includes('clipboard'))
             this.clipboard ??= new Clipboard(this);
-        else {
-            this.clipboard?.destroy();
-            this.clipboard = null;
-        }
+        else
+            this.stopClipboard();
         this.island.mount();
-        if (open) this.island.open(pinned, previous.tab,true);
+        if (open) this.island.open(pinned, previous.tab, true);
         else this.monitor.schedule();
         this.tick();
     }
@@ -140,37 +153,59 @@ export default class Calio extends Extension {
 
     update(key) {
         if (!this.island || this.scope.dead) return;
-        const m = this.monitor, f = this.flags, {t} = this.lang;
-        const notice = (...args) => this.island.notice(...args);
+        const {monitor, flags} = this;
         if (key === 'system' || key === 'heat') {
-            for (const [flag, value, limit, name] of [['cpu',m.cpu,'cpu-limit','CPU'],['ram',m.ram?.pct,'ram-limit','RAM'],
-                ['hot',m.temp,'heat-limit',t('Suhu','Temperature')]]) {
-                const next = high(value,this.int(limit),f[flag]);
-                if (next && !f[flag]) notice('system',name+'  '+Math.round(value)+(flag === 'hot' ? ' °C' : '%'),2,flag);
-                f[flag] = next;
-            }
-        } else if (key === 'battery' && m.battery) {
-            const b = m.battery;
-            if (f.plugged !== undefined && f.plugged !== b.plugged)
-                notice('battery',b.plugged ? t('Pengisi daya tersambung','Charger connected') :
-                    t('Pengisi daya dilepas','Charger unplugged'),1);
-            const low = !b.plugged && b.pct <= this.int('battery-limit') + (f.low ? 3 : 0);
-            if (low && !f.low) notice('battery',t('Baterai lemah  ','Low battery  ') + percent(b.pct),3,'low');
-            f.low = low;
-            f.plugged = b.plugged;
+            this.checkSystemLimits();
         } else if (key === 'battery') {
-            f.low = false;
-            f.plugged = undefined;
+            this.checkBattery(monitor.battery);
         } else if (key === 'network') {
-            const id = m.net?.name ?? '';
-            if (f.net !== undefined && f.net !== id) notice('network',id || t('Tidak ada koneksi.','No connection.'),1);
-            f.net = id;
+            const name = monitor.net?.name ?? '';
+            if (flags.net !== undefined && flags.net !== name)
+                this.island.notice('network', name || this.lang.t('Tidak ada koneksi.', 'No connection.'), 1);
+            flags.net = name;
         } else if (key === 'media') {
             const title = this.media.info?.title;
-            if (f.title && title && f.title !== title) notice('music',title,1);
-            f.title = title;
+            if (flags.title && title && flags.title !== title)
+                this.island.notice('music', title, 1);
+            flags.title = title;
         }
         this.island.update(key);
+    }
+
+    checkSystemLimits() {
+        const {monitor, flags} = this;
+        const readings = [
+            ['cpu', monitor.cpu, 'cpu-limit', 'CPU', '%'],
+            ['ram', monitor.ram?.pct, 'ram-limit', 'RAM', '%'],
+            ['hot', monitor.temp, 'heat-limit', this.lang.t('Suhu', 'Temperature'), ' °C'],
+        ];
+        for (const [flag, value, limit, name, unit] of readings) {
+            const active = high(value, this.int(limit), flags[flag]);
+            if (active && !flags[flag])
+                this.island.notice('system', name + '  ' + Math.round(value) + unit, 2, flag);
+            flags[flag] = active;
+        }
+    }
+
+    checkBattery(battery) {
+        const {flags, lang: {t}} = this;
+        if (!battery) {
+            flags.low = false;
+            flags.plugged = undefined;
+            return;
+        }
+        if (flags.plugged !== undefined && flags.plugged !== battery.plugged) {
+            const message = battery.plugged
+                ? t('Pengisi daya tersambung', 'Charger connected')
+                : t('Pengisi daya dilepas', 'Charger unplugged');
+            this.island.notice('battery', message, 1);
+        }
+        const limit = this.int('battery-limit') + (flags.low ? 3 : 0);
+        const low = !battery.plugged && battery.pct <= limit;
+        if (low && !flags.low)
+            this.island.notice('battery', t('Baterai lemah  ', 'Low battery  ') + percent(battery.pct), 3, 'low');
+        flags.low = low;
+        flags.plugged = battery.plugged;
     }
 
     disable() {
@@ -179,10 +214,10 @@ export default class Calio extends Extension {
         this.brightness?.destroy();
         this.monitor?.destroy();
         this.media?.destroy();
-        this.clipboard?.destroy();
+        this.stopClipboard();
         this.island?.destroy();
         this.scope = this.volume = this.brightness = this.timer = this.settings = this.animations =
-            this.monitor = this.media = this.clipboard = this.island = this.flags = null;
+            this.monitor = this.media = this.island = this.flags = null;
         this.celebrate = false;
     }
 }

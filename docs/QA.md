@@ -1,5 +1,10 @@
 # Catatan uji Calio
 
+## 30 Desember 2026 · Refactor panel dan Clipboard
+
+- **GNOME Shell 50.1** — 39 uji unit, pemeriksaan statis, pembuatan ZIP dan `make smoke` lulus. Tiga uji tambahan mencakup kembalinya timer dari jeda panjang, format durasi dan deduplikasi gambar. Sesi `make dev` juga mencapai `Calio enabled`.
+- **Desktop** — Build TypeScript dan Vite lulus. Dengan simulasi Tauri di Brave lokal, kedua build menghasilkan urutan ukuran jendela yang sama. Pengujian mencakup sepuluh tab, buka lewat tray, hover, Esc, Karaoke, pencarian, sematan dan tempel ke tujuan simulasi. Pemasang Windows dan macOS belum diuji ulang.
+
 ## 30 Desember 2026 · GNOME 0.1.1 dan Desktop 0.2.0
 
 - **GNOME Shell 50.1 di Wayland** · 36 uji unit dan pemeriksaan paket lulus. Sesi virtual 1280 × 800 menguji sepuluh tab, perpindahan bahan, blur saat latar bergerak, input, siklus buka-tutup dan pemulihan panel.

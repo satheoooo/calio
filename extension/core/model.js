@@ -27,6 +27,14 @@ export const percent = n => Number.isFinite(n) ? Math.round(n) + '%' : '—';
 export const pad = n => String(n).padStart(2, '0');
 export const duration = seconds => Number.isFinite(seconds)
     ? pad(Math.floor(seconds / 60)) + ':' + pad(Math.floor(seconds % 60)) : '—';
+export function elapsed(seconds, t) {
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor(seconds / 3600 % 24);
+    const minutes = Math.floor(seconds / 60 % 60);
+    const prefix = days ? days + t(' hari ', 'd ') : '';
+    return prefix + hours + t(' j ', 'h ') + minutes + t(' mnt', 'm');
+}
+
 export function bytes(n) {
     if (!Number.isFinite(n) || n < 0) return '—';
     const i = clamp(Math.floor(Math.log2(n || 1) / 10), 0, 4);
@@ -153,7 +161,12 @@ export class Timer {
         }
     }
     next() {
-        this.mode = this.mode === 'focus' ? (++this.rounds % 4 ? 'short' : 'long') : 'focus';
+        if (this.mode === 'focus') {
+            this.rounds++;
+            this.mode = this.rounds % 4 === 0 ? 'long' : 'short';
+        } else {
+            this.mode = 'focus';
+        }
         this.reset();
     }
 }

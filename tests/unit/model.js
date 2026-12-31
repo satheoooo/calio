@@ -50,6 +50,12 @@ timer.next();
 test('Jeda singkat',timer.mode === 'short' && duration(timer.left/1000) === '05:00');
 for (let i=0;i<6;i++) timer.next();
 test('Jeda panjang setelah empat sesi',timer.mode === 'long');
+timer.next();
+test('Kembali dari jeda panjang tanpa menambah sesi', timer.mode === 'focus' &&
+    timer.rounds === 4 && timer.deadline === null && timer.left === 1500000);
+test('Durasi sistem melintasi tengah malam dalam dua bahasa',
+    model.elapsed(90060, id => id) === '1 hari 1 j 1 mnt' &&
+    model.elapsed(3660, (_, en) => en) === '1h 1m');
 test('Kabisat dan abad',monthGrid(2024,1,1).includes(29) && !monthGrid(2100,1,1).includes(29));
 test('Pergantian tahun dan awal pekan',monthGrid(2022,12,0)[0] === 1 && monthGrid(2023,0,1)[6] === 1);
 test('Prioritas wajah',expression({hot:true,focus:true}) === 'hot' && expression({playing:true}) === 'listening' &&
@@ -72,6 +78,11 @@ const urls = [];
 for (const mime of ['text/plain','text/uri-list'])
     remember(urls,{kind:'link',mime,text:'https://example.org',size:19});
 test('Riwayat membedakan format dengan teks sama', urls.length === 2);
+const images = [];
+for (const value of [1, 2, 1])
+    remember(images, {kind: 'image', mime: 'image/png', bytes: new GLib.Bytes([value]), size: 1});
+test('Gambar dideduplikasi berdasarkan isi dan salinan terakhir di depan',
+    images.length === 2 && images[0].bytes.equal(new GLib.Bytes([1])));
 const clips = [];
 remember(clips,{kind:'text',text:'pin',size:3});
 clips[0].pinned = true;

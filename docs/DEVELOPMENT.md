@@ -2,7 +2,9 @@
 
 Buka folder hasil clone di editor pilihan Anda dan jalankan perintah dari terminal pada folder yang berisi `Makefile`. Ikuti [panduan pengujian](TESTING.md) untuk kebutuhan alat dan cara mengunduh sumber. Jalankan `make help`, `make doctor`, `make test`, `make check` dan `make smoke`. Untuk melihat perubahan secara langsung, tutup jendela uji dan ulangi `make dev`. Modul ES dicache selama proses Shell hidup.
 
-## Alur kode
+Untuk pemeriksaan rutin, rilis dan pemulihan versi, lihat [Perawatan Calio](MAINTENANCE.md).
+
+## Alur kode GNOME
 
 |Lokasi|Tanggung jawab|
 |---|---|
@@ -17,13 +19,22 @@ Buka folder hasil clone di editor pilihan Anda dan jalankan perintah dari termin
 |widgets/lyrics.js|Tampilan Karaoke, penyorotan baris, gulir otomatis dan navigasi lirik bertanda waktu. Daftar memuat hingga 180 baris sekaligus dan bergeser mengikuti posisi lagu.|
 |components/island.js|Notch tengah, penempatan menu tanggal, navigasi, fokus, sematan, area gulir dan peringatan|
 |components/ui.js, glass.js, drawing.js|Kontrol St, efek Shell, maskot dan grafik Cairo|
-|widgets/status.js, tools.js, music.js, clipboard.js|Sepuluh fungsi untuk membuat tab dan memperbarui aktor|
+|widgets/home.js|Beranda, pemutar mini, notifikasi terbaru, kalender ringkas dan pintasan|
+|widgets/status.js|Sistem, jaringan dan baterai|
+|widgets/tools.js|Kalender dan pembacaan agenda GNOME, fokus, notifikasi dan pengaturan|
+|widgets/music.js, clipboard.js|Pemutar musik dan riwayat salinan|
 |prefs.js, schemas/|Jendela GTK4 dan Adwaita, batas setelan dan default|
 |scripts/, tests/|Perintah Bash, validasi Python, perhitungan GJS dan penggerak Shell privat|
 
 Bus sesi mengirim perubahan pemutar. Bus sistem menyediakan kondisi daya dan koneksi. Monitor membatalkan pekerjaan lama ketika tab berganti. Pemilik halaman dilepas sebelum isinya dihancurkan. Panggil `scope.on` untuk sumber yang hidup lebih lama dari tampilan. Gunakan `scope.after` untuk penjadwalan satu kali, periksa `scope.dead` setelah operasi asinkron. Jangan gunakan perintah shell atau I/O sinkron dari ekstensi.
 
-## Mengubah fitur
+## Alur kode desktop
+
+Di `apps/desktop/src/`, `main.tsx` merangkai tab dan menjalankan timer. `usePanel.ts` mengatur ukuran jendela, fokus, hover, sematan dan perintah dari tray. `data.ts` membaca preferensi dan data dari Tauri. Pertahankan `useHistory` di tingkat aplikasi agar riwayat tetap diperbarui ketika tab Clipboard tertutup.
+
+`Clipboard.tsx` menangani pencarian, pratinjau dan tindakan pada salinan. `Music.tsx` menangani pemutar dan lirik. Widget lain ada di `Widgets.tsx`. Perintah native terdaftar di `apps/desktop/src-tauri/src/main.rs`. Untuk perubahan kontrak data, cocokkan parameter dan respons Rust dengan pemanggil TypeScript.
+
+## Mengubah fitur GNOME
 
 1. Untuk widget baru, tambahkan ID dan terjemahan ke tabs di model, daftar tabs serta pilihan start dan last di XML, SVG di assets/icons dan registrasi di views. Perbarui validator, teks bantuan dan pengujian urutan.
 2. Fungsi widget menerima app, body dan scope. Buat aktor satu kali. Kembalikan fungsi untuk mengubah properti saat layanan menerbitkan update. Batasi timer pada masa hidup halaman.

@@ -34,13 +34,20 @@ export function textClip(mime,text) {
     return {kind:/^https?:\/\/\S+$/i.test(text.trim()) ? 'link' : 'text',text};
 }
 
-export function remember(items,item) {
-    const same = items.find(old => old.kind === item.kind && old.mime === item.mime && (item.bytes ?
-        old.bytes?.equal(item.bytes) : old.text === item.text));
-    if (same) items.splice(items.indexOf(same),1);
-    item.pinned = same?.pinned ?? false;
+const maxItems = 24;
+const maxBytes = 8 * 1024 * 1024;
+
+export function remember(items, item) {
+    const duplicate = items.findIndex(old => {
+        if (old.kind !== item.kind || old.mime !== item.mime) return false;
+        return item.bytes ? old.bytes?.equal(item.bytes) : old.text === item.text;
+    });
+    item.pinned = items[duplicate]?.pinned ?? false;
+    if (duplicate !== -1) items.splice(duplicate, 1);
     items.unshift(item);
-    items.sort((a,b) => Number(b.pinned)-Number(a.pinned));
-    let size = items.reduce((total,entry) => total+entry.size,0);
-    while (items.length > 24 || size > 8*1024*1024) size -= items.pop().size;
+    items.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+
+    let size = items.reduce((total, entry) => total + entry.size, 0);
+    while (items.length > maxItems || size > maxBytes)
+        size -= items.pop().size;
 }

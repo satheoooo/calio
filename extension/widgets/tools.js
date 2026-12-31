@@ -6,7 +6,14 @@ import {blue, monthGrid, duration} from '../core/model.js';
 import {Scope} from '../core/scope.js';
 import {action, box, button, centered, columns, icon, label, move, stack, center, symbol} from '../components/ui.js';
 import {mascot, picture} from '../components/drawing.js';
-import {events} from './status.js';
+
+function events(menu, from, to) {
+    const source = menu._eventSource;
+    if (!source?.hasCalendars || source.isLoading || !source.getEvents) return null;
+    if (!source._curRequestBegin || !source._curRequestEnd ||
+        source._curRequestBegin > from || source._curRequestEnd < to) return null;
+    return source.getEvents(from,to);
+}
 
 export function calendar(app,body,scope) {
     const {t,locale} = app.lang;
@@ -42,7 +49,7 @@ export function calendar(app,body,scope) {
         const begin = new Date(y,m,date.getDate()), end = new Date(y,m,date.getDate()+1);
         const isToday = begin.toDateString() === today;
         selected.text = begin.toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long'});
-        const list = events(app,isToday ? new Date() : begin,end);
+        const list = events(menu, isToday ? new Date() : begin,end);
         calm.visible = !!list && !list.length && app.bool('mascot');
         note.text = !list ? t('Agenda tidak tersedia.','Agenda unavailable.') :
             list.length ? list.slice(0,3).map(e => (e.date <= begin && e.end >= end ? t('Seharian','All day') :
@@ -64,7 +71,7 @@ export function calendar(app,body,scope) {
             if (!day) { cell(new St.Widget({style_class:'calio-day'})); return; }
             const d = new Date(y,m,day);
             const b = button(d.toLocaleDateString(locale),() => { date = d; show(); },label(String(day)),'calio-day');
-            const dots = events(app,d,new Date(y,m,day+1))?.length;
+            const dots = events(menu, d,new Date(y,m,day+1))?.length;
             b.style = (d.toDateString() === today ? 'background-color:'+blue.active+';color:white;' :
                 day === date.getDate() ? 'background-color:rgba(255,255,255,0.18);' : '') +
                 (dots ? 'border-bottom:3px solid '+app.accent+';' : '');

@@ -6,7 +6,7 @@
 
 <p><strong>Your Little Desktop Companion.</strong></p>
 
-<p>Teman kecil di atas layar untuk mengontrol musik, memantau laptop<br>dan menjaga fokus di Windows, macOS dan Linux.</p>
+<p>Kontrol musik, cek kondisi laptop dan mulai sesi fokus<br>dari satu panel di bagian atas layar.</p>
 
 <p>
   <img src="https://img.shields.io/badge/GNOME-50-93C5FD?style=flat-square" alt="GNOME Shell 50">
@@ -20,12 +20,17 @@
   <a href="#instalasi"><strong>Unduh dan instal</strong></a> ·
   <a href="#kompatibilitas">Spesifikasi</a> ·
   <a href="#fitur">Fitur</a> ·
+  <a href="#galeri">Galeri</a> ·
   <a href="#pengembangan">Pengembangan</a> ·
   <a href="#dokumentasi">Dokumentasi</a> ·
   <a href="https://github.com/satheoooo/calio/issues">Laporkan masalah</a>
 </p>
 
-<img src="docs/screens/desktop.png" width="900" alt="Pratinjau Calio Desktop dengan data contoh untuk pemutar, pemantau sistem dan kalender">
+<a href="docs/screens/overview.png">
+  <img src="docs/screens/overview.png" width="960" alt="Beranda Calio di atas wallpaper biru bergambar maskot ber-headphone di meja komputer">
+</a>
+
+<em>Calio di GNOME Shell 50.1 dengan wallpaper Calio Cozy Desktop.</em>
 
 </div>
 
@@ -88,6 +93,10 @@ Prarilis ini menggunakan tanda tangan ad hoc dan belum dinotarisasi Apple. Berga
 
 ### Menggunakan Calio Desktop
 
+<img src="docs/screens/desktop.png" width="960" alt="Beranda Calio Desktop dengan pemutar mini, ringkasan sistem, notifikasi dan kalender">
+
+*Pratinjau antarmuka Windows dan macOS dari build lokal di peramban. Data pemutar dan perangkat menggunakan simulasi Tauri.*
+
 Tekan **Esc** untuk meringkas panel yang aktif. Klik ikon pin untuk membiarkannya terbuka. Pilih **Pengaturan → Keluar dari Calio** untuk menghentikan aplikasi.
 
 - **Musik** mengikuti sesi media Windows atau aplikasi Spotify dan Music di Mac. Saat **Karaoke** diaktifkan, lirik tampil di samping pemutar. Pencarian daring mati secara bawaan. Setelah Anda mengizinkannya, Calio mengirim judul dan, jika tersedia, artis ke [LRCLIB](https://lrclib.net). Sampul Spotify dapat dimuat langsung dari CDN pemutar.
@@ -133,7 +142,7 @@ gnome-extensions install --force ./calio-0.1.1-linux.shell-extension.zip
 
 <img src="docs/screens/home.png" width="900" alt="Beranda Calio di GNOME dengan ringkasan sistem dan pemutar mini">
 
-Calio adalah ekstensi GNOME Shell yang tinggal di tengah bilah atas. Saat ringkas, notch hitam menampilkan maskot vektor putih, sampul dan judul lagu di kiri, serta indikator musik memanjang di kanan. Arahkan penunjuk ke maskot untuk membuka sepuluh tab. Panel terbuka selebar 840 px secara bawaan dan menyesuaikan diri dengan ruang layar.
+Arahkan penunjuk ke maskot di tengah bilah atas untuk membuka Beranda. Klik judul lagu untuk membuka pemutar, pilih **Fokus** untuk memulai timer atau sematkan panel agar tetap terbuka. Saat panel tertutup, judul lagu dan indikator pemutaran tetap terlihat di samping maskot.
 
 Dibangun dengan GJS, St, Clutter dan Cairo, Calio memakai data lokal serta integrasi desktop melalui D-Bus. Bahasa Indonesia menjadi pilihan awal, dengan dukungan bahasa Inggris dan format tanggal sistem.
 
@@ -165,24 +174,30 @@ Rincian berikut berlaku untuk ekstensi Linux. Untuk Windows dan macOS, lihat [Ca
 
 ## Galeri
 
-<p align="center">
-  <img src="docs/screens/idle.png" width="960" alt="Notch Calio di tengah panel dengan maskot dan indikator musik, tanggal dan jam di sisi kanan">
-</p>
+Tangkapan layar berikut diambil di komputer pengembang dalam sesi GNOME terpisah dengan wallpaper yang sama seperti desktop utama. Tab Sistem menampilkan pembacaan perangkat lokal. Contoh pengisian daya, notifikasi, lagu, lirik dan isi Clipboard memakai data uji.
 
-<table>
-  <tr>
-    <th align="center">Pemantauan sistem</th>
-    <th align="center">Timer fokus</th>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/screens/system.png" alt="Tab Sistem menampilkan CPU, RAM, swap, penyimpanan, suhu dan GPU"></td>
-    <td width="50%" valign="top"><img src="docs/screens/focus.png" alt="Timer Fokus dengan cincin progres, maskot dan kontrol sesi"></td>
-  </tr>
-</table>
+**Panel ringkas** menampilkan lagu yang sedang diputar tanpa menutupi jendela kerja.
 
-<img src="docs/screens/battery.png" width="900" alt="Status pengisian, kesehatan, energi, daya dan profil baterai dalam satu baris">
+<img src="docs/screens/idle.png" width="960" alt="Sampul dan judul Ombak Pagi di kiri maskot, indikator pemutaran di kanan dan jam di ujung bilah atas">
 
-Tangkapan layar berasal dari GNOME Shell pada sesi pengujian virtual. Hasil dapat berbeda mengikuti tema, skala dan kemampuan perangkat.
+**Sistem** menampilkan beban tiap CPU logis, memori, penyimpanan dan suhu.
+
+<img src="docs/screens/system.png" width="900" alt="Grafik CPU dan RAM serta pembacaan 12 CPU logis pada komputer pengembang">
+
+**Fokus** menampilkan sisa sesi dan jadwal istirahat berikutnya.
+
+<img src="docs/screens/focus.png" width="900" alt="Timer fokus yang sedang berjalan dengan tombol jeda dan pilihan durasi">
+
+<details>
+<summary>Lihat tampilan Baterai dan Kalender</summary>
+
+<img src="docs/screens/battery.png" width="900" alt="Contoh baterai saat mengisi daya, lengkap dengan estimasi waktu, kesehatan dan profil daya">
+
+<img src="docs/screens/calendar.png" width="900" alt="Kalender bulanan dengan agenda hari ini dan pintasan ke kalender GNOME">
+
+</details>
+
+Lihat juga [riwayat dan pratinjau Clipboard](#clipboard) serta [pemutar dan lirik Karaoke](#lirik-musik).
 
 ## Mencoba dari kode sumber
 
@@ -330,7 +345,7 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 ### Verifikasi dan performa
 
-Pemeriksaan mencakup **36 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
+Pemeriksaan mencakup **39 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
 
 Pada [pengukuran 30 Desember 2026](docs/BENCHMARK.md), RSS proses GNOME Shell virtual naik **2,08 MiB saat diam**, **9,52 MiB saat Sistem terbuka dengan blur** dan **15,40 MiB setelah 50 siklus buka-tutup** dibandingkan kondisi awal. Setelah Calio dimatikan, selisihnya masih 14,67 MiB. Sampel singkat ini mencakup Shell, driver dan cache dengan riwayat Clipboard kosong. Selisih tersebut belum menunjukkan pemakaian memori Calio secara terpisah.
 
@@ -352,6 +367,7 @@ Metode, sampel dan cakupan tersedia di [benchmark](docs/BENCHMARK.md), [performa
 | --- | --- |
 | [Pengujian](docs/TESTING.md) | Tutorial pemula, checklist dan pemulihan desktop |
 | [Pemecahan masalah](docs/TROUBLESHOOTING.md) | Dependensi, sesi uji, sensor dan media |
+| [Perawatan](docs/MAINTENANCE.md) | Pemeriksaan rutin, pengujian lintas platform, rilis dan pemulihan versi |
 | [Pengembangan](docs/DEVELOPMENT.md) | Arsitektur, kepemilikan sumber daya dan penambahan widget |
 | [Windows, macOS dan Linux](docs/RENCANA-PLATFORM.md) | Dukungan fitur, modul bersama dan rilis tiap OS |
 | [Desain](docs/DESIGN.md) | Maskot, warna, material kaca dan gerak |

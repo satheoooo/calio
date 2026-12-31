@@ -6,7 +6,8 @@ import {blue, Alerts, tabs, ordered, duration} from '../core/model.js';
 import {box, label, button, icon, symbol, stack, move, center} from './ui.js';
 import {mascot, picture} from './drawing.js';
 import {glass, panelGlass, shoulder, syncBlur, watchBackdrop} from './glass.js';
-import {home, system, network, battery} from '../widgets/status.js';
+import {home} from '../widgets/home.js';
+import {system, network, battery} from '../widgets/status.js';
 import {calendar, focus, notifications, settings} from '../widgets/tools.js';
 import {music} from '../widgets/music.js';
 import {clipboard} from '../widgets/clipboard.js';
@@ -27,16 +28,23 @@ export class Island extends Scope {
     }
 
     mount() {
-        const app = this.app, {t} = app.lang;
         const monitor = Main.layoutManager.primaryMonitor;
-        const size = this.scale;
-        const width = Math.min(app.int('width'), Math.floor(monitor.width / size)-32);
-        this.width = width;
-        this.wide = width >= 760;
-        const centerX = monitor.x + monitor.width / 2;
+        const screenWidth = Math.floor(monitor.width / this.scale);
+        this.width = Math.min(this.app.int('width'), screenWidth - 32);
+        this.wide = this.width >= 760;
+
         if (Main.layoutManager._startingUp)
-            this.on(Main.layoutManager,'startup-complete',() => panelGlass(app,this));
-        else panelGlass(app,this);
+            this.on(Main.layoutManager, 'startup-complete', () => panelGlass(this.app, this));
+        else
+            panelGlass(this.app, this);
+
+        this.mountPanel(screenWidth);
+        const header = this.createHeader();
+        this.mountPopup(header, monitor);
+        this.watchPanel(monitor);
+    }
+
+    mountPanel(screenWidth) {
         const native = this.dateMenu._clockDisplay;
         const wasVisible = native.visible;
         const dateContainer = this.dateMenu.container;
@@ -50,7 +58,23 @@ export class Island extends Scope {
         native.hide();
         dateParent.remove_child(dateContainer);
         Main.panel._rightBox.add_child(dateContainer);
-        const notchWidth = Math.min(256,Math.max(120,Math.floor(monitor.width/size)-640));
+
+        this.trigger = this.createTrigger(screenWidth);
+        Main.panel._centerBox.insert_child_at_index(this.trigger,dateIndex);
+        this.cleanup.push(() => {
+            dateContainer.get_parent()?.remove_child(dateContainer);
+            dateParent.insert_child_at_index(dateContainer,dateIndex);
+            clock.destroy();
+            native.visible = wasVisible;
+            this.trigger.destroy();
+        });
+        this.on(this.equalizer,'notify::mapped',() => this.animateBars());
+        this.update('media');
+    }
+
+    createTrigger(screenWidth) {
+        const {app} = this;
+        const notchWidth = Math.min(256, Math.max(120, screenWidth - 640));
         const sideWidth = Math.floor((notchWidth-36)/2);
         this.cover = new St.Icon({gicon:icon(app,'music').gicon,icon_size:18,y_align:center,
             style_class:'calio-notch-cover'});
@@ -72,22 +96,19 @@ export class Island extends Scope {
         strip.style = 'width:'+notchWidth+'px;';
         const wings = [shoulder(false,1,'000000'),shoulder(true,1,'000000')];
         wings.forEach(w => { w.y_align = start; });
-        this.trigger = button('Calio',() => {
+        const trigger = button('Calio',() => {
             if (app.bool('pin-click')) this.togglePin();
-            else if (this.opened) this.close(); else this.open();
+            else if (this.opened) this.close();
+            else this.open();
         },box(false,'',wings[0],strip,wings[1]),'calio-trigger');
-        this.trigger.y_align = Clutter.ActorAlign.FILL;
-        this.trigger.track_hover = true;
-        Main.panel._centerBox.insert_child_at_index(this.trigger,dateIndex);
-        this.cleanup.push(() => {
-            dateContainer.get_parent()?.remove_child(dateContainer);
-            dateParent.insert_child_at_index(dateContainer,dateIndex);
-            clock.destroy();
-            native.visible = wasVisible;
-            this.trigger.destroy();
-        });
-        this.on(this.equalizer,'notify::mapped',() => this.animateBars());
-        this.update('media');
+        trigger.y_align = Clutter.ActorAlign.FILL;
+        trigger.track_hover = true;
+        return trigger;
+    }
+
+    createHeader() {
+        const {app, width} = this;
+        const {t} = app.lang;
         this.pin = button(t('Sematkan','Pin'),() => this.togglePin(),icon(app,'pin',17),'calio-nav');
         const mini = button('Calio',() => this.togglePin(),mascot(app,this,26,'header'),'calio-nav');
         mini.visible = app.bool('mascot');
@@ -129,17 +150,22 @@ export class Island extends Scope {
         }
         header.add_child(rail);
         header.add_child(this.pin);
+        return header;
+    }
+
+    mountPopup(header, monitor) {
+        const {app, width, scale} = this;
+        const centerX = monitor.x + monitor.width / 2;
         this.body = box(true,'calio-body');
         this.scroll = new St.ScrollView({overlay_scrollbars:true,track_hover:true, child:this.body,
             hscrollbar_policy:St.PolicyType.NEVER, vscrollbar_policy:St.PolicyType.AUTOMATIC});
         const fit = () => {
-            const menu = this.more.visible ? this.more.get_preferred_height(width*size)[1] : 0;
-            this.scroll.style = 'max-height:'+Math.max(100,Math.floor((monitor.height-menu)/size)-90)+'px;';
+            const menu = this.more.visible ? this.more.get_preferred_height(width * scale)[1] : 0;
+            this.scroll.style = 'max-height:'+Math.max(100,Math.floor((monitor.height - menu) / scale)-90)+'px;';
         };
         this.more.connect('notify::visible',fit);
         fit();
         this.content = box(true,'calio-island',header,this.more,this.scroll);
-        this.content.style = 'width:'+width+'px;';
         this.surface = new St.Widget({x_expand:true,y_expand:true});
         const alpha = glass(app,this.surface,'island');
         this.glassStyle = this.surface.style;
@@ -151,12 +177,16 @@ export class Island extends Scope {
         this.resize(width);
         this.popup.set({reactive:true,track_hover:true,visible:false,opacity:0,scale_x:.52,scale_y:.22});
         this.toast = box(false,'calio-toast');
-        this.toast.set_position(Math.round(centerX-160*size),monitor.y);
+        this.toast.set_position(Math.round(centerX - 160 * scale),monitor.y);
         this.toast.hide();
         for (const actor of [this.popup,this.toast,this.tip]) {
             Main.layoutManager.addTopChrome(actor,{affectsStruts:false});
             this.cleanup.push(() => actor.destroy());
         }
+    }
+
+    watchPanel(monitor) {
+        const {app} = this;
         const refresh = () => this.content._calioGlass?.queue_redraw();
         this.on(this.tip,'notify::visible',refresh);
         this.on(this.scroll.vadjustment,'notify::value',refresh);
