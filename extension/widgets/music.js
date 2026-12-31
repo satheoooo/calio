@@ -28,7 +28,7 @@ export function music(app,body,scope) {
     const text = box(true,'calio-tight',source,title,artist,release);
     text.x_expand = true;
     let phase = 0;
-    const bars = picture('equalizer',28,() => phase);
+    const bars = picture('equalizer',28,() => phase,app.accent);
     const player = button('',() => {
         const list = media.list;
         if (!list.length) return;

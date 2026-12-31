@@ -7,10 +7,14 @@ export const tabs = {
 export const blue = {
     primary:'#60A5FA', hover:'#93C5FD', active:'#2563EB', surface:'#252B36', background:'#161922',
 };
+export const palette = {
+    lavender:'#C4B5FD', mint:'#86E7C3', peach:'#FDBA9A', gold:'#FDE68A',
+    warning:'#FBBF24', hot:'#FCA5A5',
+};
 export const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
 // Keep persisted preference keys readable across upgrades.
-export const accents = {Mint:blue.primary, Lavender:'#82AFFF', Sky:blue.hover, Peach:'#78C2FF', Sun:'#B5D7FF'};
-export const accentNames = {Mint:'Calio', Lavender:'Azure', Sky:'Sky', Peach:'Glacier', Sun:'Ice'};
+export const accents = {Mint:blue.primary, Lavender:palette.lavender, Sky:palette.mint, Peach:palette.peach, Sun:palette.gold};
+export const accentNames = {Mint:'Calio', Lavender:'Lavender', Sky:'Mint', Peach:'Peach', Sun:'Gold'};
 
 export function playerName(source) {
     const name = (source || '').replace(/^org\.mpris\.MediaPlayer2\./i,'').replace(/\.instance[-_.\d\w]*$/i,'');

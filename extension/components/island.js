@@ -82,7 +82,7 @@ export class Island extends Scope {
         const track = box(false,'calio-tight',this.cover,this.trackTitle);
         track.style = 'width:'+sideWidth+'px;';
         track.clip_to_allocation = true;
-        this.equalizer = picture('equalizer',18,() => app.media.info?.playing ? (app.motion ? monotonic()*4 : 1) : 0);
+        this.equalizer = picture('equalizer',18,() => app.media.info?.playing ? (app.motion ? monotonic()*4 : 1) : 0,app.accent);
         this.equalizer.style = 'width:'+Math.min(80,sideWidth)+'px;height:18px;';
         this.equalizer.x_align = Clutter.ActorAlign.END;
         const meter = box(false,'',this.equalizer);

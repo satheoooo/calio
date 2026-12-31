@@ -110,6 +110,11 @@ test('Lirik mengikuti posisi, jeda awal dan seek mundur',lyricIndex(lyrics,0) ==
 test('Lirik kosong dan offset',!lyricLines(null).length && !lyricLines('teks biasa').length &&
     lyricLines('[offset:-1500]\n[00:01.00]Uji')[0].time === 0);
 const settings = new Gio.Settings({schema_id:'org.gnome.shell.extensions.calio'});
+const [,accentKeys] = settings.settings_schema.get_key('accent').get_range().recursiveUnpack();
+test('Aksen bawaan biru dan setiap pilihan punya nama dan warna berbeda',
+    model.accents[settings.get_string('accent')] === model.blue.primary &&
+    accentKeys.every(key => model.accentNames[key] && /^#[0-9A-F]{6}$/.test(model.accents[key])) &&
+    new Set(accentKeys.map(key => model.accents[key])).size === accentKeys.length);
 const width = settings.settings_schema.get_key('width');
 test('Batas skema',width.range_check(new GLib.Variant('i',456)) && !width.range_check(new GLib.Variant('i',0)));
 const scope = new Scope();

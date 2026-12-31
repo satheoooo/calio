@@ -86,7 +86,7 @@ export function focus(app,body,scope) {
     const {t} = app.lang, timer = app.timer;
     const title = label('','calio-title');
     const text = label('','calio-timer');
-    const ring = picture('ring',170,() => timer.remaining(Date.now())/timer.total);
+    const ring = picture('ring',170,() => timer.remaining(Date.now())/timer.total,app.accent);
     ring.style_class = 'calio-focus-ring';
     const start = action(app,t('Mulai','Start'),'media-playback-start',() => { timer.toggle(Date.now()); app.tick(); },'calio-play');
     const change = (mode) => {

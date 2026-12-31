@@ -14,7 +14,7 @@ import {
   SkipForward,
   Wifi,
 } from 'lucide-react'
-import { Timer, bytes, duration, monthGrid, percent } from '../../../extension/core/model.js'
+import { Timer, blue, bytes, duration, monthGrid, palette, percent } from '../../../extension/core/model.js'
 import { Metrics, useMetrics } from './data'
 
 export function Calendar({ today, open }: { today: Date; open?: () => void }) {
@@ -144,6 +144,9 @@ function Chart({ samples, maximum = 100 }: { samples: number[]; maximum?: number
 }
 
 const age = (s: number) => Math.floor(s / 3600) + ' j ' + Math.floor((s % 3600) / 60) + ' m'
+const batteryColor = ({ charge, state }: NonNullable<Metrics['battery']>) =>
+  charge <= 20 && state !== 'Charging' ? palette.warning : palette.mint
+
 export function Monitor({ stats, history, tab }: ReturnType<typeof useMetrics> & { tab: string }) {
   if (!stats) return <div className="empty">Membaca data sistem…</div>
   const { cpu, model, cores, total, memory, disk, uptime, battery } = stats
@@ -154,7 +157,7 @@ export function Monitor({ stats, history, tab }: ReturnType<typeof useMetrics> &
           const points = history.map((m) => m[key] ?? 0)
           const peak = Math.max(1, ...points)
           return (
-            <div key={key}>
+            <div key={key} style={{ color: i ? palette.peach : blue.primary }}>
               <h2>
                 {i ? <ArrowUp /> : <ArrowDown />}
                 {i ? 'Unggah' : 'Unduh'}
@@ -184,7 +187,7 @@ export function Monitor({ stats, history, tab }: ReturnType<typeof useMetrics> &
     }
     return (
       <section className="metrics">
-        <div>
+        <div style={{ color: batteryColor(battery) }}>
           <h1>
             <Battery />
             {percent(battery.charge)}
@@ -210,7 +213,7 @@ export function Monitor({ stats, history, tab }: ReturnType<typeof useMetrics> &
   }
   return (
     <section className="metrics">
-      <div>
+      <div style={{ color: blue.primary }}>
         <h2>
           <Cpu />
           CPU <b>{percent(cpu)}</b>
@@ -226,7 +229,7 @@ export function Monitor({ stats, history, tab }: ReturnType<typeof useMetrics> &
         </div>
         <p>Aktif selama {age(uptime)}</p>
       </div>
-      <div>
+      <div style={{ color: palette.lavender }}>
         <h2>
           <MemoryStick />
           RAM <b>{percent((100 * memory) / total)}</b>
@@ -238,10 +241,10 @@ export function Monitor({ stats, history, tab }: ReturnType<typeof useMetrics> &
         {disk && (
           <>
             <p>
-              <HardDrive />
+              <HardDrive color={palette.mint} />
               {bytes(disk.free)} tersedia dari {bytes(disk.total)}
             </p>
-            <progress max={disk.total} value={disk.total - disk.free} />
+            <progress style={{ color: palette.mint }} max={disk.total} value={disk.total - disk.free} />
           </>
         )}
       </div>
@@ -252,21 +255,21 @@ export function Monitor({ stats, history, tab }: ReturnType<typeof useMetrics> &
 export function Stats({ stats, select }: { stats?: Metrics; select: (key: string) => void }) {
   return (
     <div className="stats">
-      <button title="Buka sistem" onClick={() => select('system')}>
+      <button title="Buka sistem" style={{ color: blue.primary }} onClick={() => select('system')}>
         <Cpu />
         CPU <b>{percent(stats?.cpu)}</b>
       </button>
-      <button title="Buka sistem" onClick={() => select('system')}>
+      <button title="Buka sistem" style={{ color: palette.lavender }} onClick={() => select('system')}>
         <MemoryStick />
         RAM <b>{stats && percent((stats.memory / stats.total) * 100)}</b>
       </button>
       {stats?.battery ? (
-        <button title="Buka baterai" onClick={() => select('battery')}>
+        <button title="Buka baterai" style={{ color: batteryColor(stats.battery) }} onClick={() => select('battery')}>
           <Battery />
           {percent(stats.battery.charge)}
         </button>
       ) : (
-        <button title="Buka jaringan" onClick={() => select('network')}>
+        <button title="Buka jaringan" style={{ color: blue.primary }} onClick={() => select('network')}>
           <Wifi />
           {bytes(stats?.download)}/s
         </button>

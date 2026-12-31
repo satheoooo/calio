@@ -1,7 +1,7 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
-import {blue, bytes, elapsed, percent} from '../core/model.js';
+import {blue, palette, bytes, elapsed, percent} from '../core/model.js';
 import {box, label, centered, columns, icon, move, symbol} from '../components/ui.js';
 import {graph, mascot, picture, paint, ink, round} from '../components/drawing.js';
 
@@ -35,7 +35,7 @@ function coreGrid(app,body) {
                         ink(c,'FFFFFF',.12);
                         round(c,0,0,w,h,2); c.fill();
                         if (!(pct > 0)) return;
-                        ink(c,pct >= app.int('cpu-limit') ? '#FBBF24' : blue.primary);
+                        ink(c,pct >= app.int('cpu-limit') ? palette.warning : blue.primary);
                         round(c,0,0,w*pct/100,h,2); c.fill();
                     });
                     cell.meter = meter;
@@ -69,7 +69,7 @@ export function system(app,body) {
     charts.layout_manager.homogeneous = true;
     usage.add_child(charts);
     const metrics = ['cpu','ram'].map((kind,i) => {
-        const value = label('','calio-metric'), color = i ? blue.hover : blue.primary;
+        const value = label('','calio-metric'), color = i ? palette.lavender : blue.primary;
         const chart = graph(() => [m[kind+'Line']],[color],100);
         const group = box(true,'calio-tight',box(false,'calio-row',picture(kind,32),
             box(true,'',label(kind.toUpperCase(),'calio-sub'),value)),chart);
@@ -77,13 +77,13 @@ export function system(app,body) {
         charts.add_child(group);
         return pct => {
             value.text = percent(pct);
-            value.style = 'color:'+(app.flags[kind] ? '#FBBF24' : color)+';';
+            value.style = 'color:'+(app.flags[kind] ? palette.warning : color)+';';
             chart.queue_repaint();
         };
     });
     const cores = coreGrid(app,usage);
     const temp = label('','',true), gpu = label(), uptime = label('','calio-sub');
-    const thermo = picture('temp',26,() => m.temp);
+    const thermo = picture('temp',26,() => ({temp:m.temp,hot:app.flags.hot}));
     usage.add_child(box(false,'calio-tight',thermo,temp,gpu));
     const capacity = (name,kind,color) => {
         const amount = label('','calio-sub',true), available = label('','calio-sub',true), value = label();
@@ -91,7 +91,7 @@ export function system(app,body) {
         const bar = paint(0,9,(c,w,h) => {
             const pct = m[kind]?.pct;
             for (let i=0;i<32;i++) {
-                ink(c,pct >= 90 ? '#FBBF24' : color,i < Math.round(pct*.32) ? 1 : .16);
+                ink(c,pct >= 90 ? palette.warning : color,i < Math.round(pct*.32) ? 1 : .16);
                 round(c,i*w/32,0,w/32-2,h,2); c.fill();
             }
         });
@@ -109,8 +109,8 @@ export function system(app,body) {
             available.text = bytes(data?.free)+t(' tersedia',' available');
         };
     };
-    const ram = capacity('RAM','ram',blue.hover), swap = capacity('Swap','swap',blue.primary);
-    const storage = capacity(t('Penyimpanan  /','Storage  /'),'disk',blue.hover);
+    const ram = capacity('RAM','ram',palette.lavender), swap = capacity('Swap','swap',blue.hover);
+    const storage = capacity(t('Penyimpanan  /','Storage  /'),'disk',palette.mint);
     const since = box(false,'calio-row',symbol('preferences-system-time',17),uptime);
     devices.add_child(since);
     return key => {
@@ -120,7 +120,7 @@ export function system(app,body) {
             thermo.queue_repaint();
             temp.text = m.temp != null ? t('Suhu CPU  ','CPU temperature  ')+Math.round(m.temp)+' °C' :
                 t('Suhu CPU tidak tersedia','CPU temperature unavailable');
-            temp.style = app.flags.hot ? 'color:#FCA5A5;' : '';
+            temp.style = m.temp == null ? '' : 'color:'+(app.flags.hot ? palette.hot : palette.peach)+';';
         }
         if (key !== 'system' && key !== 'init') return;
         processor.visible = !!m.processor;
@@ -154,7 +154,7 @@ export function network(app,body) {
         rates.add_child(b);
         values[key] = {arrow,speed,total};
     }
-    const chart = graph(() => [m.downLine,m.upLine],[blue.primary,blue.hover]);
+    const chart = graph(() => [m.downLine,m.upLine],[blue.primary,palette.peach]);
     const session = label('','calio-sub');
     const vpn = label('','calio-sub');
     const online = box(true,'calio-row');
@@ -240,6 +240,7 @@ export function battery(app,body,scope) {
         pic.queue_repaint();
         if (app.decor && b.charging) { pic.opacity = 180; move(app,pic,260,{opacity:255}); }
         charge.text = percent(b.pct);
+        charge.style = 'color:'+(app.flags.low ? palette.warning : palette.mint)+';';
         status.text = b.charging ? t('Mengisi daya','Charging') : b.full ? t('Penuh','Full') :
             b.state === 2 ? t('Memakai baterai','On battery') : t('Siaga','Standby');
         time.text = (b.charging ? t('Penuh dalam ','Full in ') : t('Tersisa ','Remaining '))+

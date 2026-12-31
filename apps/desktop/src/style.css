@@ -88,8 +88,7 @@ small, .seek { font-size: 13px }
 .greeting .mascot { width: 67px; height: 70px; margin-bottom: 6px }
 .greeting .pill { margin-top: 13px }
 .dashboard { display: grid; grid-template-columns: 1.25fr 1fr 1fr; grid-template-rows: 38px minmax(178px,1fr); gap: 10px }
-.stats { grid-column: 1 / -1; justify-content: space-between; color: #e0e3eb }
-.stats b, .stats button:last-child, .stats svg { color: var(--accent) }
+.stats { grid-column: 1 / -1; justify-content: space-between }
 .tile { border-radius: 18px; padding: 14px; min-width: 0; background-color: #ffffff10; box-shadow: inset 0 0 0 1px #ffffff1a }
 .album { background: linear-gradient(150deg,rgba(var(--tone),.98),rgb(var(--background))); padding: 12px 14px }
 .album:hover { box-shadow: inset 0 0 0 200px #ffffff17 }
@@ -155,8 +154,6 @@ small, .seek { font-size: 13px }
 .phases .transport { margin-top: 10px }
 .metrics, .settings { padding-inline: 14px }
 .metrics > div, .settings > div { flex: 1; min-width: 0 }
-.metrics > div:first-child { color: var(--accent) }
-.metrics > div:nth-child(2) { color: var(--hover) }
 .metrics h1, .metrics h2 { display: flex; gap: 10px; align-items: center }
 .metrics h1 svg { height: 44px; width: 44px }
 .metrics b, .clips header small { margin-left: auto }
@@ -164,7 +161,7 @@ small, .seek { font-size: 13px }
 .chart { width: 100%; height: 67px; background: repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 33%) }
 .cores { display: flex; gap: 3px }
 .cores i { flex: 1; height: 9px; background: currentColor; border-radius: 2px }
-progress { width: 100%; height: 8px }
+progress { width: 100%; height: 8px; color: inherit; accent-color: currentColor }
 .settings h2 { margin-bottom: 10px; color: var(--accent) }
 .settings label { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff16; min-height: 48px }
 .settings input { height: 20px; width: 20px }

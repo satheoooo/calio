@@ -3,7 +3,7 @@ import {Scope} from '../core/scope.js';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
-import {blue, rgb, monthGrid, elapsed, percent, duration} from '../core/model.js';
+import {blue, palette, rgb, monthGrid, elapsed, percent, duration} from '../core/model.js';
 import {action, redrawGlass, box, button, label, centered, icon} from '../components/ui.js';
 import {mascot, picture, paint, ink, round} from '../components/drawing.js';
 
@@ -187,7 +187,7 @@ export function home(app, body, scope) {
         parent.add_child(b);
         return b;
     }
-    function metric(key,name,glyph,color) {
+    function metric(key,name,glyph,color,warning = palette.warning) {
         if (!app.island.tabs.includes(key)) return null;
         const caption = label(name,'calio-sub');
         caption.visible = !compact;
@@ -198,14 +198,15 @@ export function home(app, body, scope) {
             b.visible = !!text;
             caption.text = subtitle;
             value.text = text;
-            value.style = 'color:'+(warn ? '#FBBF24' : color)+';';
+            value.style = 'color:'+(warn ? warning : color)+';';
             b.accessible_name = name+' '+text+(subtitle === name ? '' : ' '+subtitle);
         };
     }
     const cpu = metric('system','CPU',picture('cpu',18),blue.primary);
-    const ram = metric('system','RAM',picture('ram',18),blue.hover);
-    const heat = metric('system',t('Suhu','Temp'),picture('temp',18,() => app.monitor.temp),blue.primary);
-    const power = metric('battery',app.island.names('battery'),icon(app,'battery',18),blue.hover);
+    const ram = metric('system','RAM',picture('ram',18),palette.lavender);
+    const thermo = picture('temp',18,() => ({temp:app.monitor.temp,hot:app.flags.hot}));
+    const heat = metric('system',t('Suhu','Temp'),thermo,palette.peach,palette.hot);
+    const power = metric('battery',app.island.names('battery'),icon(app,'battery',18),palette.mint);
     const timerText = label('','calio-heading');
     if (island.tabs.includes('focus')) {
         const focus = link(shortcuts,'focus',box(false,'calio-tight',icon(app,'focus'),timerText),'calio-button');
@@ -221,6 +222,7 @@ export function home(app, body, scope) {
         cpu?.(percent(monitor.cpu),flags.cpu);
         ram?.(percent(monitor.ram?.pct),flags.ram);
         heat?.(monitor.temp != null ? Math.round(monitor.temp)+' °C' : '',flags.hot);
+        if (heat && key === 'heat') thermo.queue_repaint();
         const battery = monitor.battery;
         power?.(battery ? percent(battery.pct) : '',flags.low,battery?.charging ? t('Mengisi','Charging') :
             battery?.time ? elapsed(battery.time,t) : undefined);

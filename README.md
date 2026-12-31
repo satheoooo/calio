@@ -156,7 +156,7 @@ Rincian berikut berlaku untuk ekstensi Linux. Untuk Windows dan macOS, lihat [Ca
 
 - **Maskot yang ekspresif.** Mata mengikuti penunjuk, berkedip, dan bereaksi terhadap musik, fokus, daya serta kondisi sistem.
 - **Interaksi ringkas.** Hover untuk membuka, pin untuk mempertahankan tampilan, serta navigasi melalui gulir dan papan ketik.
-- **Tampilan yang bisa disesuaikan.** Lima pilihan bahan, lima nuansa biru, transparansi, dan pengaturan urutan tab. Mode hemat mempertahankan transparansi bahan dan mematikan blur.
+- **Tampilan yang bisa disesuaikan.** Pilih bahan, transparansi, dan urutan tab. Biru Calio tetap menjadi warna utama. Aksen musik, kalender, dan timer bisa diganti ke Lavender, Mint, Peach, atau Gold. Mode hemat mempertahankan transparansi bahan dan mematikan blur.
 - **Pemantauan sesuai kebutuhan.** Pembacaan sistem asinkron, riwayat grafik terbatas, pembaruan berbasis sinyal, serta mode hemat sumber daya.
 
 | Tampilan | Fungsi |
@@ -345,7 +345,7 @@ docs/          Desain, arsitektur, panduan dan hasil pengukuran
 
 ### Verifikasi dan performa
 
-Pemeriksaan mencakup **39 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
+Pemeriksaan mencakup **40 uji unit**, sepuluh tab pada lebar 840 dan 320 px, input virtual, Clipboard, MPRIS dengan pemutar uji, notifikasi, timer lintas tab, 50 siklus buka-tutup dan tiga siklus pemulihan panel. Lirik, sampul dan salinan pada gambar menggunakan data buatan di sesi terpisah. Uji tampilan membandingkan warna di kedua sisi batas sel kalender, grafik dan cincin timer saat blur aktif.
 
 Pada [pengukuran 30 Desember 2026](docs/BENCHMARK.md), RSS proses GNOME Shell virtual naik **2,08 MiB saat diam**, **9,52 MiB saat Sistem terbuka dengan blur** dan **15,40 MiB setelah 50 siklus buka-tutup** dibandingkan kondisi awal. Setelah Calio dimatikan, selisihnya masih 14,67 MiB. Sampel singkat ini mencakup Shell, driver dan cache dengan riwayat Clipboard kosong. Selisih tersebut belum menunjukkan pemakaian memori Calio secara terpisah.
 
